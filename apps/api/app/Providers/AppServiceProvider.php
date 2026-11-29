@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Payments\FakeGateway;
+use App\Payments\PaymentGateway;
+use App\Payments\StripeGateway;
 use App\Support\CurrentRestaurant;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -13,6 +16,10 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(CurrentRestaurant::class);
+
+        $this->app->bind(PaymentGateway::class, fn () => config('qmenu.payments') === 'fake'
+            ? new FakeGateway
+            : new StripeGateway);
     }
 
     public function boot(): void

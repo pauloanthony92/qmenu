@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { forward } from '../../../lib/proxy';
+import { forward } from '../../../../lib/proxy';
 
 export const GET: APIRoute = async ({ params, request, clientAddress }) => {
   const id = params.id ?? '';

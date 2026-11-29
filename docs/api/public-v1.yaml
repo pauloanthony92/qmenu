@@ -117,8 +117,137 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/TableSession' }
+  /api/public/v1/table-sessions/{id}/bill:
+    get:
+      operationId: getBill
+      summary: Conta da mesa para pagar (itens, pago, em falta, regras de divisão)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Conta
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Bill' }
+  /api/public/v1/table-sessions/{id}/payments:
+    post:
+      operationId: startPayment
+      summary: Começa o pagamento de uma parte da conta
+      description: |
+        O valor é calculado pelo servidor a partir da conta (`mode`, `parts`, `units`).
+        Pagamentos a decorrer reservam a sua parte durante 10 minutos. A gorjeta não entra na fatura.
+        Com `gateway.provider = stripe`, o browser confirma com o Stripe Payment Element na conta do restaurante.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [mode, method]
+              properties:
+                mode: { type: string, enum: [all, equal, items] }
+                parts: { type: integer, minimum: 2, maximum: 20 }
+                units: { type: array, items: { type: string } }
+                tip_cents: { type: integer, minimum: 0 }
+                nif: { type: ['string', 'null'], description: NIF português, validado pelo dígito de controlo }
+                email: { type: ['string', 'null'], format: email }
+                method: { type: string, enum: [mbway, card, wallet] }
+      responses:
+        '201':
+          description: Pagamento criado, à espera de confirmação
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, amount_cents, tip_cents, client_secret, gateway]
+                properties:
+                  id: { type: string }
+                  amount_cents: { type: integer }
+                  tip_cents: { type: integer }
+                  client_secret: { type: string }
+                  gateway:
+                    type: object
+                    required: [provider]
+                    properties:
+                      provider: { type: string, enum: [stripe, fake] }
+                      publishable_key: { type: string }
+                      account: { type: string, description: Conta Stripe ligada do restaurante }
+        '422':
+          description: Recusado (`mode`, `units`, `nif`, `method`, `session`)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ValidationError' }
+  /api/public/v1/payments/{id}:
+    get:
+      operationId: getPayment
+      summary: Estado de um pagamento e da fatura
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Pagamento
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Payment' }
 components:
   schemas:
+    Bill:
+      type: object
+      required: [id, table, open, total_cents, paid_cents, remaining_cents, available_cents, units, split, tip_percentages, methods, waiter, online]
+      properties:
+        id: { type: string }
+        table: { type: string }
+        open: { type: boolean }
+        total_cents: { type: integer }
+        paid_cents: { type: integer }
+        remaining_cents: { type: integer }
+        available_cents: { type: integer, description: Em falta menos o que está a ser pago agora por outras pessoas }
+        units:
+          type: array
+          items:
+            type: object
+            required: [key, name, price_cents, paid, reserved]
+            properties:
+              key: { type: string }
+              name: { $ref: '#/components/schemas/LocalizedText' }
+              price_cents: { type: integer }
+              paid: { type: boolean }
+              reserved: { type: boolean }
+        split:
+          type: object
+          required: [equal, items]
+          properties:
+            equal: { type: boolean }
+            items: { type: boolean }
+        tip_percentages: { type: array, items: { type: integer } }
+        methods: { type: array, items: { type: string, enum: [mbway, card, wallet] } }
+        waiter: { type: boolean }
+        online: { type: boolean, description: O restaurante aceita pagamentos pela QMenu }
+
+    Payment:
+      type: object
+      required: [id, status, method, amount_cents, tip_cents, failure_reason, paid_at, nif, invoice, remaining_cents]
+      properties:
+        id: { type: string }
+        status: { type: string, enum: [pending, succeeded, failed, cancelled] }
+        method: { type: string, enum: [mbway, card, wallet] }
+        amount_cents: { type: integer }
+        tip_cents: { type: integer }
+        failure_reason: { type: ['string', 'null'] }
+        paid_at: { type: ['string', 'null'], format: date-time }
+        nif: { type: ['string', 'null'] }
+        remaining_cents: { type: integer }
+        invoice:
+          type: object
+          required: [status, number, atcud, url]
+          properties:
+            status: { type: string, enum: [not_requested, pending, issued, failed] }
+            number: { type: ['string', 'null'] }
+            atcud: { type: ['string', 'null'] }
+            url: { type: ['string', 'null'] }
+
     ValidationError:
       type: object
       required: [message, errors]

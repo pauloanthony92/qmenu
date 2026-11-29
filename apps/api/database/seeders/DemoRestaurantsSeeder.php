@@ -64,7 +64,7 @@ class DemoRestaurantsSeeder extends Seeder
                 ['Pastel de nata', 'Custard tart', 'Com canela à parte.', 'Cinnamon on the side.', 180, null, 'house', ['gluten', 'eggs', 'milk'], false, []],
                 ['Arroz doce', 'Rice pudding', 'Receita da casa, com raspa de limão.', 'House recipe, with lemon zest.', 400, null, null, ['milk', 'eggs'], false, []],
             ]],
-            ['vinhos', ['pt' => 'Vinhos', 'en' => 'Wine'], [
+            ['vinhos', ['pt' => 'Vinhos', 'en' => 'Wine', 'vat' => 23], [
                 ['Vinho verde · copo', 'Vinho verde · glass', 'Branco, Minho.', 'White, Minho.', 450, null, null, ['sulphites'], false, []],
             ]],
         ]);
@@ -129,7 +129,9 @@ class DemoRestaurantsSeeder extends Seeder
     private function menu(Restaurant $r, array $categories): void
     {
         foreach ($categories as $ci => [$slug, $name, $dishes]) {
-            $category = $r->categories()->create(['slug' => $slug, 'name' => $name, 'position' => $ci]);
+            $vat = $name['vat'] ?? 13;
+            unset($name['vat']);
+            $category = $r->categories()->create(['slug' => $slug, 'name' => $name, 'position' => $ci, 'vat_rate' => $vat]);
 
             foreach ($dishes as $di => [$pt, $en, $descPt, $descEn, $price, $photo, $tag, $allergens, $soldOut, $groups]) {
                 $dish = $category->dishes()->create([

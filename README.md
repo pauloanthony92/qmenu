@@ -55,6 +55,23 @@ php artisan qmenu:mesas taberna --rodar=12 # invalida o QR impresso da mesa 12
 
 Na Pastelaria Aurora (balcão) pede-se diretamente em http://aurora.localhost:4321, dentro do horário.
 
+## Pagamentos e faturação
+
+Em desenvolvimento, `QMENU_PAYMENTS=fake` e `QMENU_INVOICING=fake` (no `.env` da API) simulam o pagamento e a fatura:
+o telemóvel mostra botões "Demo: simular confirmação/recusa" e as faturas saem como `FR SIM/…`, sem validade fiscal.
+
+Para pagamentos reais (Stripe Connect):
+
+1. `QMENU_PAYMENTS=stripe`, `STRIPE_KEY`, `STRIPE_SECRET` e `STRIPE_WEBHOOK_SECRET` no `.env` da API.
+2. No Stripe, um webhook "Connected accounts" para `https://<api>/api/stripe/webhook` com `payment_intent.succeeded`,
+   `payment_intent.payment_failed`, `payment_intent.canceled` e `account.updated`.
+3. No painel, **Pagamentos e faturação › Ligar o Stripe**: o restaurante faz o registo no Stripe. Para MB WAY,
+   a conta do restaurante precisa da capacidade MB WAY ativa.
+
+Faturação real: `QMENU_INVOICING=live` e, no painel, ligar o InvoiceXpress (nome da conta e chave da API).
+O conector do InvoiceXpress segue a documentação pública da API v2, mas **tem de ser validado numa conta de testes**
+(nomes das taxas de IVA, arredondamentos e o campo do ATCUD). O Moloni ainda não está disponível.
+
 ## Contrato da API
 
 O contrato em `docs/api/public-v1.yaml` é a fonte de verdade. Depois de o alterar:

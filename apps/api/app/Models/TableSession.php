@@ -43,4 +43,9 @@ class TableSession extends Model
     {
         return $this->hasMany(Order::class)->orderBy('id');
     }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class)->orderBy('id');
+    }
 }

@@ -3,6 +3,7 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import type { Dish } from '../../lib/site';
 import { ALLERGENS, money, TAGS, tr, ui, type Locale } from '../../lib/i18n';
+import BillView from './BillView.vue';
 
 type Status = 'received' | 'preparing' | 'ready' | 'served' | 'cancelled';
 type Line = { key: string; dishId: number; optionIds: number[]; note: string; quantity: number };
@@ -13,6 +14,8 @@ const props = defineProps<{
   locale: Locale;
   mode: 'mesa' | 'balcao';
   table: { label: string; token: string } | null;
+  /** Conta aberta da mesa (de quem já pediu noutro telemóvel). */
+  tableSessionId?: string | null;
   enabled: boolean;
   storageKey: string;
   reverb: { key: string; host: string; port: number; scheme: string } | null;
@@ -58,7 +61,7 @@ const optionNames = (l: Line) => {
 };
 
 // ---------- Vistas
-const view = ref<'menu' | 'cart' | 'status'>('menu');
+const view = ref<'menu' | 'cart' | 'status' | 'bill'>('menu');
 const toast = ref('');
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 const say = (msg: string) => {
@@ -145,6 +148,7 @@ const steps = computed(() =>
     : (['received', 'preparing', 'ready'] as const).map((s) => [s, s === 'ready' ? t.status.readyCounter : t.status[s]] as const),
 );
 const stepIndex = (s: Status) => steps.value.findIndex(([k]) => k === s);
+const sessionId = computed(() => [...orders.value].reverse().find((o) => o.session_id)?.session_id ?? props.tableSessionId ?? null);
 const tableTotal = computed(() => orders.value.filter((o) => o.status !== 'cancelled').reduce((a, o) => a + o.total_cents, 0));
 
 let echo: { channel: (n: string) => { listen: (e: string, cb: (p: { id: string; status: Status }) => void) => void }; leave: (n: string) => void } | null = null;
@@ -207,20 +211,27 @@ function onMenuClick(e: MouseEvent) {
   openDish(Number(trigger.dataset.open!.replace('prato-', '')));
 }
 
-const scrollTop = () => window.scrollTo({ top: 0 });
-watch(view, scrollTop);
+// Com um ecrã por cima (pedido, estado, conta), o menu por baixo não faz scroll.
+watch(view, (v) => {
+  document.body.style.overflow = v === 'menu' ? '' : 'hidden';
+});
 </script>
 
 <template>
   <!-- Barra fixa em baixo -->
-  <div v-if="view === 'menu' && enabled && (cart.length || orders.length)" class="fixed inset-x-4 bottom-[calc(20px+env(safe-area-inset-bottom))] z-20 mx-auto max-w-[560px]">
+  <div v-if="view === 'menu' && enabled && (cart.length || orders.length || (mode === 'mesa' && sessionId))" class="fixed inset-x-4 bottom-[calc(20px+env(safe-area-inset-bottom))] z-20 mx-auto max-w-[560px]">
     <button v-if="cart.length" type="button" class="flex w-full items-center justify-between gap-3 rounded-lg bg-accent p-4 font-semibold text-on-accent shadow-lg" @click="view = 'cart'">
       <span class="flex items-center gap-2"><span class="tnum grid size-7 place-items-center rounded-full bg-on-accent text-sm text-accent">{{ cartCount }}</span>{{ t.viewOrder }}</span>
       <span class="tnum">{{ fmt(cartTotal) }}</span>
     </button>
-    <button v-else type="button" class="flex w-full items-center justify-between gap-3 rounded-lg bg-primary p-4 font-semibold text-on-primary shadow-lg" @click="view = 'status'">
+    <button v-else-if="orders.length" type="button" class="flex w-full items-center justify-between gap-3 rounded-lg bg-primary p-4 font-semibold text-on-primary shadow-lg" @click="view = 'status'">
       <span>{{ t.orderSent }}</span>
       <span class="tnum">{{ fmt(tableTotal) }}</span>
+    </button>
+    <!-- Alguém nesta mesa já pediu noutro telemóvel: também se pode pagar daqui. -->
+    <button v-else type="button" class="flex w-full items-center justify-between gap-3 rounded-lg bg-primary p-4 font-semibold text-on-primary shadow-lg" @click="view = 'bill'">
+      <span>{{ t.bill.title }} · {{ t.table }} {{ table?.label }}</span>
+      <span aria-hidden="true">›</span>
     </button>
   </div>
 
@@ -336,9 +347,12 @@ watch(view, scrollTop);
           <span>{{ mode === 'mesa' ? t.tableTotal : t.toPayCounter }}</span><span class="tnum">{{ fmt(tableTotal) }}</span>
         </div>
       </div>
-      <button type="button" class="mt-5 w-full rounded-md bg-surface px-5 py-4 font-semibold ring-[1.5px] ring-border ring-inset" @click="view = 'menu'">{{ t.orderMore }}</button>
+      <button v-if="mode === 'mesa' && sessionId" type="button" class="mt-5 w-full rounded-md bg-accent px-5 py-4 font-semibold text-on-accent" @click="view = 'bill'">{{ t.bill.askBill }}</button>
+      <button type="button" class="mt-3 w-full rounded-md bg-surface px-5 py-4 font-semibold ring-[1.5px] ring-border ring-inset" @click="view = 'menu'">{{ t.orderMore }}</button>
     </div>
   </section>
+
+  <BillView v-if="view === 'bill' && sessionId" :session-id="sessionId" :locale="locale" @close="view = orders.length ? 'status' : 'menu'" />
 
   <!-- Folha interativa do prato -->
   <dialog ref="sheet" class="sheet" :aria-labelledby="current ? 'folha-titulo' : undefined" @click="(e) => e.target === sheet && sheet?.close()">

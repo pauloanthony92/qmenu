@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\Api\Public\OrderController;
+use App\Http\Controllers\Api\Public\PaymentController;
 use App\Http\Controllers\Api\Public\SiteController;
+use App\Http\Controllers\StripeWebhookController;
 use Illuminate\Support\Facades\Route;
 
 // API pública: lida pelos sites em Astro. Contrato em docs/api/public-v1.yaml.
@@ -15,6 +17,9 @@ Route::prefix('public/v1')->middleware('throttle:public-api')->group(function ()
         ->name('public.tables.show');
     Route::get('orders/{order}', [OrderController::class, 'show'])->name('public.orders.show');
     Route::get('table-sessions/{session}', [OrderController::class, 'session'])->name('public.sessions.show');
+    Route::get('table-sessions/{session}/bill', [PaymentController::class, 'bill'])->name('public.sessions.bill');
+    Route::get('payments/{payment}', [PaymentController::class, 'show'])->name('public.payments.show');
+    Route::post('payments/{payment}/simulate', [PaymentController::class, 'simulate'])->name('public.payments.simulate');
 });
 
 // Criar pedidos tem um limite próprio, por IP do cliente (o Astro reencaminha o IP real).
@@ -22,4 +27,8 @@ Route::prefix('public/v1')->middleware('throttle:public-orders')->group(function
     Route::post('sites/{host}/orders', [OrderController::class, 'store'])
         ->where('host', '[A-Za-z0-9.\-:]+')
         ->name('public.orders.store');
+    Route::post('table-sessions/{session}/payments', [PaymentController::class, 'store'])->name('public.payments.store');
 });
+
+// Avisos do Stripe (contas ligadas). Assinatura verificada no controlador.
+Route::post('stripe/webhook', StripeWebhookController::class)->name('stripe.webhook');

@@ -99,10 +99,113 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/v1/table-sessions/{id}/bill": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Conta da mesa para pagar (itens, pago, em falta, regras de divisão) */
+        get: operations["getBill"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/v1/table-sessions/{id}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Começa o pagamento de uma parte da conta
+         * @description O valor é calculado pelo servidor a partir da conta (`mode`, `parts`, `units`).
+         *     Pagamentos a decorrer reservam a sua parte durante 10 minutos. A gorjeta não entra na fatura.
+         *     Com `gateway.provider = stripe`, o browser confirma com o Stripe Payment Element na conta do restaurante.
+         */
+        post: operations["startPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/v1/payments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Estado de um pagamento e da fatura */
+        get: operations["getPayment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        Bill: {
+            id: string;
+            table: string;
+            open: boolean;
+            total_cents: number;
+            paid_cents: number;
+            remaining_cents: number;
+            /** @description Em falta menos o que está a ser pago agora por outras pessoas */
+            available_cents: number;
+            units: {
+                key: string;
+                name: components["schemas"]["LocalizedText"];
+                price_cents: number;
+                paid: boolean;
+                reserved: boolean;
+            }[];
+            split: {
+                equal: boolean;
+                items: boolean;
+            };
+            tip_percentages: number[];
+            methods: ("mbway" | "card" | "wallet")[];
+            waiter: boolean;
+            /** @description O restaurante aceita pagamentos pela QMenu */
+            online: boolean;
+        };
+        Payment: {
+            id: string;
+            /** @enum {string} */
+            status: "pending" | "succeeded" | "failed" | "cancelled";
+            /** @enum {string} */
+            method: "mbway" | "card" | "wallet";
+            amount_cents: number;
+            tip_cents: number;
+            failure_reason: string | null;
+            /** Format: date-time */
+            paid_at: string | null;
+            nif: string | null;
+            remaining_cents: number;
+            invoice: {
+                /** @enum {string} */
+                status: "not_requested" | "pending" | "issued" | "failed";
+                number: string | null;
+                atcud: string | null;
+                url: string | null;
+            };
+        };
         ValidationError: {
             message: string;
             errors: {
@@ -473,6 +576,109 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TableSession"];
+                };
+            };
+        };
+    };
+    getBill: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Conta */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Bill"];
+                };
+            };
+        };
+    };
+    startPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    mode: "all" | "equal" | "items";
+                    parts?: number;
+                    units?: string[];
+                    tip_cents?: number;
+                    /** @description NIF português */
+                    nif?: string | null;
+                    /** Format: email */
+                    email?: string | null;
+                    /** @enum {string} */
+                    method: "mbway" | "card" | "wallet";
+                };
+            };
+        };
+        responses: {
+            /** @description Pagamento criado, à espera de confirmação */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        amount_cents: number;
+                        tip_cents: number;
+                        client_secret: string;
+                        gateway: {
+                            /** @enum {string} */
+                            provider: "stripe" | "fake";
+                            publishable_key?: string;
+                            /** @description Conta Stripe ligada do restaurante */
+                            account?: string;
+                        };
+                    };
+                };
+            };
+            /** @description Recusado (`mode`, `units`, `nif`, `method`, `session`) */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+        };
+    };
+    getPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Pagamento */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payment"];
                 };
             };
         };

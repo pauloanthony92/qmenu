@@ -26,10 +26,14 @@ const token = Astro.url.searchParams.get('t');
 
 // Mesa: só se pode pedir com o QR válido da mesa. Balcão: pede-se diretamente.
 let table: { label: string; token: string } | null = null;
+let tableSessionId: string | null = null;
 let notice: string | null = null;
 if (site && service === 'mesa' && mesa) {
   const check = await checkTable(host, mesa, token);
-  if (check && token) table = { label: check.label, token };
+  if (check && token) {
+    table = { label: check.label, token };
+    tableSessionId = check.session_id;
+  }
   else notice = `${t.invalidQrTitle}. ${t.invalidQrText}`;
 }
 const canOrder = !!site && site.ordering.enabled && (service === 'balcao' || !!table);
@@ -59,6 +63,7 @@ const reverb = reverbKey
           locale={locale}
           mode={service === 'balcao' ? 'balcao' : 'mesa'}
           table={table}
+          tableSessionId={tableSessionId}
           enabled={canOrder}
           storageKey={`qmenu:${host}:${table?.label ?? 'balcao'}`}
           reverb={reverb}

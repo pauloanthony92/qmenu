@@ -12,6 +12,8 @@ class Restaurant extends Model
 {
     protected $guarded = ['id', 'menu_version'];
 
+    protected $hidden = ['invoicing_api_key'];
+
     protected function casts(): array
     {
         return [
@@ -25,6 +27,8 @@ class Restaurant extends Model
             'split_equal' => 'boolean',
             'split_items' => 'boolean',
             'is_active' => 'boolean',
+            'stripe_charges_enabled' => 'boolean',
+            'invoicing_api_key' => 'encrypted',
         ];
     }
 

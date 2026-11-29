@@ -5,7 +5,7 @@ import NavUser from '@/components/NavUser.vue';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
-import { ChefHat, ExternalLink, LayoutGrid } from 'lucide-vue-next';
+import { ChefHat, CreditCard, ExternalLink, LayoutGrid } from 'lucide-vue-next';
 import { computed } from 'vue';
 import AppLogo from './AppLogo.vue';
 
@@ -14,6 +14,7 @@ const page = usePage<SharedData>();
 const mainNavItems: NavItem[] = [
     { title: 'Sala', href: '/pedidos/sala', icon: LayoutGrid },
     { title: 'Cozinha', href: '/pedidos/cozinha', icon: ChefHat },
+    { title: 'Pagamentos e faturação', href: '/pagamentos', icon: CreditCard },
 ];
 
 const footerNavItems = computed<NavItem[]>(() =>

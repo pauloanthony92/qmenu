@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Panel\LiveOrdersController;
+use App\Http\Controllers\Panel\PaymentSettingsController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -18,6 +19,15 @@ Route::middleware(['auth', 'verified', 'restaurant'])->prefix('pedidos')->name('
     Route::get('cozinha', [LiveOrdersController::class, 'kitchen'])->name('kitchen');
     Route::post('{order}/estado', [LiveOrdersController::class, 'move'])->name('move');
     Route::post('contas/{session}/fechar', [LiveOrdersController::class, 'closeTable'])->name('close-table');
+});
+
+Route::middleware(['auth', 'verified', 'restaurant'])->prefix('pagamentos')->name('settings.payments')->group(function () {
+    Route::get('/', [PaymentSettingsController::class, 'show']);
+    Route::match(['get', 'post'], 'stripe', [PaymentSettingsController::class, 'connectStripe'])->name('.stripe');
+    Route::get('stripe/regresso', [PaymentSettingsController::class, 'stripeReturn'])->name('.stripe-return');
+    Route::put('faturacao', [PaymentSettingsController::class, 'updateInvoicing'])->name('.invoicing');
+    Route::put('regras', [PaymentSettingsController::class, 'updateRules'])->name('.rules');
+    Route::post('faturas/{payment}/repetir', [PaymentSettingsController::class, 'retryInvoice'])->name('.retry');
 });
 
 require __DIR__.'/settings.php';

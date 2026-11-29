@@ -35,4 +35,13 @@ return [
         ],
     ],
 
+    // Stripe Connect (cobranças diretas nas contas dos restaurantes).
+    'stripe' => [
+        'key' => env('STRIPE_KEY'),
+        'secret' => env('STRIPE_SECRET'),
+        'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
+        // Comissão da QMenu em pontos base (100 = 1%). 0 até haver modelo de negócio decidido.
+        'platform_fee_bps' => (int) env('QMENU_PLATFORM_FEE_BPS', 0),
+    ],
+
 ];
