@@ -1,0 +1,656 @@
+<title>QMenu Painel do Restaurante</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,600..800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: barra lateral fixa (marca QMenu) + área de trabalho; desktop-first, utilizável em tablet; em telemóvel a navegação passa para o topo. Tokens = branding/tokens/cores.css */
+:root {
+  --qm-bg: #F5EBDD; --qm-surface: #FBF6EF; --qm-border: #EADBC6; --qm-text: #24231F; --qm-text-muted: #6B675E;
+  --qm-primary: #173F35; --qm-on-primary: #F5EBDD; --qm-primary-hover: #2A574A;
+  --qm-accent: #D97736; --qm-on-accent: #24231F; --qm-accent-text: #A9531C; --qm-accent-soft: #FBF0E6;
+  --qm-danger: #A3301F; --qm-danger-soft: #F2D4CE; --qm-success: #2F6B48; --qm-success-soft: #DCE9E2;
+  --qm-side: #173F35; --qm-on-side: #F5EBDD; --qm-side-muted: #9DB9AF; --qm-side-hover: #2A574A;
+  --qm-shadow: rgba(36, 35, 31, .18);
+  --f-display: "Bricolage Grotesque", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --r-sm: 6px; --r-md: 10px; --r-lg: 16px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --qm-bg: #1C1B18; --qm-surface: #2E2C27; --qm-border: #3A3833; --qm-text: #F5EBDD; --qm-text-muted: #A9A398;
+    --qm-primary: #9DB9AF; --qm-on-primary: #0B211C; --qm-primary-hover: #C9D9D3;
+    --qm-accent: #D97736; --qm-on-accent: #24231F; --qm-accent-text: #E79A63; --qm-accent-soft: #3B2A1F;
+    --qm-danger: #E8988B; --qm-danger-soft: #3D221D; --qm-success: #8FC2A4; --qm-success-soft: #1F3328;
+    --qm-side: #0B211C; --qm-on-side: #F5EBDD; --qm-side-muted: #9DB9AF; --qm-side-hover: #173F35;
+    --qm-shadow: rgba(0, 0, 0, .45); color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --qm-bg: #1C1B18; --qm-surface: #2E2C27; --qm-border: #3A3833; --qm-text: #F5EBDD; --qm-text-muted: #A9A398;
+  --qm-primary: #9DB9AF; --qm-on-primary: #0B211C; --qm-primary-hover: #C9D9D3;
+  --qm-accent: #D97736; --qm-on-accent: #24231F; --qm-accent-text: #E79A63; --qm-accent-soft: #3B2A1F;
+  --qm-danger: #E8988B; --qm-danger-soft: #3D221D; --qm-success: #8FC2A4; --qm-success-soft: #1F3328;
+  --qm-side: #0B211C; --qm-on-side: #F5EBDD; --qm-side-muted: #9DB9AF; --qm-side-hover: #173F35;
+  --qm-shadow: rgba(0, 0, 0, .45); color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { background: var(--qm-bg); color: var(--qm-text); font: 400 14px/1.45 var(--f-body); }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--qm-accent); outline-offset: 2px; }
+.tnum { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--f-mono); }
+.eyebrow { font: 500 11px/1.3 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--qm-text-muted); }
+.muted { color: var(--qm-text-muted); }
+
+.app { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100%; }
+.side { background: var(--qm-side); color: var(--qm-on-side); display: grid; grid-template-rows: auto auto 1fr auto; gap: 20px; padding: 20px 14px; position: sticky; top: 0; height: 100vh; }
+.logo { display: flex; align-items: center; gap: 10px; padding: 4px 8px; font: 700 22px var(--f-display); font-variation-settings: "wdth" 92; letter-spacing: -.02em; }
+.tenant { display: grid; gap: 2px; padding: 10px 12px; border-radius: var(--r-md); background: var(--qm-side-hover); }
+.tenant small { color: var(--qm-side-muted); font-size: 12px; }
+.snav { display: grid; gap: 2px; align-content: start; }
+.snav a, .snav span { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: var(--r-md); color: var(--qm-on-side); text-decoration: none; font-weight: 500; }
+.snav a:hover { background: var(--qm-side-hover); }
+.snav a[aria-current="page"] { background: var(--qm-on-side); color: var(--qm-side); font-weight: 600; }
+.snav span { color: var(--qm-side-muted); cursor: default; }
+.snav span small { font: 500 10px var(--f-mono); letter-spacing: .06em; text-transform: uppercase; }
+.snav .badge { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--qm-accent); color: var(--qm-on-accent); font: 600 12px var(--f-body); display: grid; place-items: center; }
+.side .foot { font-size: 12px; color: var(--qm-side-muted); padding: 0 8px; }
+
+.main { min-width: 0; display: grid; grid-template-rows: auto 1fr; }
+.topbar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-block: 16px; padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px)); background: var(--qm-bg); border-bottom: 1px solid var(--qm-border); }
+.topbar h1 { margin: 0; font: 700 26px/1.1 var(--f-display); font-variation-settings: "wdth" 92; letter-spacing: -.02em; }
+.topbar .l { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.topbar .r { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.live { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--qm-success); font-weight: 500; }
+.live::before { content: ""; width: 8px; height: 8px; border-radius: 999px; background: currentColor; }
+.seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--qm-border); }
+.seg a { padding: 8px 16px; border-radius: 999px; text-decoration: none; color: var(--qm-text); font-weight: 600; }
+.seg a[aria-current="page"] { background: var(--qm-surface); box-shadow: 0 1px 3px var(--qm-shadow); }
+.content { padding-block: 24px 48px; padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px)); min-width: 0; }
+
+a.btn { text-decoration: none; color: inherit; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: var(--r-md); padding: 10px 16px; font-weight: 600; line-height: 20px; min-height: 44px; }
+.btn.primary { background: var(--qm-primary); color: var(--qm-on-primary); }
+.btn.accent { background: var(--qm-accent); color: var(--qm-on-accent); }
+.btn.secondary { background: var(--qm-surface); box-shadow: inset 0 0 0 1.5px var(--qm-border); }
+.btn.ghost { background: transparent; }
+.btn.demo { background: transparent; box-shadow: inset 0 0 0 1px var(--qm-border); border-style: dashed; font: 500 12px var(--f-mono); color: var(--qm-text-muted); }
+.btn.sm { min-height: 36px; padding: 6px 12px; font-size: 13px; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.pill { display: inline-flex; align-items: center; gap: 6px; font: 500 11px/14px var(--f-mono); letter-spacing: .08em; text-transform: uppercase; padding: 4px 8px; border-radius: 999px; white-space: nowrap; }
+.pill.neutro { background: var(--qm-border); color: var(--qm-text); }
+.pill.destaque { background: var(--qm-accent-soft); color: var(--qm-accent-text); }
+.pill.perigo { background: var(--qm-danger-soft); color: var(--qm-danger); }
+.pill.sucesso { background: var(--qm-success-soft); color: var(--qm-success); }
+.pill.verde { background: var(--qm-primary); color: var(--qm-on-primary); }
+
+/* Sala */
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 24px; }
+.kpi { padding: 14px 16px; border-radius: var(--r-lg); background: var(--qm-surface); box-shadow: inset 0 0 0 1px var(--qm-border); display: grid; gap: 4px; }
+.kpi b { font: 700 28px/1 var(--f-display); font-variation-settings: "wdth" 92; font-variant-numeric: tabular-nums; }
+.sala { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
+.tables { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 12px; }
+.table { display: grid; gap: 8px; align-content: start; padding: 14px; min-height: 132px; border-radius: var(--r-lg); background: var(--qm-surface); box-shadow: inset 0 0 0 1px var(--qm-border); position: relative; overflow: hidden; }
+.table::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: transparent; }
+.table.chamada::before, .table.conta::before { background: var(--qm-accent); }
+.table.pronto::before { background: var(--qm-success); }
+.table.curso::before { background: var(--qm-primary); }
+.table.livre { background: transparent; box-shadow: inset 0 0 0 1px var(--qm-border); }
+.table .h { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.table .n { font: 700 22px/1 var(--f-display); font-variation-settings: "wdth" 92; }
+.table .pill { justify-self: start; }
+.table .sub { font-size: 13px; color: var(--qm-text-muted); }
+.table .tot { font-weight: 600; font-variant-numeric: tabular-nums; margin-top: auto; }
+.aside { display: grid; gap: 16px; position: sticky; top: 92px; }
+.panel { border-radius: var(--r-lg); background: var(--qm-surface); box-shadow: inset 0 0 0 1px var(--qm-border); padding: 16px; display: grid; gap: 12px; }
+.panel h2 { margin: 0; font: 700 18px var(--f-display); font-variation-settings: "wdth" 92; display: flex; justify-content: space-between; align-items: center; }
+.item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding-top: 12px; border-top: 1px solid var(--qm-border); }
+.item:first-of-type { border-top: 0; padding-top: 0; }
+.item b { font-weight: 600; }
+.item .d { grid-column: 1; font-size: 13px; color: var(--qm-text-muted); }
+.item .btn { grid-row: span 2; grid-column: 2; grid-row-start: 1; }
+.none { font-size: 13px; color: var(--qm-text-muted); }
+
+/* Cozinha */
+.kitchen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.col { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.col > header { display: flex; justify-content: space-between; align-items: center; padding: 0 4px; }
+.col > header h2 { margin: 0; font: 700 20px var(--f-display); font-variation-settings: "wdth" 92; }
+.ticket { display: grid; gap: 12px; padding: 16px; border-radius: var(--r-lg); background: var(--qm-surface); box-shadow: inset 0 0 0 1px var(--qm-border); }
+.ticket.late { box-shadow: inset 0 0 0 2px var(--qm-danger); }
+.ticket .h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.ticket .mesa { font: 700 26px/1 var(--f-display); font-variation-settings: "wdth" 92; }
+.ticket .t { font: 500 13px var(--f-mono); color: var(--qm-text-muted); }
+.ticket.late .t { color: var(--qm-danger); font-weight: 600; }
+.ticket ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ticket li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 8px; font-size: 17px; line-height: 1.3; }
+.ticket li .q { font: 700 17px var(--f-mono); }
+.ticket li .op { display: block; font-size: 14px; color: var(--qm-text-muted); }
+.ticket li .nota { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: var(--r-sm); background: var(--qm-accent-soft); color: var(--qm-accent-text); font-size: 14px; font-weight: 600; }
+.ticket .btn { width: 100%; min-height: 52px; font-size: 16px; }
+.k-big .ticket li { font-size: 21px; } .k-big .ticket li .q { font-size: 21px; } .k-big .ticket .mesa { font-size: 32px; }
+.empty-col { padding: 24px 16px; border-radius: var(--r-lg); border: 1.5px dashed var(--qm-border); text-align: center; color: var(--qm-text-muted); font-size: 13px; }
+
+/* Editor */
+.editor { display: grid; grid-template-columns: 260px minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
+.dishes { display: grid; gap: 16px; position: sticky; top: 92px; max-height: calc(100vh - 116px); overflow: auto; padding-right: 4px; }
+.dishes h3 { margin: 0 0 6px; }
+.dish { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; padding: 10px 10px 10px 12px; border: 0; border-radius: var(--r-md); background: transparent; text-align: left; }
+.dish:hover { background: var(--qm-surface); }
+.dish[aria-current="true"] { background: var(--qm-surface); box-shadow: inset 0 0 0 2px var(--qm-primary); }
+.dish .nm { display: grid; min-width: 0; }
+.dish .nm b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dish .nm small { font-size: 12px; color: var(--qm-text-muted); font-variant-numeric: tabular-nums; }
+.dish.out .nm b { color: var(--qm-text-muted); text-decoration: line-through; }
+.tog { position: relative; width: 40px; height: 24px; flex: none; }
+.tog input { appearance: none; width: 40px; height: 24px; margin: 0; border-radius: 999px; background: var(--qm-border); cursor: pointer; transition: background .15s; }
+.tog input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 999px; background: var(--qm-surface); box-shadow: 0 1px 2px var(--qm-shadow); transition: transform .15s; }
+.tog input:checked { background: var(--qm-danger); }
+.tog input:checked::after { transform: translateX(16px); }
+@media (prefers-reduced-motion: reduce) { .tog input, .tog input::after { transition: none; } }
+.f.dishlist-select { display: none; }
+
+form.card { display: grid; gap: 24px; padding: 24px; border-radius: var(--r-lg); background: var(--qm-surface); box-shadow: inset 0 0 0 1px var(--qm-border); }
+.fhead { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.fhead h2 { margin: 0; font: 700 24px var(--f-display); font-variation-settings: "wdth" 92; letter-spacing: -.01em; }
+.lang { display: inline-flex; gap: 4px; padding: 3px; border-radius: 999px; background: var(--qm-border); }
+.lang button { border: 0; background: transparent; padding: 6px 12px; border-radius: 999px; font: 500 12px var(--f-mono); letter-spacing: .06em; }
+.lang button[aria-pressed="true"] { background: var(--qm-surface); box-shadow: 0 1px 3px var(--qm-shadow); }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 12px; }
+legend { padding: 0; margin-bottom: 12px; font: 700 17px var(--f-display); font-variation-settings: "wdth" 92; }
+.f { display: grid; gap: 6px; min-width: 0; }
+.f label, .f .lab { font-weight: 600; display: flex; justify-content: space-between; gap: 8px; }
+.f label small, .f .lab small { font-weight: 400; color: var(--qm-text-muted); font-size: 12px; }
+.in, select.in, textarea.in { width: 100%; padding: 10px 12px; min-height: 44px; border-radius: var(--r-md); border: 1.5px solid var(--qm-border); background: var(--qm-bg); }
+textarea.in { min-height: 76px; resize: vertical; }
+.in:focus { border-color: var(--qm-primary); outline: none; box-shadow: 0 0 0 3px var(--qm-accent-soft); }
+.in[aria-invalid="true"] { border-color: var(--qm-danger); }
+.err { font-size: 13px; color: var(--qm-danger); font-weight: 500; }
+.row2 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.money { position: relative; }
+.money .in { padding-right: 32px; text-align: right; font-variant-numeric: tabular-nums; }
+.money span { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--qm-text-muted); }
+.photo { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 16px; align-items: center; }
+.photo .img { width: 120px; height: 120px; border-radius: var(--r-md); background: var(--qm-accent-soft) center / cover no-repeat; display: grid; place-items: center; color: var(--qm-text-muted); font-size: 12px; text-align: center; }
+.photo .acts { display: grid; gap: 8px; justify-items: start; }
+.file { position: relative; overflow: hidden; }
+.file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.alg { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.alg label { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: var(--r-md); box-shadow: inset 0 0 0 1px var(--qm-border); cursor: pointer; font-size: 13px; min-height: 40px; }
+.alg label:has(input:checked) { background: var(--qm-accent-soft); box-shadow: inset 0 0 0 1.5px var(--qm-accent); font-weight: 600; }
+.alg input { width: 16px; height: 16px; accent-color: var(--qm-accent); margin: 0; }
+.opts { display: grid; gap: 8px; }
+.optrow { display: grid; grid-template-columns: minmax(0, 1fr) 120px 44px; gap: 8px; align-items: center; }
+.iconbtn { width: 44px; height: 44px; border: 0; border-radius: var(--r-md); background: transparent; display: grid; place-items: center; color: var(--qm-text-muted); }
+.iconbtn:hover { background: var(--qm-border); color: var(--qm-text); }
+.check { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.check input { accent-color: var(--qm-primary); width: 16px; height: 16px; }
+.savebar { position: sticky; bottom: 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 16px; margin: 0 -24px -24px; border-top: 1px solid var(--qm-border); background: var(--qm-surface); border-radius: 0 0 var(--r-lg) var(--r-lg); }
+.savebar .st { font-size: 13px; color: var(--qm-text-muted); }
+.savebar .st.dirty { color: var(--qm-accent-text); font-weight: 600; }
+.savebar .b { display: flex; gap: 8px; }
+
+.preview { display: grid; gap: 16px; position: sticky; top: 92px; }
+.pv { border-radius: var(--r-lg); padding: 16px; background: var(--qm-bg); box-shadow: inset 0 0 0 1px var(--qm-border); display: grid; gap: 10px; }
+.pv-mod { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; padding: 14px; border-radius: var(--r-lg); background: var(--qm-surface); box-shadow: inset 0 0 0 1px var(--qm-border); }
+.pv-mod.nophoto { grid-template-columns: minmax(0, 1fr); }
+.pv-mod .b { display: grid; gap: 6px; align-content: start; min-width: 0; }
+.pv-mod .b > .pill { justify-self: start; }
+.pv-mod b { font-size: 16px; }
+.pv-mod .d { color: var(--qm-text-muted); font-size: 13px; overflow-wrap: anywhere; }
+.pv-mod .r { display: flex; justify-content: space-between; align-items: center; }
+.pv-mod .ph { width: 80px; height: 80px; border-radius: var(--r-md); background: var(--qm-accent-soft) center / cover no-repeat; }
+.pv .add { width: 32px; height: 32px; border-radius: 999px; display: grid; place-items: center; background: var(--qm-primary); color: var(--qm-on-primary); }
+.pv-min { display: grid; grid-template-columns: minmax(0, 1fr) auto 28px; gap: 2px 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--qm-border); }
+.pv-min .d { font-size: 12px; color: var(--qm-text-muted); grid-column: 1; overflow-wrap: anywhere; }
+.pv-min .p { grid-row: 1 / span 2; grid-column: 2; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pv-min .add { grid-row: 1 / span 2; grid-column: 3; width: 28px; height: 28px; }
+.pv.out b, .pv.out .p, .pv.out .price { color: var(--qm-text-muted); }
+.price { font-weight: 600; font-variant-numeric: tabular-nums; }
+.pvnote { font-size: 12px; color: var(--qm-text-muted); }
+
+/* Pagamentos e faturação */
+.status { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 24px; }
+.status .kpi b { font-size: 20px; }
+.pay { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.sec { display: grid; gap: 20px; padding: 24px; border-radius: var(--r-lg); background: var(--qm-surface); box-shadow: inset 0 0 0 1px var(--qm-border); min-width: 0; }
+.sec > header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.sec h2 { margin: 0; font: 700 22px var(--f-display); font-variation-settings: "wdth" 92; }
+.sec h3 { margin: 0; font-size: 15px; font-weight: 600; }
+.sub { display: grid; gap: 12px; padding-top: 20px; border-top: 1px solid var(--qm-border); }
+.conn { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: var(--r-md); background: var(--qm-bg); box-shadow: inset 0 0 0 1px var(--qm-border); flex-wrap: wrap; }
+.conn .mk { width: 40px; height: 40px; border-radius: var(--r-md); display: grid; place-items: center; background: var(--qm-primary); color: var(--qm-on-primary); font: 700 15px var(--f-display); flex: none; }
+.conn .who { display: grid; flex: 1; min-width: 140px; }
+.conn .who small { color: var(--qm-text-muted); font-size: 12px; }
+.conn .acts { display: flex; gap: 6px; flex-wrap: wrap; }
+.swgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.swopt { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; align-items: center; padding: 12px 14px; border-radius: var(--r-md); background: var(--qm-bg); box-shadow: inset 0 0 0 1px var(--qm-border); cursor: pointer; }
+.swopt:has(input:checked) { box-shadow: inset 0 0 0 2px var(--qm-primary); }
+.swopt input { width: 18px; height: 18px; margin: 0; accent-color: var(--qm-primary); }
+.swopt span { display: grid; }
+.swopt small { color: var(--qm-text-muted); font-size: 12px; }
+.ivatable { width: 100%; border-collapse: collapse; }
+.ivatable th, .ivatable td { text-align: left; padding: 8px 0; border-bottom: 1px solid var(--qm-border); vertical-align: middle; }
+.ivatable th { font: 500 11px var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--qm-text-muted); }
+.ivatable td:last-child, .ivatable th:last-child { text-align: right; }
+.ivatable select { width: 96px; }
+.queue { display: grid; gap: 8px; }
+.qi { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 12px 14px; border-radius: var(--r-md); background: var(--qm-danger-soft); }
+.qi b { font-weight: 600; }
+.qi .d { grid-column: 1; font-size: 13px; color: var(--qm-text); opacity: .85; }
+.qi .btn { grid-column: 2; grid-row: 1 / span 2; }
+.trow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; padding-block: 10px; border-bottom: 1px solid var(--qm-border); }
+.trow:last-child { border-bottom: 0; }
+.trow small { grid-column: 1; color: var(--qm-text-muted); font-size: 12px; }
+.trow .tog { grid-column: 2; grid-row: 1 / span 2; }
+.trow.locked .tog { opacity: .5; }
+.tog input:checked.ok { background: var(--qm-success); }
+.pcts { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.pcts .money { width: 96px; }
+.ok-msg { font-size: 13px; color: var(--qm-success); font-weight: 600; }
+@media (max-width: 1180px) { .pay { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 700px) { .status { grid-template-columns: minmax(0, 1fr); } .swgrid { grid-template-columns: minmax(0, 1fr); } .sec { padding: 16px; } }
+.toast { position: fixed; z-index: 30; left: 50%; transform: translateX(-50%); bottom: calc(24px + env(safe-area-inset-bottom, 0px)); max-width: min(480px, calc(100% - 32px)); padding: 14px 18px; border-radius: var(--r-md); background: var(--qm-text); color: var(--qm-bg); font-weight: 500; box-shadow: 0 8px 24px -8px var(--qm-shadow); }
+
+@media (max-width: 1280px) {
+  .editor { grid-template-columns: 240px minmax(0, 1fr); }
+  .preview { grid-column: 2; position: static; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 1080px) {
+  .sala { grid-template-columns: minmax(0, 1fr); }
+  .aside { position: static; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .side { position: static; height: auto; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto; align-items: center; padding: 10px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); gap: 12px; }
+  .tenant, .side .foot { display: none; }
+  .snav { display: flex; overflow-x: auto; scrollbar-width: none; }
+  .snav span { display: none; }
+  .snav a { white-space: nowrap; }
+  .topbar { position: static; }
+  .topbar, .content { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .kitchen { grid-template-columns: minmax(0, 1fr); }
+  .editor { grid-template-columns: minmax(0, 1fr); }
+  .dishes { display: none; }
+  .f.dishlist-select { display: grid; }
+  .preview { grid-column: 1; grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .aside { grid-template-columns: minmax(0, 1fr); }
+  .row2 { grid-template-columns: minmax(0, 1fr); }
+  .photo { grid-template-columns: 88px minmax(0, 1fr); }
+  .photo .img { width: 88px; height: 88px; }
+  form.card { padding: 16px; }
+  .savebar { margin: 0 -16px -16px; }
+  .optrow { grid-template-columns: minmax(0, 1fr) 96px 44px; }
+}
+</style>
+
+<div class="app">
+  <aside class="side">
+    <div class="logo">
+      <svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><defs><mask id="qcut" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><rect width="64" height="64" fill="#fff"/><line x1="37" y1="37" x2="62" y2="62" stroke="#000" stroke-width="15" stroke-linecap="round"/></mask></defs><rect x="6" y="6" width="46" height="46" rx="15" fill="none" stroke="currentColor" stroke-width="8" mask="url(#qcut)"/><rect x="21" y="21" width="16" height="16" rx="5" fill="currentColor"/><line x1="44" y1="44" x2="56" y2="56" stroke="#D97736" stroke-width="8" stroke-linecap="round"/></svg>
+      QMenu
+    </div>
+    <div class="tenant"><b>Taberna do Largo</b><small>taberna.qmenu.pt · exemplo</small></div>
+    <nav class="snav" aria-label="Painel">
+      <span>Início <small>Em desenho</small></span>
+      <a href="#sala" data-nav="pedidos">Pedidos ao vivo <b class="badge tnum" id="nav-badge">0</b></a>
+      <a href="#menu" data-nav="menu">Menu</a>
+      <span>Mesas e QR <small>Em desenho</small></span>
+      <span>Aparência <small>Em desenho</small></span>
+      <a href="#pagamentos" data-nav="pagamentos">Pagamentos e faturação</a>
+      <span>Definições <small>Em desenho</small></span>
+    </nav>
+    <div class="foot">Protótipo. Dados de exemplo.</div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content" id="content"></main>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var eur = function (c) { var p = (c / 100).toFixed(2).split('.'); return p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ',' + p[1] + ' €'; };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); };
+  var I = {
+    x: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    plus: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+    bell: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4"/></svg>'
+  };
+  var ALERG = ['Glúten', 'Crustáceos', 'Ovos', 'Peixes', 'Amendoins', 'Soja', 'Leite', 'Frutos de casca rija', 'Aipo', 'Mostarda', 'Sésamo', 'Sulfitos', 'Tremoço', 'Moluscos'];
+  var ETIQ = ['', 'Sugestão do chef', 'Da casa', 'Vegetariano', 'Picante', 'Novo'];
+
+  // ---- Menu (exemplo) — no produto vem do Laravel; o painel e o site público leem a mesma fonte
+  var CATS = [
+    { id: 'pratos', nome: 'Pratos' }, { id: 'entradas', nome: 'Entradas' }, { id: 'sobremesas', nome: 'Sobremesas' }, { id: 'vinhos', nome: 'Vinhos' }
+  ];
+  var DISHES = [
+    { id: 'polvo', cat: 'pratos', pt: { nome: 'Polvo à lagareiro', desc: 'Polvo assado, batata a murro, alho e azeite virgem extra.' }, en: { nome: 'Roasted octopus', desc: 'Roasted octopus, punched potatoes, garlic and extra virgin olive oil.' }, preco: 1850, foto: 'img/polvo.webp', etiqueta: 'Sugestão do chef', alerg: ['Moluscos'], esgotado: false,
+      opcoes: { titulo: 'Acompanhamento', obrigatorio: true, itens: [['Batata a murro', 0], ['Batata cozida', 0], ['Legumes salteados', 150]] } },
+    { id: 'bacalhau', cat: 'pratos', pt: { nome: 'Bacalhau à Brás', desc: 'Batata palha, ovo, cebola e azeitona preta.' }, en: { nome: '', desc: '' }, preco: 1450, foto: 'img/bacalhau.webp', etiqueta: '', alerg: ['Peixes', 'Ovos'], esgotado: false, opcoes: null },
+    { id: 'pato', cat: 'pratos', pt: { nome: 'Arroz de pato', desc: 'À moda de Braga, com chouriço.' }, en: { nome: 'Duck rice', desc: 'Braga style, with chouriço sausage.' }, preco: 1300, foto: 'img/pato.webp', etiqueta: '', alerg: ['Sulfitos'], esgotado: true, opcoes: null },
+    { id: 'pao', cat: 'entradas', pt: { nome: 'Pão, manteiga e azeitonas', desc: 'Pão de mistura do dia.' }, en: { nome: 'Bread, butter and olives', desc: '' }, preco: 250, foto: '', etiqueta: '', alerg: ['Glúten', 'Leite'], esgotado: false, opcoes: null },
+    { id: 'ameijoas', cat: 'entradas', pt: { nome: 'Amêijoas à Bulhão Pato', desc: 'Alho, coentros, limão e vinho branco.' }, en: { nome: '', desc: '' }, preco: 1200, foto: '', etiqueta: '', alerg: ['Moluscos', 'Sulfitos'], esgotado: false, opcoes: null },
+    { id: 'nata', cat: 'sobremesas', pt: { nome: 'Pastel de nata', desc: 'Com canela à parte.' }, en: { nome: 'Custard tart', desc: 'Cinnamon on the side.' }, preco: 180, foto: '', etiqueta: 'Da casa', alerg: ['Glúten', 'Ovos', 'Leite'], esgotado: false, opcoes: null },
+    { id: 'arrozdoce', cat: 'sobremesas', pt: { nome: 'Arroz doce', desc: 'Receita da casa, com raspa de limão.' }, en: { nome: '', desc: '' }, preco: 400, foto: '', etiqueta: '', alerg: ['Leite', 'Ovos'], esgotado: false, opcoes: null },
+    { id: 'verde', cat: 'vinhos', pt: { nome: 'Vinho verde · copo', desc: 'Branco, Minho.' }, en: { nome: 'Vinho verde · glass', desc: 'White, Minho.' }, preco: 450, foto: '', etiqueta: '', alerg: ['Sulfitos'], esgotado: false, opcoes: null }
+  ];
+  var dish = function (id) { return DISHES.filter(function (d) { return d.id === id; })[0]; };
+
+  // ---- Pedidos ao vivo (exemplo)
+  var now = Date.now(), ago = function (m) { return now - m * 60000; };
+  var L = function (q, id, op, nota) { return { q: q, id: id, op: op || '', nota: nota || '' }; };
+  var ORDERS = [
+    { id: 'A3F9', mesa: 12, estado: 'novo', t: ago(2), itens: [L(1, 'polvo', 'Batata a murro', 'Sem alho'), L(1, 'bacalhau')] },
+    { id: 'B71C', mesa: 4, estado: 'prep', t: ago(9), itens: [L(2, 'bacalhau'), L(1, 'ameijoas')] },
+    { id: 'C02D', mesa: 7, estado: 'prep', t: ago(17), itens: [L(1, 'polvo', 'Legumes salteados'), L(2, 'verde')] },
+    { id: 'D5E8', mesa: 2, estado: 'pronto', t: ago(21), itens: [L(2, 'nata'), L(1, 'arrozdoce')] },
+    { id: 'E9A1', mesa: 9, estado: 'servido', t: ago(38), itens: [L(2, 'polvo', 'Batata cozida'), L(1, 'pao'), L(2, 'verde')] },
+    { id: 'F114', mesa: 5, estado: 'servido', t: ago(52), itens: [L(1, 'bacalhau'), L(1, 'verde')] }
+  ];
+  var CALLS = [ { mesa: 7, tipo: 'Chamar empregado', t: ago(1) }, { mesa: 9, tipo: 'Pedir a conta', t: ago(3) } ];
+  var VENDAS_ANTES = 128450; // vendas já fechadas hoje (exemplo)
+  var seq = 0;
+  var lineTotal = function (l) { var d = dish(l.id), ex = 0; if (l.op && d.opcoes) d.opcoes.itens.forEach(function (o) { if (o[0] === l.op) ex = o[1]; }); return (d.preco + ex) * l.q; };
+  var orderTotal = function (o) { return o.itens.reduce(function (a, l) { return a + lineTotal(l); }, 0); };
+  var mins = function (t) { return Math.max(0, Math.floor((Date.now() - t) / 60000)); };
+  var since = function (t) { var m = mins(t); return m < 1 ? 'agora' : 'há ' + m + ' min'; };
+
+  function toast(msg) { var t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(function () { t.hidden = true; }, 2800); }
+  function badge() { var n = ORDERS.filter(function (o) { return o.estado === 'novo'; }).length + CALLS.length; var b = $('nav-badge'); b.textContent = n; b.hidden = n === 0; }
+
+  // ---------- Sala
+  function tableState(m) {
+    var os = ORDERS.filter(function (o) { return o.mesa === m; }), cs = CALLS.filter(function (c) { return c.mesa === m; });
+    if (!os.length && !cs.length) return { cls: 'livre', pill: '<span class="pill neutro">Livre</span>', sub: '', total: 0 };
+    var total = os.reduce(function (a, o) { return a + orderTotal(o); }, 0);
+    var conta = cs.some(function (c) { return c.tipo === 'Pedir a conta'; }), chama = cs.some(function (c) { return c.tipo === 'Chamar empregado'; });
+    var pronto = os.some(function (o) { return o.estado === 'pronto'; }), curso = os.some(function (o) { return o.estado === 'novo' || o.estado === 'prep'; });
+    var last = os.reduce(function (a, o) { return Math.max(a, o.t); }, 0);
+    if (conta) return { cls: 'conta', pill: '<span class="pill destaque">Pede a conta</span>', sub: 'Último pedido ' + since(last), total: total };
+    if (chama) return { cls: 'chamada', pill: '<span class="pill destaque">Chama</span>', sub: curso ? 'Pedido em preparação' : 'Último pedido ' + since(last), total: total };
+    if (pronto) return { cls: 'pronto', pill: '<span class="pill sucesso">Pronto a servir</span>', sub: 'Pedido ' + since(last), total: total };
+    if (curso) return { cls: 'curso', pill: '<span class="pill verde">Em curso</span>', sub: 'Pedido ' + since(last), total: total };
+    return { cls: 'ocupada', pill: '<span class="pill neutro">Servida</span>', sub: 'Último pedido ' + since(last), total: total };
+  }
+  function renderSala() {
+    var abertas = 0, curso = ORDERS.filter(function (o) { return o.estado === 'novo' || o.estado === 'prep'; }).length;
+    var tbl = '';
+    for (var m = 1; m <= 12; m++) {
+      var s = tableState(m); if (s.cls !== 'livre') abertas++;
+      tbl += '<article class="table ' + s.cls + '" aria-label="Mesa ' + m + '"><div class="h"><span class="n">Mesa ' + m + '</span></div>' + s.pill + (s.sub ? '<span class="sub">' + s.sub + '</span>' : '') + (s.total ? '<span class="tot">' + eur(s.total) + '</span>' : '') + '</article>';
+    }
+    var aberto = ORDERS.reduce(function (a, o) { return a + orderTotal(o); }, 0);
+    var calls = CALLS.length ? CALLS.map(function (c, i) { return '<div class="item"><b>Mesa ' + c.mesa + ' · ' + c.tipo + '</b><span class="d">' + since(c.t) + '</span><button type="button" class="btn secondary sm" data-call="' + i + '">Resolver</button></div>'; }).join('') : '<span class="none">Sem chamadas.</span>';
+    var prontos = ORDERS.filter(function (o) { return o.estado === 'pronto'; });
+    var pr = prontos.length ? prontos.map(function (o) { return '<div class="item"><b>Mesa ' + o.mesa + ' · ' + o.itens.reduce(function (a, l) { return a + l.q; }, 0) + ' itens</b><span class="d">#' + o.id + ' · pronto ' + since(o.t) + '</span><button type="button" class="btn primary sm" data-served="' + o.id + '">Servido</button></div>'; }).join('') : '<span class="none">Nada à espera de ser servido.</span>';
+    $('content').innerHTML =
+      '<section class="kpis" aria-label="Resumo de hoje">' +
+      '<div class="kpi"><span class="eyebrow">Mesas abertas</span><b>' + abertas + '<span class="muted" style="font-size:16px"> / 12</span></b></div>' +
+      '<div class="kpi"><span class="eyebrow">Pedidos na cozinha</span><b>' + curso + '</b></div>' +
+      '<div class="kpi"><span class="eyebrow">Em aberto nas mesas</span><b>' + eur(aberto) + '</b></div>' +
+      '<div class="kpi"><span class="eyebrow">Vendas hoje</span><b>' + eur(VENDAS_ANTES + aberto) + '</b></div></section>' +
+      '<div class="sala"><section aria-label="Mesas"><div class="tables">' + tbl + '</div></section>' +
+      '<aside class="aside"><section class="panel" aria-labelledby="h-ch"><h2 id="h-ch">Chamadas <span class="pill ' + (CALLS.length ? 'destaque' : 'neutro') + ' tnum">' + CALLS.length + '</span></h2>' + calls + '</section>' +
+      '<section class="panel" aria-labelledby="h-pr"><h2 id="h-pr">Prontos a servir <span class="pill ' + (prontos.length ? 'sucesso' : 'neutro') + ' tnum">' + prontos.length + '</span></h2>' + pr + '</section></aside></div>';
+  }
+
+  // ---------- Cozinha
+  var big = false;
+  try { big = localStorage.getItem('qm-k-big') === '1'; } catch (e) {}
+  function ticket(o) {
+    var late = o.estado !== 'pronto' && mins(o.t) >= 15;
+    var act = o.estado === 'novo' ? '<button type="button" class="btn accent" data-adv="' + o.id + '">Começar</button>'
+      : o.estado === 'prep' ? '<button type="button" class="btn primary" data-adv="' + o.id + '">Pronto</button>'
+      : '<span class="pill sucesso" style="justify-self:start">À espera da sala</span>';
+    return '<article class="ticket' + (late ? ' late' : '') + '" aria-label="Mesa ' + o.mesa + ', pedido ' + o.id + '"><div class="h"><span class="mesa">Mesa ' + o.mesa + '</span><span class="t">#' + o.id + ' · ' + since(o.t) + (late ? ' · atrasado' : '') + '</span></div>' +
+      '<ul>' + o.itens.map(function (l) { return '<li><span class="q">' + l.q + '×</span><span>' + dish(l.id).pt.nome + (l.op ? '<span class="op">' + esc(l.op) + '</span>' : '') + (l.nota ? '<span class="nota">' + esc(l.nota) + '</span>' : '') + '</span></li>'; }).join('') + '</ul>' + act + '</article>';
+  }
+  function renderCozinha() {
+    var cols = [['novo', 'Novos'], ['prep', 'Em preparação'], ['pronto', 'Prontos']];
+    $('content').innerHTML = '<div class="kitchen' + (big ? ' k-big' : '') + '">' + cols.map(function (c) {
+      var os = ORDERS.filter(function (o) { return o.estado === c[0]; }).sort(function (a, b) { return a.t - b.t; });
+      return '<section class="col" aria-labelledby="k-' + c[0] + '"><header><h2 id="k-' + c[0] + '">' + c[1] + '</h2><span class="pill ' + (c[0] === 'novo' && os.length ? 'destaque' : 'neutro') + ' tnum">' + os.length + '</span></header>' +
+        (os.length ? os.map(ticket).join('') : '<div class="empty-col">' + (c[0] === 'novo' ? 'Sem pedidos novos. Os pedidos das mesas aparecem aqui assim que são enviados.' : 'Vazio.') + '</div>') + '</section>';
+    }).join('') + '</div>';
+  }
+
+  // ---------- Editor do prato
+  var sel = 'polvo', draft = null, lang = 'pt', dirty = false, errors = {};
+  var clone = function (o) { return JSON.parse(JSON.stringify(o)); };
+  function loadDraft() { draft = clone(dish(sel)); dirty = false; errors = {}; }
+  var parsePrice = function (s) { s = String(s).trim().replace(/\s|€/g, '').replace(',', '.'); if (!/^\d+(\.\d{1,2})?$/.test(s)) return null; return Math.round(parseFloat(s) * 100); };
+  var fmtPrice = function (c) { return (c / 100).toFixed(2).replace('.', ','); };
+
+  function dishList() {
+    return CATS.map(function (c) {
+      return '<div><h3 class="eyebrow">' + c.nome + '</h3>' + DISHES.filter(function (d) { return d.cat === c.id; }).map(function (d) {
+        return '<div class="dish' + (d.esgotado ? ' out' : '') + '" aria-current="' + (d.id === sel) + '"><button type="button" class="nm" data-dish="' + d.id + '" style="border:0;background:none;text-align:left;padding:0"><b>' + esc(d.pt.nome) + '</b><small>' + eur(d.preco) + (d.esgotado ? ' · esgotado' : '') + '</small></button>' +
+          '<span class="tog" title="Esgotado"><input type="checkbox" role="switch" aria-label="' + esc(d.pt.nome) + ' esgotado" data-out="' + d.id + '"' + (d.esgotado ? ' checked' : '') + '></span></div>';
+      }).join('') + '</div>';
+    }).join('');
+  }
+  function previewHTML() {
+    var d = draft, T = d[lang].nome ? d[lang] : d.pt, fallback = lang === 'en' && !d.en.nome;
+    var tag = d.esgotado ? '<span class="pill perigo">' + (lang === 'en' ? 'Sold out' : 'Esgotado') + '</span>' : (d.etiqueta ? '<span class="pill destaque">' + esc(d.etiqueta) + '</span>' : '');
+    var price = parsePrice($('f-preco') ? $('f-preco').value : fmtPrice(d.preco)); var p = price == null ? '—' : eur(price);
+    var add = d.esgotado ? '' : '<span class="add" aria-hidden="true">' + I.plus + '</span>';
+    return '<div class="pv' + (d.esgotado ? ' out' : '') + '"><span class="eyebrow">Moderno</span><div class="pv-mod' + (d.foto ? '' : ' nophoto') + '"><div class="b">' + tag + '<b>' + esc(T.nome || 'Sem nome') + '</b>' + (T.desc ? '<span class="d">' + esc(T.desc) + '</span>' : '') + '<div class="r"><span class="price">' + p + '</span>' + add + '</div></div>' + (d.foto ? '<div class="ph" style="background-image:url(' + d.foto + ')"></div>' : '') + '</div></div>' +
+      '<div class="pv' + (d.esgotado ? ' out' : '') + '"><span class="eyebrow">Minimal café</span><div class="pv-min"><b>' + esc(T.nome || 'Sem nome') + '</b>' + (T.desc ? '<span class="d">' + esc(T.desc) + '</span>' : '') + '<span class="p">' + p + '</span>' + (add ? add : '<span></span>') + '</div></div>' +
+      '<p class="pvnote">' + (fallback ? 'Sem tradução em inglês: os clientes com o telemóvel em inglês veem o texto em português.' : 'Pré-visualização com dados do rascunho. Os clientes só veem depois de guardar.') + '</p>';
+  }
+  function renderEditor() {
+    if (!draft || draft.id !== sel) loadDraft();
+    var d = draft, T = d[lang];
+    var opts = d.opcoes ? '<div class="f"><label for="f-optt">Nome do grupo</label><input class="in" id="f-optt" value="' + esc(d.opcoes.titulo) + '"></div>' +
+      '<div class="opts" id="opts">' + d.opcoes.itens.map(function (o, i) { return '<div class="optrow"><input class="in" id="o-n-' + i + '" aria-label="Opção ' + (i + 1) + '" value="' + esc(o[0]) + '"><div class="money"><input class="in" id="o-p-' + i + '" aria-label="Preço extra da opção ' + (i + 1) + '" inputmode="decimal" value="' + fmtPrice(o[1]) + '"><span>€</span></div><button type="button" class="iconbtn" data-delopt="' + i + '" aria-label="Remover opção ' + (i + 1) + '">' + I.x + '</button></div>'; }).join('') + '</div>' +
+      '<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between"><button type="button" class="btn secondary sm" data-act="addopt">' + I.plus + 'Adicionar opção</button><label class="check" for="f-optr"><input type="checkbox" id="f-optr"' + (d.opcoes.obrigatorio ? ' checked' : '') + '>O cliente tem de escolher uma</label></div>'
+      : '<p class="muted" style="margin:0">Sem opções. Use para acompanhamentos, ponto da carne ou tamanhos.</p><button type="button" class="btn secondary sm" data-act="newopts" style="justify-self:start">' + I.plus + 'Adicionar grupo de opções</button>';
+    $('content').innerHTML = '<div class="editor">' +
+      '<nav class="dishes" aria-label="Pratos">' + dishList() + '</nav>' +
+      '<div style="display:grid;gap:16px;min-width:0"><div class="f dishlist-select"><label for="f-sel">Prato</label><select class="in" id="f-sel">' + DISHES.map(function (x) { return '<option value="' + x.id + '"' + (x.id === sel ? ' selected' : '') + '>' + esc(x.pt.nome) + '</option>'; }).join('') + '</select></div>' +
+      '<form class="card" id="form" novalidate>' +
+        '<div class="fhead"><h2>' + esc(dish(sel).pt.nome) + '</h2><div class="lang" role="group" aria-label="Idioma do texto"><button type="button" data-lang="pt" aria-pressed="' + (lang === 'pt') + '">PT</button><button type="button" data-lang="en" aria-pressed="' + (lang === 'en') + '">EN' + (d.en.nome ? '' : ' · falta') + '</button></div></div>' +
+        '<fieldset><legend>Texto · ' + (lang === 'pt' ? 'português' : 'inglês') + '</legend>' +
+          '<div class="f"><label for="f-nome">Nome <small>' + (lang === 'pt' ? 'Obrigatório' : 'Opcional') + '</small></label><input class="in" id="f-nome" maxlength="60" value="' + esc(T.nome) + '"' + (errors.nome ? ' aria-invalid="true" aria-describedby="e-nome"' : '') + (lang === 'en' ? ' placeholder="' + esc(d.pt.nome) + '"' : '') + '>' + (errors.nome ? '<span class="err" id="e-nome">' + errors.nome + '</span>' : '') + '</div>' +
+          '<div class="f"><label for="f-desc">Descrição <small><span id="desc-n">' + (T.desc || '').length + '</span>/140</small></label><textarea class="in" id="f-desc" maxlength="140"' + (lang === 'en' ? ' placeholder="' + esc(d.pt.desc) + '"' : '') + '>' + esc(T.desc) + '</textarea></div></fieldset>' +
+        '<fieldset><legend>Preço e categoria</legend><div class="row2">' +
+          '<div class="f"><label for="f-preco">Preço <small>IVA incluído</small></label><div class="money"><input class="in" id="f-preco" inputmode="decimal" value="' + fmtPrice(d.preco) + '"' + (errors.preco ? ' aria-invalid="true" aria-describedby="e-preco"' : '') + '><span>€</span></div>' + (errors.preco ? '<span class="err" id="e-preco">' + errors.preco + '</span>' : '') + '</div>' +
+          '<div class="f"><label for="f-cat">Categoria</label><select class="in" id="f-cat">' + CATS.map(function (c) { return '<option value="' + c.id + '"' + (c.id === d.cat ? ' selected' : '') + '>' + c.nome + '</option>'; }).join('') + '</select></div>' +
+          '<div class="f"><label for="f-et">Etiqueta</label><select class="in" id="f-et">' + ETIQ.map(function (e) { return '<option value="' + e + '"' + (e === d.etiqueta ? ' selected' : '') + '>' + (e || 'Nenhuma') + '</option>'; }).join('') + '</select></div></div>' +
+          '<label class="check" for="f-out"><input type="checkbox" id="f-out"' + (d.esgotado ? ' checked' : '') + '>Esgotado hoje: fica visível no menu mas não se pode pedir</label></fieldset>' +
+        '<fieldset><legend>Foto</legend><div class="photo"><div class="img" id="f-img" style="' + (d.foto ? 'background-image:url(' + d.foto + ')' : '') + '">' + (d.foto ? '' : 'Sem foto') + '</div><div class="acts"><span class="btn secondary sm file">' + (d.foto ? 'Trocar foto' : 'Carregar foto') + '<input type="file" id="f-file" accept="image/jpeg,image/png,image/webp" aria-label="Escolher foto do prato"></span>' + (d.foto ? '<button type="button" class="btn ghost sm" data-act="rmfoto">Remover foto</button>' : '') + '<span class="muted" style="font-size:12px">JPG, PNG ou WebP. Quadrada, pelo menos 800 px. Cortamos e comprimimos ao guardar.</span></div></div></fieldset>' +
+        '<fieldset><legend>Alergénios <span class="eyebrow" style="margin-left:6px">Reg. UE 1169/2011</span></legend><div class="alg">' + ALERG.map(function (a, i) { return '<label for="a-' + i + '"><input type="checkbox" id="a-' + i + '" data-alg="' + esc(a) + '"' + (d.alerg.indexOf(a) >= 0 ? ' checked' : '') + '>' + a + '</label>'; }).join('') + '</div>' +
+          '<span class="muted" style="font-size:12px">Marque todos os que o prato contém. Sem nenhum marcado, o menu indica que não contém nenhum dos 14.</span></fieldset>' +
+        '<fieldset><legend>Opções</legend>' + opts + '</fieldset>' +
+        '<div class="savebar"><span class="st' + (dirty ? ' dirty' : '') + '" id="st">' + (dirty ? 'Alterações por guardar' : 'Tudo guardado') + '</span><div class="b"><button type="button" class="btn ghost" data-act="discard"' + (dirty ? '' : ' disabled') + '>Descartar</button><button type="submit" class="btn primary">Guardar alterações</button></div></div>' +
+      '</form></div>' +
+      '<aside class="preview" aria-label="Pré-visualização"><span class="eyebrow">Como o cliente vê · ' + lang.toUpperCase() + '</span><div id="pv" style="display:grid;gap:16px">' + previewHTML() + '</div></aside></div>';
+  }
+  function markDirty() { dirty = true; var st = $('st'); if (st) { st.textContent = 'Alterações por guardar'; st.className = 'st dirty'; } var b = document.querySelector('[data-act="discard"]'); if (b) b.disabled = false; $('pv').innerHTML = previewHTML(); }
+  function readOpts() { if (!draft.opcoes) return; draft.opcoes.titulo = $('f-optt').value; draft.opcoes.obrigatorio = $('f-optr').checked; draft.opcoes.itens = draft.opcoes.itens.map(function (o, i) { var p = parsePrice($('o-p-' + i).value); return [$('o-n-' + i).value, p == null ? o[1] : p]; }); }
+
+  // ---------- Pagamentos e faturação (spec §7 e §8)
+  var SW = {
+    invoicexpress: { nome: 'InvoiceXpress', mk: 'IX', campos: [['conta', 'Nome da conta', 'o nome antes de .app.invoicexpress.com'], ['chave', 'Chave da API', 'em Definições da conta › API']] },
+    moloni: { nome: 'Moloni', mk: 'Mo', campos: [['conta', 'Email da conta Moloni', 'o email com que entra no Moloni'], ['chave', 'Chave de developer', 'em Moloni › Developers']] },
+    outro: { nome: 'Outro programa', mk: '?', campos: [] }
+  };
+  var FAT = { sw: 'invoicexpress', ligado: true, conta: 'tabernadolargo', serie: 'A', tipo: 'FR', editar: false, escolha: 'invoicexpress', erro: '', ultima: 'FR A/2026/1286',
+    iva: { pratos: 13, entradas: 13, sobremesas: 13, vinhos: 23 },
+    fila: [ { id: 'E9A1', mesa: 9, valor: 4850, erro: 'O InvoiceXpress não respondeu a tempo.', tent: 2, min: 6 } ] };
+  var PAGC = { metodos: { mbway: true, cartao: true, wallet: true, empregado: true }, gorjeta: true, pcts: [5, 10], partes: true, itens: true };
+  var PAG_M = [['mbway', 'MB WAY', 'Pagamento com confirmação na app do banco'], ['cartao', 'Cartão', 'Visa e Mastercard, com 3-D Secure'], ['wallet', 'Apple Pay e Google Pay', 'Aparece só nos telemóveis compatíveis'], ['empregado', 'Pagar ao empregado', 'Terminal ou dinheiro. Fica sempre disponível']];
+  var togHTML = function (id, on, label, cls) { return '<span class="tog"><input type="checkbox" role="switch" id="' + id + '" aria-label="' + esc(label) + '"' + (on ? ' checked' : '') + (cls ? ' class="' + cls + '"' : '') + '></span>'; };
+
+  function renderPagamentos() {
+    var s = SW[FAT.sw], ativos = PAG_M.filter(function (m) { return PAGC.metodos[m[0]]; }).length;
+    var h = '<section class="status" aria-label="Estado">' +
+      '<div class="kpi"><span class="eyebrow">Faturação</span><b>' + (FAT.ligado ? 'Ligada · ' + s.nome : 'Por ligar') + '</b><span class="muted" style="font-size:12px">' + (FAT.ligado ? 'Última fatura: ' + FAT.ultima : 'Sem faturação ligada, o cliente não pode pagar pela QMenu.') + '</span></div>' +
+      '<div class="kpi"><span class="eyebrow">Faturas por emitir</span><b class="tnum" style="color:' + (FAT.fila.length ? 'var(--qm-danger)' : 'inherit') + '">' + FAT.fila.length + '</b><span class="muted" style="font-size:12px">' + (FAT.fila.length ? 'Nova tentativa automática a cada 5 min' : 'Todas emitidas') + '</span></div>' +
+      '<div class="kpi"><span class="eyebrow">Métodos ativos</span><b class="tnum">' + ativos + ' de 4</b><span class="muted" style="font-size:12px">Pagamentos via Stripe</span></div></section>';
+
+    // Faturação
+    var fat = '<section class="sec" aria-labelledby="h-fat"><header><div><h2 id="h-fat">Faturação</h2><span class="muted">A fatura-recibo de cada pagamento é emitida pelo seu programa de faturação certificado. A QMenu envia os dados; não emite faturas.</span></div></header>';
+    if (FAT.ligado && !FAT.editar) {
+      fat += '<div class="conn"><span class="mk">' + s.mk + '</span><span class="who"><b>' + s.nome + '</b><small>' + (FAT.conta ? esc(FAT.conta) + ' · ' : '') + 'ligado</small></span><span class="pill sucesso">Ligado</span><span class="acts"><button type="button" class="btn ghost sm" data-fat="testar">Testar ligação</button><button type="button" class="btn secondary sm" data-fat="alterar">Alterar</button></span></div>' +
+        '<div class="sub"><h3>Documento</h3><div class="row2" style="grid-template-columns:repeat(2,minmax(0,1fr))">' +
+          '<div class="f"><label for="f-serie">Série</label><select class="in" id="f-serie"><option value="A"' + (FAT.serie === 'A' ? ' selected' : '') + '>A · Sala 2026</option><option value="B"' + (FAT.serie === 'B' ? ' selected' : '') + '>B · Esplanada 2026</option></select><small class="muted" style="font-size:12px">Séries lidas do ' + s.nome + ' e já comunicadas à AT.</small></div>' +
+          '<div class="f"><label for="f-tipo">Tipo de documento</label><select class="in" id="f-tipo"><option value="FR"' + (FAT.tipo === 'FR' ? ' selected' : '') + '>Fatura-recibo (recomendado)</option><option value="FS"' + (FAT.tipo === 'FS' ? ' selected' : '') + '>Fatura simplificada</option></select><small class="muted" style="font-size:12px">' + (FAT.tipo === 'FS' ? 'Só para consumidores finais e até 1 000 €. Com NIF de empresa sai fatura-recibo.' : 'Serve para qualquer cliente, com ou sem NIF.') + '</small></div></div></div>' +
+        '<div class="sub"><h3>IVA por categoria</h3><table class="ivatable"><thead><tr><th scope="col">Categoria</th><th scope="col">Taxa</th></tr></thead><tbody>' +
+          CATS.map(function (c) { return '<tr><td>' + c.nome + '</td><td><select class="in" id="iva-' + c.id + '" aria-label="Taxa de IVA de ' + c.nome + '">' + [6, 13, 23].map(function (t) { return '<option value="' + t + '"' + (FAT.iva[c.id] === t ? ' selected' : '') + '>' + t + '%</option>'; }).join('') + '</select></td></tr>'; }).join('') +
+          '</tbody></table><span class="muted" style="font-size:12px">Na restauração, comida e a maioria das bebidas pagam 13%; bebidas alcoólicas, refrigerantes e sumos com açúcar pagam 23%. Confirme as taxas com o seu contabilista.</span></div>' +
+        '<div class="sub"><h3>Faturas por emitir</h3>' + (FAT.fila.length ? '<div class="queue">' + FAT.fila.map(function (q, i) { return '<div class="qi"><b>Mesa ' + q.mesa + ' · ' + eur(q.valor) + ' · #' + q.id + '</b><span class="d">' + q.erro + ' ' + q.tent + ' tentativas, a última há ' + q.min + ' min. O cliente recebe a fatura por email quando for emitida.</span><button type="button" class="btn secondary sm" data-retry="' + i + '">Tentar agora</button></div>'; }).join('') + '</div>' : '<span class="none">Todas as faturas foram emitidas.</span>') + '</div>';
+    } else {
+      var esc_ = FAT.escolha, cs = SW[esc_];
+      fat += '<div class="sub" style="border-top:0;padding-top:0"><h3>Qual programa usa?</h3><div class="swgrid" role="radiogroup" aria-label="Programa de faturação">' + Object.keys(SW).map(function (k) { return '<label class="swopt" for="sw-' + k + '"><input type="radio" name="sw" id="sw-' + k + '" value="' + k + '"' + (k === esc_ ? ' checked' : '') + '><span><b>' + SW[k].nome + '</b><small>' + (k === 'outro' ? 'Diga-nos qual e avisamos quando houver ligação' : 'Certificado pela AT') + '</small></span></label>'; }).join('') + '</div></div>';
+      if (esc_ === 'outro') fat += '<div class="sub"><div class="f"><label for="f-outro">Nome do programa</label><input class="in" id="f-outro" placeholder="Ex.: o POS que usa na sala"></div><span class="muted" style="font-size:12px">Enquanto não houver ligação, os clientes pagam ao empregado e a fatura sai do seu programa, como hoje.</span><div style="display:flex;gap:8px;flex-wrap:wrap">' + (FAT.ligado ? '<button type="button" class="btn ghost" data-fat="cancelar">Cancelar</button>' : '') + '<button type="button" class="btn primary" data-fat="pedir">Pedir esta integração</button></div></div>';
+      else fat += '<div class="sub"><h3>Ligar ao ' + cs.nome + '</h3>' + cs.campos.map(function (c) { return '<div class="f"><label for="c-' + c[0] + '">' + c[1] + ' <small>' + c[2] + '</small></label><input class="in" id="c-' + c[0] + '" autocomplete="off"' + (c[0] === 'chave' ? ' type="password"' : '') + (c[0] === 'chave' && FAT.erro ? ' aria-invalid="true" aria-describedby="e-chave"' : '') + '>' + (c[0] === 'chave' && FAT.erro ? '<span class="err" id="e-chave">' + FAT.erro + '</span>' : '') + '</div>'; }).join('') +
+        '<span class="muted" style="font-size:12px">Demo: qualquer chave com 20 ou mais caracteres liga. A chave fica guardada cifrada e só serve para emitir faturas.</span><div style="display:flex;gap:8px;flex-wrap:wrap">' + (FAT.ligado ? '<button type="button" class="btn ghost" data-fat="cancelar">Cancelar</button>' : '') + '<button type="button" class="btn primary" data-fat="ligar">Testar e ligar</button></div></div>';
+    }
+    fat += '</section>';
+
+    // Pagamentos
+    var pag = '<section class="sec" aria-labelledby="h-pag"><header><div><h2 id="h-pag">Pagamentos</h2><span class="muted">O que o cliente pode usar na conta.</span></div></header>' +
+      '<div class="conn"><span class="mk">S</span><span class="who"><b>Stripe</b><small>Conta da Taberna do Largo · o dinheiro vai direto para o restaurante</small></span><span class="pill sucesso">Ligado</span><span class="acts"><button type="button" class="btn secondary sm" data-fat="stripe">Ver recebimentos</button></span></div>' +
+      '<div class="sub"><h3>Métodos</h3><div>' + PAG_M.map(function (m) { var locked = m[0] === 'empregado'; return '<div class="trow' + (locked ? ' locked' : '') + '"><b>' + m[1] + '</b><small>' + m[2] + '</small>' + togHTML('m-' + m[0], PAGC.metodos[m[0]], m[1] + (PAGC.metodos[m[0]] ? ' ativo' : ' inativo'), 'ok').replace('<input', locked ? '<input disabled' : '<input') + '</div>'; }).join('') + '</div></div>' +
+      '<div class="sub"><h3>Dividir a conta</h3><div><div class="trow"><b>Partes iguais</b><small>Cada pessoa paga a sua parte no telemóvel</small>' + togHTML('d-partes', PAGC.partes, 'Partes iguais', 'ok') + '</div><div class="trow"><b>Por itens</b><small>Cada pessoa escolhe o que consumiu</small>' + togHTML('d-itens', PAGC.itens, 'Por itens', 'ok') + '</div></div></div>' +
+      '<div class="sub"><h3>Gorjeta</h3><div class="trow" style="border-bottom:0"><b>Sugerir gorjeta</b><small>O cliente escolhe; o valor padrão é sempre sem gorjeta</small>' + togHTML('g-on', PAGC.gorjeta, 'Sugerir gorjeta', 'ok') + '</div>' +
+        (PAGC.gorjeta ? '<div class="pcts">' + PAGC.pcts.map(function (p, i) { return '<div class="money"><input class="in" id="g-' + i + '" inputmode="numeric" aria-label="Percentagem sugerida ' + (i + 1) + '" value="' + p + '"><span>%</span></div>'; }).join('') + '<span class="muted" style="font-size:12px">+ valor livre</span></div>' : '') + '</div>' +
+      '</section>';
+    $('content').innerHTML = h + '<div class="pay">' + fat + pag + '</div>';
+  }
+
+  // ---------- Topo e rotas
+  function top(view) {
+    var pedidos = view === 'sala' || view === 'cozinha';
+    $('topbar').innerHTML = pedidos
+      ? '<div class="l"><h1>Pedidos ao vivo</h1><nav class="seg" aria-label="Vista"><a href="#sala"' + (view === 'sala' ? ' aria-current="page"' : '') + '>Sala</a><a href="#cozinha"' + (view === 'cozinha' ? ' aria-current="page"' : '') + '>Cozinha</a></nav><span class="live">Ligado</span></div>' +
+        '<div class="r">' + (view === 'cozinha' ? '<label class="check" for="k-big"><input type="checkbox" id="k-big"' + (big ? ' checked' : '') + '>Letra grande</label>' : '') + '<button type="button" class="btn demo" data-act="sim">Demo: simular novo pedido</button></div>'
+      : view === 'pagamentos'
+      ? '<div class="l"><h1>Pagamentos e faturação</h1></div><div class="r"><a class="btn secondary sm" href="https://claude.ai/artifact/EJT1rdB4d43y6cXnj7vX3U#conta" target="_blank" rel="noopener">Ver a conta do cliente</a></div>'
+      : '<div class="l"><h1>Menu</h1><span class="muted">8 pratos · 4 categorias · PT, EN</span></div><div class="r"><a class="btn secondary sm" href="https://claude.ai/artifact/EJT1rdB4d43y6cXnj7vX3U" target="_blank" rel="noopener">Ver menu público</a></div>';
+    var key = pedidos ? 'pedidos' : view;
+    document.querySelectorAll('[data-nav]').forEach(function (a) { if (a.dataset.nav === key) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  }
+  var view = 'sala';
+  function render() { top(view); if (view === 'cozinha') renderCozinha(); else if (view === 'menu') renderEditor(); else if (view === 'pagamentos') renderPagamentos(); else renderSala(); badge(); }
+  function route() { var h = location.hash.slice(1); view = ['sala', 'cozinha', 'menu', 'pagamentos'].indexOf(h) >= 0 ? h : 'sala'; render(); }
+  window.addEventListener('hashchange', route);
+  setInterval(function () { if (view === 'sala' || view === 'cozinha') render(); }, 30000);
+
+  // ---------- Eventos
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-call],[data-served],[data-adv],[data-act],[data-dish],[data-lang],[data-delopt],[data-fat],[data-retry]'); if (!t) return;
+    if (t.dataset.retry != null) { var q = FAT.fila.splice(Number(t.dataset.retry), 1)[0]; FAT.ultima = 'FR ' + FAT.serie + '/2026/1287'; renderPagamentos(); return toast('Fatura ' + FAT.ultima + ' emitida para a mesa ' + q.mesa + ' e enviada ao cliente.'); }
+    if (t.dataset.fat) {
+      var f = t.dataset.fat, nm = SW[FAT.escolha].nome;
+      if (f === 'stripe') return toast('Abre o painel do Stripe do restaurante, com recebimentos e transferências para o IBAN.');
+      if (f === 'testar') return toast('Ligação ao ' + SW[FAT.sw].nome + ' a funcionar. Última fatura: ' + FAT.ultima + '.');
+      if (f === 'alterar') { FAT.editar = true; FAT.escolha = FAT.sw; FAT.erro = ''; return renderPagamentos(); }
+      if (f === 'cancelar') { FAT.editar = false; FAT.erro = ''; return renderPagamentos(); }
+      if (f === 'pedir') { var o = ($('f-outro').value || '').trim(); if (!o) { $('f-outro').setAttribute('aria-invalid', 'true'); $('f-outro').focus(); return toast('Escreva o nome do programa que usa.'); } return toast('Pedido registado. Avisamos quando houver ligação ao ' + o + '.'); }
+      if (f === 'ligar') {
+        var ch = $('c-chave'), ct = $('c-conta'), conta = ct ? ct.value.trim() : '';
+        if (ct && !conta) { ct.setAttribute('aria-invalid', 'true'); ct.focus(); return toast('Preencha ' + SW[FAT.escolha].campos[0][1].toLowerCase() + '.'); }
+        if (!ch || ch.value.trim().length < 20) { FAT.erro = 'O ' + nm + ' não aceitou esta chave. Copie-a de novo (' + SW[FAT.escolha].campos.filter(function (c) { return c[0] === 'chave'; })[0][2] + ') e cole aqui.'; renderPagamentos(); if (ct) $('c-conta').value = conta; $('c-chave').focus(); return; }
+        FAT.sw = FAT.escolha; FAT.conta = conta; FAT.ligado = true; FAT.editar = false; FAT.erro = ''; renderPagamentos(); return toast('Ligado ao ' + nm + '. As próximas faturas saem por lá.');
+      }
+      return;
+    }
+    if (t.dataset.call != null) { var c = CALLS.splice(Number(t.dataset.call), 1)[0]; render(); return toast('Mesa ' + c.mesa + ': ' + (c.tipo === 'Pedir a conta' ? 'conta pedida resolvida.' : 'chamada resolvida.')); }
+    if (t.dataset.served) { ORDERS.forEach(function (o) { if (o.id === t.dataset.served) o.estado = 'servido'; }); render(); return toast('Pedido #' + t.dataset.served + ' marcado como servido. O cliente vê "Servido".'); }
+    if (t.dataset.adv) { ORDERS.forEach(function (o) { if (o.id === t.dataset.adv) { o.estado = o.estado === 'novo' ? 'prep' : 'pronto'; if (o.estado === 'pronto') o.t = Date.now(); } }); render(); return; }
+    if (t.dataset.dish) {
+      if (t.dataset.dish === sel) return;
+      if (dirty) return toast('Guarde ou descarte as alterações antes de mudar de prato.');
+      sel = t.dataset.dish; lang = 'pt'; draft = null; return renderEditor();
+    }
+    if (t.dataset.lang) { if ($('f-nome')) { draft[lang].nome = $('f-nome').value; draft[lang].desc = $('f-desc').value; } readOpts(); lang = t.dataset.lang; return renderEditor(); }
+    if (t.dataset.delopt != null) { readOpts(); draft.opcoes.itens.splice(Number(t.dataset.delopt), 1); if (!draft.opcoes.itens.length) draft.opcoes = null; dirty = true; renderEditor(); return; }
+    var a = t.dataset.act;
+    if (a === 'sim') {
+      var free = []; for (var m = 1; m <= 12; m++) if (!ORDERS.some(function (o) { return o.mesa === m && o.estado !== 'servido'; })) free.push(m);
+      var mesa = free.length ? free[(seq++ * 5) % free.length] : 1, picks = [['polvo', 'Batata a murro', ''], ['bacalhau', '', 'Sem azeitonas'], ['nata', '', ''], ['ameijoas', '', '']];
+      var p = picks[seq % picks.length];
+      ORDERS.push({ id: (0xC000 + seq * 397).toString(16).toUpperCase().slice(-4), mesa: mesa, estado: 'novo', t: Date.now(), itens: [L(1 + (seq % 2), p[0], p[1], p[2]), L(1, 'verde')] });
+      render(); return toast('Novo pedido da mesa ' + mesa + '.');
+    }
+    if (a === 'addopt') { readOpts(); draft.opcoes.itens.push(['', 0]); dirty = true; renderEditor(); var last = $('o-n-' + (draft.opcoes.itens.length - 1)); if (last) last.focus(); return; }
+    if (a === 'newopts') { draft.opcoes = { titulo: 'Acompanhamento', obrigatorio: true, itens: [['', 0]] }; dirty = true; renderEditor(); $('o-n-0').focus(); return; }
+    if (a === 'rmfoto') { draft.foto = ''; dirty = true; renderEditor(); return; }
+    if (a === 'discard') { loadDraft(); renderEditor(); return toast('Alterações descartadas.'); }
+  });
+  document.addEventListener('input', function (e) {
+    var id = e.target.id;
+    if (view === 'pagamentos') { var gm = /^g-(\d)$/.exec(id); if (gm) { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 2); PAGC.pcts[Number(gm[1])] = Number(e.target.value) || 0; } if (e.target.getAttribute('aria-invalid')) e.target.removeAttribute('aria-invalid'); return; }
+    if (!draft || view !== 'menu') return;
+    if (id === 'f-nome') { draft[lang].nome = e.target.value; }
+    else if (id === 'f-desc') { draft[lang].desc = e.target.value; $('desc-n').textContent = e.target.value.length; }
+    else if (id === 'f-preco' || id === 'f-optt' || /^o-[np]-/.test(id)) { readOpts(); }
+    else return;
+    markDirty();
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (t.id === 'k-big') { big = t.checked; try { localStorage.setItem('qm-k-big', big ? '1' : '0'); } catch (err) {} return renderCozinha(); }
+    if (t.dataset.out) { var d = dish(t.dataset.out); d.esgotado = t.checked; if (draft && draft.id === d.id) draft.esgotado = t.checked; renderEditor(); return toast(d.pt.nome + (t.checked ? ' marcado como esgotado. Já não se pode pedir.' : ' disponível outra vez.')); }
+    if (view === 'pagamentos') {
+      if (t.name === 'sw') { FAT.escolha = t.value; FAT.erro = ''; return renderPagamentos(); }
+      if (t.id === 'f-serie') { FAT.serie = t.value; return toast('Série ' + t.value + ' escolhida para as próximas faturas.'); }
+      if (t.id === 'f-tipo') { FAT.tipo = t.value; return renderPagamentos(); }
+      if (/^iva-/.test(t.id)) { FAT.iva[t.id.slice(4)] = Number(t.value); return toast('IVA de ' + CATS.filter(function (c) { return c.id === t.id.slice(4); })[0].nome + ' passa a ' + t.value + '%.'); }
+      if (/^m-/.test(t.id)) {
+        var k = t.id.slice(2), n = PAG_M.filter(function (m) { return PAGC.metodos[m[0]]; }).length;
+        if (!t.checked && n <= 1) { t.checked = true; return toast('Mantenha pelo menos um método ativo.'); }
+        PAGC.metodos[k] = t.checked; return renderPagamentos();
+      }
+      if (t.id === 'd-partes') PAGC.partes = t.checked;
+      if (t.id === 'd-itens') PAGC.itens = t.checked;
+      if (t.id === 'g-on') { PAGC.gorjeta = t.checked; return renderPagamentos(); }
+      return;
+    }
+    if (view !== 'menu' || !draft) return;
+    if (t.id === 'f-sel') { if (dirty) { t.value = sel; return toast('Guarde ou descarte as alterações antes de mudar de prato.'); } sel = t.value; lang = 'pt'; draft = null; return renderEditor(); }
+    if (t.id === 'f-cat') draft.cat = t.value;
+    else if (t.id === 'f-et') draft.etiqueta = t.value;
+    else if (t.id === 'f-out') draft.esgotado = t.checked;
+    else if (t.dataset.alg) { var al = t.dataset.alg; draft.alerg = t.checked ? draft.alerg.concat(al) : draft.alerg.filter(function (x) { return x !== al; }); }
+    else if (t.id === 'f-optr') readOpts();
+    else if (t.id === 'f-file') {
+      var f = t.files && t.files[0]; if (!f) return;
+      if (!/^image\/(jpeg|png|webp)$/.test(f.type)) return toast('Formato não suportado. Use JPG, PNG ou WebP.');
+      var r = new FileReader(); r.onload = function () { draft.foto = r.result; dirty = true; renderEditor(); }; r.readAsDataURL(f); return;
+    } else return;
+    markDirty();
+  });
+  document.addEventListener('submit', function (e) {
+    e.preventDefault(); if (!draft) return;
+    if ($('f-nome')) { draft[lang].nome = $('f-nome').value.trim(); draft[lang].desc = $('f-desc').value.trim(); }
+    readOpts();
+    errors = {};
+    var price = parsePrice($('f-preco').value);
+    if (!draft.pt.nome.trim()) errors.nome = 'Escreva o nome do prato em português.';
+    if (price == null || price <= 0) errors.preco = 'Indique o preço com vírgula, por exemplo 14,50.';
+    if (draft.opcoes) draft.opcoes.itens = draft.opcoes.itens.filter(function (o) { return o[0].trim(); });
+    if (draft.opcoes && !draft.opcoes.itens.length) draft.opcoes = null;
+    if (errors.nome && lang !== 'pt') lang = 'pt';
+    if (Object.keys(errors).length) { renderEditor(); var first = document.querySelector('[aria-invalid="true"]'); if (first) first.focus(); return; }
+    draft.preco = price;
+    var i = DISHES.findIndex(function (d) { return d.id === draft.id; }); DISHES[i] = clone(draft);
+    dirty = false; renderEditor(); toast('Guardado. O menu público atualiza em segundos.');
+  });
+
+  route();
+})();
+</script>

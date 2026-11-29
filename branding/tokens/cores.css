@@ -1,0 +1,91 @@
+/* QMenu — tokens de cor
+   Base: Terracota #D97736 · Verde profundo #173F35 · Creme #F5EBDD · Carvão #24231F */
+:root {
+  /* Marca */
+  --qm-terracota: #D97736;      /* destaque: CTAs, preços em destaque, estados ativos */
+  --qm-verde: #173F35;          /* principal: cabeçalhos, botões primários, ícone */
+  --qm-creme: #F5EBDD;          /* fundo principal */
+  --qm-carvao: #24231F;         /* texto e contraste */
+
+  /* Escalas */
+  --qm-terracota-50: #FBF0E6;
+  --qm-terracota-100: #F6DCC5;
+  --qm-terracota-300: #E79A63;  /* destaque em modo escuro */
+  --qm-terracota-500: #D97736;
+  --qm-terracota-700: #A9531C;  /* terracota para TEXTO sobre creme (4.5:1) */
+  --qm-terracota-800: #8F4416;
+
+  --qm-verde-50: #E8EFEC;
+  --qm-verde-100: #C9D9D3;
+  --qm-verde-300: #9DB9AF;      /* verde para texto em modo escuro */
+  --qm-verde-500: #2A574A;      /* hover do botão primário */
+  --qm-verde-700: #173F35;
+  --qm-verde-900: #0B211C;
+
+  --qm-creme-50: #FBF6EF;       /* cartões sobre fundo creme */
+  --qm-creme-100: #F5EBDD;
+  --qm-creme-200: #EADBC6;      /* divisórias, bordas */
+  --qm-creme-300: #DCC7AA;
+
+  --qm-carvao-300: #A9A398;     /* texto secundário em modo escuro */
+  --qm-carvao-500: #6B675E;     /* texto secundário sobre creme (4.8:1) */
+  --qm-carvao-700: #3A3833;
+  --qm-carvao-800: #2E2C27;
+  --qm-carvao-900: #24231F;
+  --qm-carvao-950: #1C1B18;
+
+  --qm-vermelho-100: #F2D4CE;
+  --qm-vermelho-300: #E8988B;
+  --qm-vermelho-700: #A3301F;
+  --qm-verde-ok-100: #DCE9E2;
+  --qm-verde-ok-300: #8FC2A4;
+  --qm-verde-ok-700: #2F6B48;
+  /* fundos suaves do modo escuro */
+  --qm-terracota-950: #3B2A1F;
+  --qm-vermelho-950: #3D221D;
+  --qm-verde-ok-950: #1F3328;
+
+  /* Espaçamento e raios */
+  --qm-space-1: 4px;  --qm-space-2: 8px;  --qm-space-3: 12px; --qm-space-4: 16px; --qm-space-5: 20px;
+  --qm-space-6: 24px; --qm-space-8: 32px; --qm-space-12: 48px; --qm-space-16: 64px;
+  --qm-radius-sm: 6px; --qm-radius-md: 10px; --qm-radius-lg: 16px; --qm-radius-xl: 24px; --qm-radius-pill: 999px;
+
+  /* Semânticos — tema claro */
+  --qm-bg: var(--qm-creme);
+  --qm-surface: var(--qm-creme-50);
+  --qm-border: var(--qm-creme-200);
+  --qm-text: var(--qm-carvao);
+  --qm-text-muted: var(--qm-carvao-500);
+  --qm-primary: var(--qm-verde);
+  --qm-on-primary: var(--qm-creme);
+  --qm-accent: var(--qm-terracota);
+  --qm-on-accent: var(--qm-carvao);   /* nunca creme sobre terracota (2.7:1) */
+  --qm-accent-text: var(--qm-terracota-700);
+  --qm-primary-hover: var(--qm-verde-500);
+  --qm-accent-soft: var(--qm-terracota-50);
+  --qm-danger: var(--qm-vermelho-700);
+  --qm-danger-soft: var(--qm-vermelho-100);
+  --qm-success: var(--qm-verde-ok-700);
+  --qm-success-soft: var(--qm-verde-ok-100);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --qm-bg: var(--qm-carvao-950);
+    --qm-surface: var(--qm-carvao-800);
+    --qm-border: var(--qm-carvao-700);
+    --qm-text: var(--qm-creme);
+    --qm-text-muted: var(--qm-carvao-300);
+    --qm-primary: var(--qm-verde-300);
+    --qm-on-primary: var(--qm-verde-900);
+    --qm-accent: var(--qm-terracota);
+    --qm-on-accent: var(--qm-carvao);
+    --qm-accent-text: var(--qm-terracota-300);
+    --qm-primary-hover: var(--qm-verde-100);
+    --qm-accent-soft: var(--qm-terracota-950);
+    --qm-danger: var(--qm-vermelho-300);
+    --qm-danger-soft: var(--qm-vermelho-950);
+    --qm-success: var(--qm-verde-ok-300);
+    --qm-success-soft: var(--qm-verde-ok-950);
+  }
+}
