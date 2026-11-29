@@ -2,8 +2,9 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
+use App\Models\Restaurant;
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -21,5 +22,11 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $this->call(DemoRestaurantsSeeder::class);
+
+        // A conta de teste é dona dos dois restaurantes de exemplo.
+        $user = User::where('email', 'test@example.com')->first();
+        foreach (Restaurant::whereIn('slug', ['taberna', 'aurora'])->get() as $restaurant) {
+            $user->restaurants()->syncWithoutDetaching([$restaurant->id => ['role' => 'owner']]);
+        }
     }
 }

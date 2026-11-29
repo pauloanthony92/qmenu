@@ -1,0 +1,60 @@
+<script setup lang="ts">
+import type { SharedData } from '@/types';
+import { Link, usePage } from '@inertiajs/vue3';
+import { computed, ref, watch } from 'vue';
+
+defineProps<{ current: 'sala' | 'cozinha' }>();
+
+const page = usePage<SharedData>();
+const message = ref<{ type: 'success' | 'error'; text: string } | null>(null);
+let timer: ReturnType<typeof setTimeout> | undefined;
+
+// Mensagens do servidor (conta fechada, pedido que já mudou de estado).
+watch(
+    () => page.props.flash,
+    (f) => {
+        const text = f?.error ?? f?.success;
+        if (!text) return;
+        message.value = { type: f?.error ? 'error' : 'success', text };
+        clearTimeout(timer);
+        timer = setTimeout(() => (message.value = null), 3500);
+    },
+    { immediate: true, deep: true },
+);
+const restaurant = computed(() => page.props.restaurant);
+</script>
+
+<template>
+    <header class="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+        <div class="flex flex-wrap items-center gap-4">
+            <h1 class="font-display text-[26px] font-bold leading-tight tracking-tight">Pedidos ao vivo</h1>
+            <nav class="inline-flex rounded-full bg-secondary p-[3px]" aria-label="Vista">
+                <Link
+                    href="/pedidos/sala"
+                    :aria-current="current === 'sala' ? 'page' : undefined"
+                    class="rounded-full px-4 py-2 font-semibold aria-[current=page]:bg-card aria-[current=page]:shadow-sm"
+                    >Sala</Link
+                >
+                <Link
+                    href="/pedidos/cozinha"
+                    :aria-current="current === 'cozinha' ? 'page' : undefined"
+                    class="rounded-full px-4 py-2 font-semibold aria-[current=page]:bg-card aria-[current=page]:shadow-sm"
+                    >Cozinha</Link
+                >
+            </nav>
+            <span class="inline-flex items-center gap-1.5 text-sm font-medium text-qm-success"><span class="size-2 rounded-full bg-current"></span>Ao vivo</span>
+        </div>
+        <slot />
+    </header>
+    <p v-if="restaurant?.service === 'balcao' && current === 'sala'" class="mt-3 text-sm text-muted-foreground">
+        Este restaurante serve ao balcão: os pedidos aparecem na Cozinha com o número do dia.
+    </p>
+    <div
+        v-if="message"
+        role="status"
+        class="fixed bottom-6 left-1/2 z-50 max-w-[min(480px,calc(100%-32px))] -translate-x-1/2 rounded-md px-4 py-3 font-medium shadow-lg"
+        :class="message.type === 'error' ? 'bg-qm-danger-soft text-qm-danger' : 'bg-foreground text-background'"
+    >
+        {{ message.text }}
+    </div>
+</template>

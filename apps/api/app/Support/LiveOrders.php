@@ -1,0 +1,118 @@
+<?php
+
+namespace App\Support;
+
+use App\Enums\OrderStatus;
+use App\Enums\ServiceMode;
+use App\Models\Order;
+use App\Models\Restaurant;
+use App\Models\TableSession;
+use Illuminate\Support\Collection;
+
+/** Dados das vistas Sala e Cozinha do painel. */
+class LiveOrders
+{
+    private const ACTIVE = [OrderStatus::Received, OrderStatus::Preparing, OrderStatus::Ready];
+
+    public function kitchen(Restaurant $restaurant): array
+    {
+        $orders = Order::with('items', 'table')
+            ->where('restaurant_id', $restaurant->id)
+            ->whereIn('status', self::ACTIVE)
+            ->orderBy('placed_at')
+            ->get();
+
+        return [
+            'service' => $restaurant->service_mode->value,
+            'orders' => $orders->map(fn (Order $o) => $this->order($o))->values(),
+        ];
+    }
+
+    public function floor(Restaurant $restaurant): array
+    {
+        $sessions = TableSession::with(['orders.items', 'orders.table'])
+            ->where('restaurant_id', $restaurant->id)
+            ->whereNull('closed_at')
+            ->get()
+            ->keyBy('table_id');
+
+        $tables = $restaurant->tables()->where('is_active', true)->get()->map(function ($table) use ($sessions) {
+            /** @var TableSession|null $session */
+            $session = $sessions->get($table->id);
+            $orders = $session?->orders->where('status', '!=', OrderStatus::Cancelled) ?? collect();
+
+            return [
+                'id' => $table->id,
+                'label' => $table->label,
+                'session_id' => $session?->public_id,
+                'state' => $this->tableState($orders),
+                'total_cents' => $orders->sum('total_cents'),
+                'last_order_at' => $orders->max('placed_at')?->toIso8601String(),
+                'opened_at' => $session?->opened_at?->toIso8601String(),
+            ];
+        });
+
+        $today = now($restaurant->timezone)->toDateString();
+        $ready = Order::with('items', 'table')
+            ->where('restaurant_id', $restaurant->id)
+            ->where('status', OrderStatus::Ready)
+            ->orderBy('status_changed_at')
+            ->get();
+
+        return [
+            'service' => $restaurant->service_mode->value,
+            'tables' => $tables->values(),
+            'ready' => $ready->map(fn (Order $o) => $this->order($o))->values(),
+            'kpis' => [
+                'open_tables' => $tables->where('session_id', '!=', null)->count(),
+                'total_tables' => $tables->count(),
+                'in_kitchen' => Order::where('restaurant_id', $restaurant->id)->whereIn('status', [OrderStatus::Received, OrderStatus::Preparing])->count(),
+                'open_cents' => $tables->sum('total_cents'),
+                'sales_today_cents' => (int) Order::where('restaurant_id', $restaurant->id)
+                    ->whereDate('service_date', $today)
+                    ->where('status', '!=', OrderStatus::Cancelled)
+                    ->sum('total_cents'),
+            ],
+        ];
+    }
+
+    public function order(Order $o): array
+    {
+        return [
+            'id' => $o->public_id,
+            'number' => $o->number,
+            'status' => $o->status->value,
+            'table' => $o->table?->label,
+            'total_cents' => $o->total_cents,
+            'placed_at' => $o->placed_at->toIso8601String(),
+            'status_changed_at' => $o->status_changed_at->toIso8601String(),
+            'items' => $o->items->map(fn ($i) => [
+                'quantity' => $i->quantity,
+                'name' => $i->name['pt'],
+                'options' => array_map(fn ($opt) => $opt['option']['pt'], $i->options),
+                'note' => $i->note,
+            ])->values(),
+        ];
+    }
+
+    /** livre · em curso · pronto · servida */
+    private function tableState(Collection $orders): string
+    {
+        if ($orders->isEmpty()) {
+            return 'free';
+        }
+        if ($orders->contains('status', OrderStatus::Ready)) {
+            return 'ready';
+        }
+        if ($orders->contains(fn ($o) => in_array($o->status, [OrderStatus::Received, OrderStatus::Preparing], true))) {
+            return 'in_progress';
+        }
+
+        return 'served';
+    }
+
+    public function isCounter(Restaurant $restaurant): bool
+    {
+        return $restaurant->service_mode === ServiceMode::Balcao;
+    }
+}

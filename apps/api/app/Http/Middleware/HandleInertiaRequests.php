@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\CurrentRestaurant;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -44,6 +45,18 @@ class HandleInertiaRequests extends Middleware
             'quote' => ['message' => trim($message), 'author' => trim($author)],
             'auth' => [
                 'user' => $request->user(),
+            ],
+            'restaurant' => fn () => ($r = app(CurrentRestaurant::class)->get()) ? [
+                'id' => $r->id,
+                'name' => $r->name,
+                'slug' => $r->slug,
+                'service' => $r->service_mode->value,
+                'site_url' => $r->siteUrl(),
+                'role' => $r->pivot?->role,
+            ] : null,
+            'flash' => [
+                'success' => fn () => $request->session()->get('success'),
+                'error' => fn () => $request->session()->get('error'),
             ],
         ]);
     }

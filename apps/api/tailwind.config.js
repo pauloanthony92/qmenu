@@ -12,7 +12,9 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Instrument Sans', ...defaultTheme.fontFamily.sans],
+                sans: ['Inter', ...defaultTheme.fontFamily.sans],
+                display: ['"Bricolage Grotesque"', '"Arial Narrow"', ...defaultTheme.fontFamily.sans],
+                mono: ['"JetBrains Mono"', ...defaultTheme.fontFamily.mono],
             },
             borderRadius: {
                 lg: 'var(--radius)',
@@ -51,6 +53,17 @@ export default {
                     foreground: 'hsl(var(--destructive-foreground))',
                 },
                 border: 'hsl(var(--border))',
+                // Cores QMenu para estados (pills, talões) que o tema shadcn não tem.
+                qm: {
+                    accent: 'var(--qm-accent)',
+                    'on-accent': 'var(--qm-on-accent)',
+                    'accent-soft': 'var(--qm-accent-soft)',
+                    'accent-text': 'var(--qm-accent-text)',
+                    success: 'var(--qm-success)',
+                    'success-soft': 'var(--qm-success-soft)',
+                    danger: 'var(--qm-danger)',
+                    'danger-soft': 'var(--qm-danger-soft)',
+                },
                 input: 'hsl(var(--input))',
                 ring: 'hsl(var(--ring))',
                 chart: {

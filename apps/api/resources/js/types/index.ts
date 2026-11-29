@@ -16,8 +16,19 @@ export interface NavItem {
     isActive?: boolean;
 }
 
+export interface CurrentRestaurant {
+    id: number;
+    name: string;
+    slug: string;
+    service: 'mesa' | 'balcao';
+    site_url: string;
+    role: 'owner' | 'manager' | 'staff' | 'kitchen' | null;
+}
+
 export interface SharedData {
     name: string;
+    restaurant: CurrentRestaurant | null;
+    flash: { success: string | null; error: string | null };
     quote: { message: string; author: string };
     auth: Auth;
     ziggy: {
@@ -40,3 +51,26 @@ export interface User {
 }
 
 export type BreadcrumbItemType = BreadcrumbItem;
+
+export type OrderStatus = 'received' | 'preparing' | 'ready' | 'served' | 'cancelled';
+
+export interface LiveOrder {
+    id: string;
+    number: number;
+    status: OrderStatus;
+    table: string | null;
+    total_cents: number;
+    placed_at: string;
+    status_changed_at: string;
+    items: { quantity: number; name: string; options: string[]; note: string | null }[];
+}
+
+export interface FloorTable {
+    id: number;
+    label: string;
+    session_id: string | null;
+    state: 'free' | 'in_progress' | 'ready' | 'served';
+    total_cents: number;
+    last_order_at: string | null;
+    opened_at: string | null;
+}

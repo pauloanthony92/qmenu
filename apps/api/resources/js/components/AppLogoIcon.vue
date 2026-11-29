@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// Símbolo QMenu: o marcador de canto do código QR com a cauda em terracota (branding/logo/qmenu-simbolo.svg).
 import type { HTMLAttributes } from 'vue';
 
 defineOptions({
@@ -10,15 +11,19 @@ interface Props {
 }
 
 defineProps<Props>();
+const maskId = `qm-cut-${Math.random().toString(36).slice(2, 8)}`;
 </script>
 
 <template>
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 42" :class="className" v-bind="$attrs">
-        <path
-            fill="currentColor"
-            fill-rule="evenodd"
-            clip-rule="evenodd"
-            d="M17.2 5.633 8.6.855 0 5.633v26.51l16.2 9 16.2-9v-8.442l7.6-4.223V9.856l-8.6-4.777-8.6 4.777V18.3l-5.6 3.111V5.633ZM38 18.301l-5.6 3.11v-6.157l5.6-3.11V18.3Zm-1.06-7.856-5.54 3.078-5.54-3.079 5.54-3.078 5.54 3.079ZM24.8 18.3v-6.157l5.6 3.111v6.158L24.8 18.3Zm-1 1.732 5.54 3.078-13.14 7.302-5.54-3.078 13.14-7.3v-.002Zm-16.2 7.89 7.6 4.222V38.3L2 30.966V7.92l5.6 3.111v16.892ZM8.6 9.3 3.06 6.222 8.6 3.143l5.54 3.08L8.6 9.3Zm21.8 15.51-13.2 7.334V38.3l13.2-7.334v-6.156ZM9.6 11.034l5.6-3.11v14.6l-5.6 3.11v-14.6Z"
-        />
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" :class="className" v-bind="$attrs" aria-hidden="true">
+        <defs>
+            <mask :id="maskId" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+                <rect width="64" height="64" fill="#fff" />
+                <line x1="37" y1="37" x2="62" y2="62" stroke="#000" stroke-width="15" stroke-linecap="round" />
+            </mask>
+        </defs>
+        <rect x="6" y="6" width="46" height="46" rx="15" fill="none" stroke="currentColor" stroke-width="8" :mask="`url(#${maskId})`" />
+        <rect x="21" y="21" width="16" height="16" rx="5" fill="currentColor" stroke="none" />
+        <line x1="44" y1="44" x2="56" y2="56" stroke="#D97736" stroke-width="8" stroke-linecap="round" />
     </svg>
 </template>
