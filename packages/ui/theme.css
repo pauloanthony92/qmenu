@@ -1,0 +1,31 @@
+/* QMenu — tema Tailwind v4 (sites públicos em Astro).
+   Uso: @import "tailwindcss"; @import "@qmenu/ui/tokens.css"; @import "@qmenu/ui/theme.css";
+   As utilidades (bg-surface, text-muted, …) leem as variáveis --qm-*, que o site pode
+   sobrepor com as cores da marca do restaurante. */
+@theme inline {
+  --color-bg: var(--qm-bg);
+  --color-surface: var(--qm-surface);
+  --color-border: var(--qm-border);
+  --color-text: var(--qm-text);
+  --color-muted: var(--qm-text-muted);
+  --color-primary: var(--qm-primary);
+  --color-on-primary: var(--qm-on-primary);
+  --color-primary-hover: var(--qm-primary-hover);
+  --color-accent: var(--qm-accent);
+  --color-on-accent: var(--qm-on-accent);
+  --color-accent-text: var(--qm-accent-text);
+  --color-accent-soft: var(--qm-accent-soft);
+  --color-danger: var(--qm-danger);
+  --color-danger-soft: var(--qm-danger-soft);
+  --color-success: var(--qm-success);
+  --color-success-soft: var(--qm-success-soft);
+
+  --font-display: "Bricolage Grotesque", "Arial Narrow", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+
+  --radius-sm: var(--qm-radius-sm);
+  --radius-md: var(--qm-radius-md);
+  --radius-lg: var(--qm-radius-lg);
+  --radius-xl: var(--qm-radius-xl);
+}

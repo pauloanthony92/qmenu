@@ -1,0 +1,61 @@
+# QMenu
+
+Menus digitais, pedidos à mesa e pagamento para restaurantes.
+
+## Estrutura
+
+| Pasta | O que é |
+|---|---|
+| `apps/api` | Laravel 12: API, regras de negócio, base de dados, painel do restaurante (Vue 3 + Inertia) |
+| `apps/web` | Astro (SSR): sites e menus públicos de cada restaurante, em `<slug>.qmenu.pt` ou domínio próprio |
+| `packages/ui` | Tokens da marca (`tokens.css`), tema Tailwind v4 (`theme.css`), preset Tailwind v3 do painel e cálculo de contraste das cores dos restaurantes |
+| `docs/api/public-v1.yaml` | Contrato da API pública (OpenAPI). Fonte dos tipos TypeScript do Astro |
+| `docs/spec/qmenu-spec.md` | Spec do produto e decisões do MVP |
+| `branding/` | Logótipo, símbolo, ícones e guia de marca |
+| `design/` | Protótipos navegáveis do cliente e do painel |
+
+## Correr localmente
+
+Requisitos: PHP 8.2+, Composer, Node 22.23+.
+
+```bash
+# 1. API (porta 8000)
+cd apps/api
+composer install
+cp .env.example .env && php artisan key:generate
+php artisan migrate --seed      # cria a Taberna do Largo e a Pastelaria Aurora
+php artisan storage:link
+npm install && npm run build    # painel
+php artisan serve --port=8000
+
+# 2. Sites públicos (porta 4321), noutro terminal, a partir da raiz
+npm install
+cp apps/web/.env.example apps/web/.env   # QMENU_PURGE_SECRET igual ao do Laravel
+npm run dev:web
+```
+
+Os restaurantes abrem em subdomínios de `localhost`, sem configurar DNS:
+
+- http://taberna.localhost:4321/m/12: template Moderno, à mesa 12
+- http://aurora.localhost:4321/?lang=en: template Minimal café, ao balcão, em inglês
+
+Para a cache do site ser limpa quando o menu muda, corra também `php artisan queue:work` na API.
+
+## Contrato da API
+
+O contrato em `docs/api/public-v1.yaml` é a fonte de verdade. Depois de o alterar:
+
+```bash
+npm run types:api   # regenera apps/web/src/lib/api-types.ts
+```
+
+## Testes
+
+```bash
+cd apps/api && php artisan test     # API pública, resolução de domínios, horários, cache
+cd apps/web && npx astro check      # tipos do Astro
+```
+
+## Alojamento
+
+Railway: serviços `api`, `worker`, `scheduler`, `reverb` (Laravel), `web` (Astro), PostgreSQL, Redis e um bucket S3. Detalhes na secção 14 da spec.

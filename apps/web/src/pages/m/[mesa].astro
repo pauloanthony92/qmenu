@@ -1,0 +1,9 @@
+---
+// Menu à mesa, aberto pelo QR: /m/12?t=<token>.
+// O token assinado pelo Laravel é validado no passo dos pedidos; por agora a mesa só é mostrada.
+import MenuPage from '../../components/MenuPage.astro';
+
+const mesa = /^[A-Za-z0-9-]{1,8}$/.test(Astro.params.mesa ?? '') ? Astro.params.mesa! : null;
+---
+
+<MenuPage mesa={mesa} />

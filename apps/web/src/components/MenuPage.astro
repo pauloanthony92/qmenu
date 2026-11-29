@@ -1,0 +1,51 @@
+---
+// Escolhe o template do restaurante. Os dados são os mesmos; só a apresentação muda.
+import SiteLayout from '../layouts/SiteLayout.astro';
+import Moderno from '../templates/Moderno.astro';
+import Minimal from '../templates/Minimal.astro';
+import NotFound from './NotFound.astro';
+import { tr, ui } from '../lib/i18n';
+
+interface Props {
+  mesa?: string | null;
+}
+
+const { site, locale } = Astro.locals;
+const { mesa = null } = Astro.props;
+
+if (!site) Astro.response.status = 404;
+
+const t = ui(locale);
+const badge = site ? (site.restaurant.service === 'mesa' ? (mesa ? `${t.table} ${mesa}` : null) : t.counter) : null;
+const Template = site?.restaurant.template === 'minimal' ? Minimal : Moderno;
+const title = site ? `${site.restaurant.name} · Menu` : t.notFoundTitle;
+const description = site
+  ? [tr(site.restaurant.tagline, locale), site.restaurant.address, site.menu.categories.map((c) => tr(c.name, locale)).join(', ')].filter(Boolean).join(' · ')
+  : t.notFoundText;
+---
+
+{
+  site ? (
+    <SiteLayout site={site} locale={locale} title={title} description={description} noindex={!!mesa}>
+      <Template site={site} locale={locale} badge={badge} />
+    </SiteLayout>
+  ) : (
+    <NotFound locale={locale} />
+  )
+}
+
+<script>
+  // Abre a folha do prato. Sem JavaScript, o menu continua legível.
+  document.addEventListener('click', (e) => {
+    const trigger = (e.target as HTMLElement).closest<HTMLElement>('[data-open]');
+    if (!trigger) return;
+    const dialog = document.getElementById(trigger.dataset.open!) as HTMLDialogElement | null;
+    dialog?.showModal();
+  });
+  // Toque fora da folha fecha-a.
+  document.querySelectorAll<HTMLDialogElement>('dialog.sheet').forEach((d) =>
+    d.addEventListener('click', (e) => {
+      if (e.target === d) d.close();
+    }),
+  );
+</script>

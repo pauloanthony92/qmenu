@@ -1,0 +1,33 @@
+---
+import type { Site } from '../lib/site';
+import { ui, type Locale } from '../lib/i18n';
+
+interface Props {
+  site: Site;
+  locale: Locale;
+}
+const { site, locale } = Astro.props;
+const r = site.restaurant;
+const t = ui(locale);
+const names: Record<string, string> = { pt: 'Português', en: 'English' };
+---
+
+<footer class="grid gap-3 px-4 pt-8 pb-32 text-[13px] text-muted">
+  <p>{t.priceNote}</p>
+  {r.address && <p>{r.address}</p>}
+  {r.phone && <p class="tnum select-all">{r.phone}</p>}
+  {r.social.instagram && <a class="underline" href={`https://instagram.com/${r.social.instagram}`} rel="noopener" target="_blank">Instagram</a>}
+  {
+    r.locales.length > 1 && (
+      <nav class="flex gap-3" aria-label={t.language}>
+        {r.locales.map((l) => (
+          <a href={`?lang=${l}`} hreflang={l} lang={l} aria-current={l === locale ? 'true' : 'false'} class="underline aria-[current=true]:font-semibold aria-[current=true]:text-text aria-[current=true]:no-underline">
+            {names[l] ?? l}
+          </a>
+        ))}
+      </nav>
+    )
+  }
+  <a class="underline" href="https://www.livroreclamacoes.pt" rel="noopener" target="_blank">{t.complaints}</a>
+  <p>{t.poweredBy}</p>
+</footer>

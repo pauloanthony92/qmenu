@@ -1,0 +1,93 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\ServiceMode;
+use App\Enums\Template;
+use App\Jobs\PurgeSiteCache;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Restaurant extends Model
+{
+    protected $guarded = ['id', 'menu_version'];
+
+    protected function casts(): array
+    {
+        return [
+            'template' => Template::class,
+            'service_mode' => ServiceMode::class,
+            'tagline' => 'array',
+            'locales' => 'array',
+            'payment_methods' => 'array',
+            'tip_percentages' => 'array',
+            'ordering_enabled' => 'boolean',
+            'split_equal' => 'boolean',
+            'split_items' => 'boolean',
+            'is_active' => 'boolean',
+        ];
+    }
+
+    protected static function booted(): void
+    {
+        // Mudanças nos dados públicos do restaurante também invalidam o site.
+        static::updated(function (Restaurant $restaurant) {
+            $changed = collect($restaurant->getChanges())->keys()->diff(['menu_version', 'updated_at']);
+            if ($changed->isNotEmpty()) {
+                $restaurant->bumpMenuVersion();
+            }
+        });
+    }
+
+    public function domains(): HasMany
+    {
+        return $this->hasMany(Domain::class);
+    }
+
+    public function openingHours(): HasMany
+    {
+        return $this->hasMany(OpeningHour::class);
+    }
+
+    public function categories(): HasMany
+    {
+        return $this->hasMany(Category::class)->orderBy('position');
+    }
+
+    public function dishes(): HasMany
+    {
+        return $this->hasMany(Dish::class);
+    }
+
+    /** Sobe a versão sem disparar eventos e pede ao Astro para esquecer a cache deste restaurante. */
+    public function bumpMenuVersion(): void
+    {
+        static::whereKey($this->getKey())->increment('menu_version');
+        $this->menu_version = (int) static::whereKey($this->getKey())->value('menu_version');
+        $this->syncOriginalAttribute('menu_version');
+
+        PurgeSiteCache::dispatch($this->getKey())->afterCommit();
+    }
+
+    /** Todos os domínios que servem este restaurante (subdomínio QMenu e domínios próprios). */
+    public function hosts(): array
+    {
+        return collect([$this->slug.'.'.config('qmenu.root_domain')])
+            ->merge($this->domains()->pluck('host'))
+            ->unique()
+            ->values()
+            ->all();
+    }
+
+    /** URL canónica: o domínio próprio principal, se existir. */
+    public function siteUrl(): string
+    {
+        $primary = $this->domains()->where('is_primary', true)->value('host');
+
+        if ($primary) {
+            return 'https://'.$primary;
+        }
+
+        return str_replace('{slug}', $this->slug, config('qmenu.site_url_template'));
+    }
+}

@@ -1,0 +1,61 @@
+---
+import type { Category } from '../lib/site';
+import { tr, ui, type Locale } from '../lib/i18n';
+
+interface Props {
+  categories: Category[];
+  locale: Locale;
+  variant: 'pill' | 'underline';
+}
+const { categories, locale, variant } = Astro.props;
+---
+
+<nav
+  class:list={[
+    'no-scrollbar sticky top-0 z-10 flex overflow-x-auto border-b border-border bg-bg px-4',
+    variant === 'pill' ? 'mt-2 gap-2 py-3' : 'mt-3 gap-5',
+  ]}
+  aria-label={ui(locale).categories}
+  data-tabs
+>
+  {
+    categories.map((c, i) => (
+      <a
+        href={`#${c.slug}`}
+        data-tab={c.slug}
+        aria-current={i === 0 ? 'true' : 'false'}
+        class:list={[
+          'flex-none font-semibold whitespace-nowrap',
+          variant === 'pill'
+            ? 'rounded-full bg-border px-4 py-3 aria-[current=true]:bg-primary aria-[current=true]:text-on-primary'
+            : 'border-b-2 border-transparent pt-3.5 pb-3 text-muted aria-[current=true]:border-primary aria-[current=true]:text-text',
+        ]}
+      >
+        {tr(c.name, locale)}
+      </a>
+    ))
+  }
+</nav>
+
+<script>
+  // Marca a categoria visível enquanto o cliente faz scroll.
+  const nav = document.querySelector<HTMLElement>('[data-tabs]');
+  if (nav) {
+    const tabs = [...nav.querySelectorAll<HTMLAnchorElement>('[data-tab]')];
+    const sections = tabs.map((t) => document.getElementById(t.dataset.tab!)).filter(Boolean) as HTMLElement[];
+    const setCurrent = (slug: string) =>
+      tabs.forEach((t) => {
+        const on = t.dataset.tab === slug;
+        t.setAttribute('aria-current', String(on));
+        if (on) t.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      });
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+        if (visible) setCurrent(visible.target.id);
+      },
+      { rootMargin: '-80px 0px -60% 0px' },
+    );
+    sections.forEach((s) => observer.observe(s));
+  }
+</script>

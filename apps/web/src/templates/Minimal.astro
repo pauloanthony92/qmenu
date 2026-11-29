@@ -1,0 +1,74 @@
+---
+// Template Minimal café: sem capa, lista densa, preço alinhado à direita. Cafés e balcão.
+import type { Site } from '../lib/site';
+import { money, TAGS, tr, ui, type Locale } from '../lib/i18n';
+import { closedNotice, statusLine } from '../lib/hours';
+import CategoryTabs from '../components/CategoryTabs.astro';
+import DishDialog from '../components/DishDialog.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import Icon from '../components/Icon.astro';
+
+interface Props {
+  site: Site;
+  locale: Locale;
+  badge: string | null;
+}
+const { site, locale, badge } = Astro.props;
+const r = site.restaurant;
+const t = ui(locale);
+const notice = closedNotice(site, locale);
+---
+
+<header class="grid gap-1.5 px-4 pt-14 pb-2">
+  <div class="flex items-center justify-between gap-3">
+    <h1 class="display text-[28px] leading-[1.05] font-bold" style="font-variation-settings:'wdth' 85">{r.name}</h1>
+    {badge && <span class="label rounded-full bg-accent px-3 py-2 text-on-accent">{badge}</span>}
+  </div>
+  {r.address && <p class="text-[13px] text-muted">{r.address}</p>}
+  <p class="flex items-center gap-1.5 text-[13px]">
+    <span class:list={['size-2 rounded-full', site.hours.is_open ? 'bg-success' : 'bg-danger']} aria-hidden="true"></span>
+    {statusLine(site, locale)}
+  </p>
+  {
+    notice && (
+      <p class="mt-2 grid grid-cols-[20px_1fr] gap-3 rounded-md bg-accent-soft px-4 py-3" role="status">
+        <span class="text-accent-text"><Icon name="info" /></span>
+        {notice}
+      </p>
+    )
+  }
+</header>
+
+<CategoryTabs categories={site.menu.categories} locale={locale} variant="underline" />
+
+<main class="px-4">
+  {
+    site.menu.categories.map((c) => (
+      <section id={c.slug} class="scroll-mt-[60px] pt-6" aria-labelledby={`h-${c.slug}`}>
+        <h2 id={`h-${c.slug}`} class="label pb-1 text-muted">{tr(c.name, locale)}</h2>
+        {c.dishes.map((d) => (
+          <button
+            type="button"
+            data-open={`prato-${d.id}`}
+            class="grid w-full grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 border-b border-border py-3.5 text-left"
+            aria-label={`${tr(d.name, locale)}, ${money(d.price_cents, locale)}${d.sold_out ? `, ${t.soldOut}` : ''}`}
+          >
+            <span class="grid min-w-0 gap-0.5">
+              <b class:list={['font-semibold', d.sold_out && 'text-muted line-through decoration-1']}>{tr(d.name, locale)}</b>
+              {d.description && <span class="text-[13px] text-muted">{tr(d.description, locale)}</span>}
+              {d.sold_out ? (
+                <span class="label mt-1 justify-self-start rounded-full bg-danger-soft px-2 py-1 text-danger">{t.soldOut}</span>
+              ) : (
+                d.tag && <span class="label mt-1 justify-self-start rounded-full bg-accent-soft px-2 py-1 text-accent-text">{TAGS[d.tag][locale]}</span>
+              )}
+            </span>
+            <span class:list={['tnum font-semibold', d.sold_out && 'text-muted']}>{money(d.price_cents, locale)}</span>
+          </button>
+        ))}
+      </section>
+    ))
+  }
+</main>
+
+<SiteFooter site={site} locale={locale} />
+{site.menu.categories.flatMap((c) => c.dishes).map((d) => <DishDialog dish={d} locale={locale} />)}

@@ -1,0 +1,25 @@
+---
+import '../styles/global.css';
+import { ui, type Locale } from '../lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+const t = ui(Astro.props.locale);
+---
+
+<!doctype html>
+<html lang={Astro.props.locale === 'pt' ? 'pt-PT' : 'en'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{t.notFoundTitle}</title>
+  </head>
+  <body class="grid min-h-dvh place-items-center bg-bg px-4 text-text">
+    <main class="grid max-w-sm gap-3 text-center">
+      <h1 class="display text-3xl font-bold">{t.notFoundTitle}</h1>
+      <p class="text-muted">{t.notFoundText}</p>
+    </main>
+  </body>
+</html>

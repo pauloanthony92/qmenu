@@ -1,0 +1,73 @@
+---
+// Template Moderno: capa, cartões com foto, tabs em pílula. Restaurantes à mesa.
+import type { Site } from '../lib/site';
+import { money, TAGS, tr, ui, type Locale } from '../lib/i18n';
+import { closedNotice, statusLine } from '../lib/hours';
+import CategoryTabs from '../components/CategoryTabs.astro';
+import DishDialog from '../components/DishDialog.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import Icon from '../components/Icon.astro';
+
+interface Props {
+  site: Site;
+  locale: Locale;
+  badge: string | null;
+}
+const { site, locale, badge } = Astro.props;
+const r = site.restaurant;
+const t = ui(locale);
+const notice = closedNotice(site, locale);
+---
+
+<header>
+  <div class="relative h-44 bg-border bg-cover bg-center" style={r.cover ? `background-image:url(${r.cover.url})` : undefined}>
+    {badge && <span class="label absolute top-[52px] right-4 rounded-full bg-accent px-3 py-2 text-on-accent">{badge}</span>}
+  </div>
+  <div class="grid gap-1 px-4 pt-4 pb-1">
+    <h1 class="display text-[34px] leading-[1.05] font-bold">{r.name}</h1>
+    <p class="text-[13px] text-muted">{[tr(r.tagline, locale), statusLine(site, locale)].filter(Boolean).join(' · ')}</p>
+  </div>
+  {
+    notice && (
+      <p class="mx-4 mt-2 grid grid-cols-[20px_1fr] gap-3 rounded-md bg-accent-soft px-4 py-3" role="status">
+        <span class="text-accent-text"><Icon name="info" /></span>
+        {notice}
+      </p>
+    )
+  }
+</header>
+
+<CategoryTabs categories={site.menu.categories} locale={locale} variant="pill" />
+
+<main class="px-4">
+  {
+    site.menu.categories.map((c) => (
+      <section id={c.slug} class="grid scroll-mt-[72px] gap-3 pt-5" aria-labelledby={`h-${c.slug}`}>
+        <h2 id={`h-${c.slug}`} class="display text-2xl font-bold">{tr(c.name, locale)}</h2>
+        {c.dishes.map((d) => (
+          <button
+            type="button"
+            data-open={`prato-${d.id}`}
+            class:list={['grid w-full gap-4 rounded-lg bg-surface p-4 text-left ring-1 ring-border ring-inset', d.photo ? 'grid-cols-[1fr_auto]' : 'grid-cols-1']}
+            aria-label={`${tr(d.name, locale)}, ${money(d.price_cents, locale)}${d.sold_out ? `, ${t.soldOut}` : ''}`}
+          >
+            <span class="grid min-w-0 content-start gap-2">
+              {d.sold_out ? (
+                <span class="label justify-self-start rounded-full bg-danger-soft px-2 py-1 text-danger">{t.soldOut}</span>
+              ) : (
+                d.tag && <span class="label justify-self-start rounded-full bg-accent-soft px-2 py-1 text-accent-text">{TAGS[d.tag][locale]}</span>
+              )}
+              <b class:list={['text-[17px] leading-6 font-semibold', d.sold_out && 'text-muted']}>{tr(d.name, locale)}</b>
+              {d.description && <span class="text-muted">{tr(d.description, locale)}</span>}
+              <span class:list={['tnum text-[17px] font-semibold', d.sold_out && 'text-muted']}>{money(d.price_cents, locale)}</span>
+            </span>
+            {d.photo && <img src={d.photo.url} alt="" width="96" height="96" loading="lazy" decoding="async" class:list={['size-24 rounded-md object-cover', d.sold_out && 'opacity-45']} />}
+          </button>
+        ))}
+      </section>
+    ))
+  }
+</main>
+
+<SiteFooter site={site} locale={locale} />
+{site.menu.categories.flatMap((c) => c.dishes).map((d) => <DishDialog dish={d} locale={locale} />)}

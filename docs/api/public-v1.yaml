@@ -1,0 +1,230 @@
+openapi: 3.1.0
+info:
+  title: QMenu — API pública
+  version: 1.0.0
+  description: |
+    Dados públicos de um restaurante para os sites e menus em Astro.
+    O Laravel é a única fonte de verdade; o Astro só apresenta.
+    Textos traduzíveis vêm com todos os idiomas ativos (`LocalizedText`) para que
+    uma só resposta em cache sirva qualquer idioma. Preços em cêntimos, IVA incluído.
+servers:
+  - url: https://api.qmenu.pt
+paths:
+  /api/public/v1/sites/{host}:
+    get:
+      operationId: getSite
+      summary: Site público de um restaurante, identificado pelo domínio
+      description: |
+        `host` é o domínio pedido pelo cliente: `taberna.qmenu.pt` (subdomínio da QMenu)
+        ou um domínio próprio do restaurante (`tabernadolargo.pt`).
+        A resposta traz `ETag` com a versão do menu; pedidos com `If-None-Match` igual recebem 304.
+      parameters:
+        - name: host
+          in: path
+          required: true
+          schema: { type: string, example: taberna.qmenu.pt }
+      responses:
+        '200':
+          description: Restaurante encontrado e ativo
+          headers:
+            ETag:
+              schema: { type: string, example: '"menu-42"' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Site' }
+        '304':
+          description: O menu não mudou desde o ETag enviado
+        '404':
+          description: Domínio desconhecido ou restaurante inativo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+components:
+  schemas:
+    Error:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string }
+
+    LocalizedText:
+      type: object
+      description: Texto por idioma. Chave = código do idioma (`pt`, `en`). O português existe sempre.
+      required: [pt]
+      properties:
+        pt: { type: string }
+      additionalProperties: { type: string }
+
+    AllergenCode:
+      type: string
+      description: Os 14 alergénios de declaração obrigatória (Reg. UE 1169/2011).
+      enum: [gluten, crustaceans, eggs, fish, peanuts, soy, milk, nuts, celery, mustard, sesame, sulphites, lupin, molluscs]
+
+    DishTag:
+      type: string
+      enum: [chef, house, vegetarian, spicy, new]
+
+    Image:
+      type: object
+      required: [url, width, height]
+      properties:
+        url: { type: string, format: uri }
+        width: { type: integer }
+        height: { type: integer }
+
+    Option:
+      type: object
+      required: [id, name, extra_cents]
+      properties:
+        id: { type: integer }
+        name: { $ref: '#/components/schemas/LocalizedText' }
+        extra_cents: { type: integer, minimum: 0 }
+
+    OptionGroup:
+      type: object
+      required: [id, name, required, options]
+      properties:
+        id: { type: integer }
+        name: { $ref: '#/components/schemas/LocalizedText' }
+        required: { type: boolean, description: O cliente tem de escolher uma opção }
+        options:
+          type: array
+          items: { $ref: '#/components/schemas/Option' }
+
+    Dish:
+      type: object
+      required: [id, name, description, price_cents, photo, tag, allergens, sold_out, option_groups]
+      properties:
+        id: { type: integer }
+        name: { $ref: '#/components/schemas/LocalizedText' }
+        description:
+          oneOf: [{ $ref: '#/components/schemas/LocalizedText' }, { type: 'null' }]
+        price_cents: { type: integer, minimum: 0 }
+        photo:
+          oneOf: [{ $ref: '#/components/schemas/Image' }, { type: 'null' }]
+        tag:
+          oneOf: [{ $ref: '#/components/schemas/DishTag' }, { type: 'null' }]
+        allergens:
+          type: array
+          items: { $ref: '#/components/schemas/AllergenCode' }
+        sold_out: { type: boolean }
+        option_groups:
+          type: array
+          items: { $ref: '#/components/schemas/OptionGroup' }
+
+    Category:
+      type: object
+      required: [id, slug, name, dishes]
+      properties:
+        id: { type: integer }
+        slug: { type: string, description: Âncora estável para a navegação por tabs }
+        name: { $ref: '#/components/schemas/LocalizedText' }
+        dishes:
+          type: array
+          items: { $ref: '#/components/schemas/Dish' }
+
+    OpeningPeriod:
+      type: object
+      required: [weekday, opens, closes]
+      properties:
+        weekday: { type: integer, minimum: 0, maximum: 6, description: 0 = domingo }
+        opens: { type: string, example: '12:00' }
+        closes: { type: string, example: '23:00' }
+
+    Hours:
+      type: object
+      description: Calculado pelo Laravel no fuso do restaurante. O Astro não faz contas de horário.
+      required: [is_open, closes_at, next_opening, weekly]
+      properties:
+        is_open: { type: boolean }
+        closes_at: { type: ['string', 'null'], example: '23:00' }
+        next_opening:
+          oneOf:
+            - type: object
+              required: [weekday, time, is_today]
+              properties:
+                weekday: { type: integer }
+                time: { type: string, example: '19:00' }
+                is_today: { type: boolean }
+            - type: 'null'
+        weekly:
+          type: array
+          items: { $ref: '#/components/schemas/OpeningPeriod' }
+
+    Restaurant:
+      type: object
+      required: [id, slug, name, template, service, brand, cover, logo, tagline, address, phone, email, social, locales, default_locale, timezone]
+      properties:
+        id: { type: integer }
+        slug: { type: string }
+        name: { type: string }
+        template: { type: string, enum: [moderno, minimal] }
+        service:
+          type: string
+          enum: [mesa, balcao]
+          description: mesa = servido à mesa e paga no fim; balcao = levanta ao balcão
+        brand:
+          type: object
+          required: [primary, accent]
+          properties:
+            primary: { type: string, pattern: '^#[0-9A-Fa-f]{6}$' }
+            accent: { type: string, pattern: '^#[0-9A-Fa-f]{6}$' }
+        cover:
+          oneOf: [{ $ref: '#/components/schemas/Image' }, { type: 'null' }]
+        logo:
+          oneOf: [{ $ref: '#/components/schemas/Image' }, { type: 'null' }]
+        tagline:
+          oneOf: [{ $ref: '#/components/schemas/LocalizedText' }, { type: 'null' }]
+        address: { type: ['string', 'null'] }
+        phone: { type: ['string', 'null'] }
+        email: { type: ['string', 'null'] }
+        social:
+          type: object
+          properties:
+            instagram: { type: ['string', 'null'] }
+            facebook: { type: ['string', 'null'] }
+        locales:
+          type: array
+          items: { type: string }
+          example: [pt, en]
+        default_locale: { type: string, example: pt }
+        timezone: { type: string, example: Europe/Lisbon }
+
+    Ordering:
+      type: object
+      required: [enabled, payment_methods, tip_percentages, split]
+      properties:
+        enabled: { type: boolean, description: Falso fora de horas ou com os pedidos desligados }
+        payment_methods:
+          type: array
+          items: { type: string, enum: [mbway, card, wallet, waiter] }
+        tip_percentages:
+          type: array
+          items: { type: integer }
+          description: Vazio quando o restaurante não sugere gorjeta
+        split:
+          type: object
+          required: [equal, items]
+          properties:
+            equal: { type: boolean }
+            items: { type: boolean }
+
+    Site:
+      type: object
+      required: [restaurant, hours, ordering, menu, canonical_url]
+      properties:
+        restaurant: { $ref: '#/components/schemas/Restaurant' }
+        hours: { $ref: '#/components/schemas/Hours' }
+        ordering: { $ref: '#/components/schemas/Ordering' }
+        menu:
+          type: object
+          required: [version, categories]
+          properties:
+            version: { type: integer, description: Sobe a cada alteração; serve de chave de cache }
+            categories:
+              type: array
+              items: { $ref: '#/components/schemas/Category' }
+        canonical_url:
+          type: string
+          format: uri
+          description: Domínio principal do restaurante (próprio, se existir) para evitar conteúdo duplicado

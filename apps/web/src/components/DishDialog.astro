@@ -1,0 +1,75 @@
+---
+import type { Dish } from '../lib/site';
+import { ALLERGENS, money, TAGS, tr, ui, type Locale } from '../lib/i18n';
+import Icon from './Icon.astro';
+
+interface Props {
+  dish: Dish;
+  locale: Locale;
+}
+
+const { dish, locale } = Astro.props;
+const t = ui(locale);
+---
+
+<dialog class="sheet" id={`prato-${dish.id}`} aria-labelledby={`prato-${dish.id}-titulo`}>
+  <div class="relative grid max-h-[inherit] gap-5 overflow-y-auto pb-8">
+    {
+      dish.photo ? (
+        <img src={dish.photo.url} alt="" width={dish.photo.width} height={dish.photo.height} class="h-56 w-full object-cover" loading="lazy" decoding="async" />
+      ) : (
+        <div class="h-12" />
+      )
+    }
+    <form method="dialog" class="absolute top-3 right-3">
+      <button class="grid size-11 place-items-center rounded-full bg-surface shadow" aria-label={t.close}>
+        <Icon name="x" />
+      </button>
+    </form>
+
+    <div class="grid gap-2 px-4">
+      {dish.sold_out ? <span class="label justify-self-start rounded-full bg-danger-soft px-2 py-1 text-danger">{t.soldOut}</span> : dish.tag && <span class="label justify-self-start rounded-full bg-accent-soft px-2 py-1 text-accent-text">{TAGS[dish.tag][locale]}</span>}
+      <h2 id={`prato-${dish.id}-titulo`} class="display pr-12 text-[28px] leading-tight font-bold">{tr(dish.name, locale)}</h2>
+      {dish.description && <p class="text-muted">{tr(dish.description, locale)}</p>}
+      <p class="tnum text-[17px] font-semibold">{money(dish.price_cents, locale)}</p>
+    </div>
+
+    <section class="grid gap-2.5 px-4" aria-labelledby={`prato-${dish.id}-alerg`}>
+      <h3 id={`prato-${dish.id}-alerg`} class="flex justify-between font-semibold">
+        {t.allergens} <span class="label text-muted">{t.allergensLaw}</span>
+      </h3>
+      {
+        dish.allergens.length ? (
+          <ul class="flex flex-wrap gap-2">
+            {dish.allergens.map((a) => (
+              <li class="inline-flex items-center gap-1 rounded-full bg-surface py-1 pr-3 pl-2 text-[13px] ring-1 ring-border ring-inset">
+                <Icon name="leaf" size={16} />
+                {ALLERGENS[a][locale]}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="text-[13px] text-muted">{t.noAllergens}</p>
+        )
+      }
+    </section>
+
+    {
+      dish.option_groups.map((g) => (
+        <section class="grid gap-2.5 px-4">
+          <h3 class="flex justify-between font-semibold">
+            {tr(g.name, locale)} {g.required && <span class="label text-muted">{t.required}</span>}
+          </h3>
+          <ul class="grid gap-2">
+            {g.options.map((o) => (
+              <li class="flex justify-between gap-3 rounded-md bg-surface px-4 py-3 ring-1 ring-border ring-inset">
+                <span>{tr(o.name, locale)}</span>
+                <span class="tnum text-[13px] text-muted">{o.extra_cents ? `+${money(o.extra_cents, locale)}` : t.included}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+</dialog>

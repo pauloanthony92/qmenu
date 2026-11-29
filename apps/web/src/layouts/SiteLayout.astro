@@ -1,0 +1,81 @@
+---
+import '../styles/global.css';
+import type { Site } from '../lib/site';
+import { brandCss } from '../lib/brand';
+import { tr, type Locale } from '../lib/i18n';
+
+interface Props {
+  site: Site;
+  locale: Locale;
+  title: string;
+  description: string;
+  noindex?: boolean;
+}
+
+const { site, locale, title, description, noindex = false } = Astro.props;
+const r = site.restaurant;
+const canonical = site.canonical_url.replace(/\/$/, '') + Astro.url.pathname;
+const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+// Dados estruturados schema.org: restaurante, horário e menu com preços.
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  name: r.name,
+  url: site.canonical_url,
+  ...(r.cover ? { image: r.cover.url } : {}),
+  ...(r.address ? { address: r.address } : {}),
+  ...(r.phone ? { telephone: r.phone } : {}),
+  openingHoursSpecification: site.hours.weekly.map((p) => ({
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: `https://schema.org/${days[p.weekday]}`,
+    opens: p.opens,
+    closes: p.closes,
+  })),
+  hasMenu: {
+    '@type': 'Menu',
+    inLanguage: locale,
+    hasMenuSection: site.menu.categories.map((c) => ({
+      '@type': 'MenuSection',
+      name: tr(c.name, locale),
+      hasMenuItem: c.dishes.map((d) => ({
+        '@type': 'MenuItem',
+        name: tr(d.name, locale),
+        ...(d.description ? { description: tr(d.description, locale) } : {}),
+        offers: { '@type': 'Offer', price: (d.price_cents / 100).toFixed(2), priceCurrency: 'EUR' },
+      })),
+    })),
+  },
+};
+---
+
+<!doctype html>
+<html lang={locale === 'pt' ? 'pt-PT' : 'en'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {r.locales.map((l) => <link rel="alternate" hreflang={l} href={`${canonical}?lang=${l}`} />)}
+    <link rel="alternate" hreflang="x-default" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta property="og:type" content="restaurant" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {r.cover && <meta property="og:image" content={r.cover.url} />}
+    <meta name="theme-color" content={r.brand.primary} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,600..800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap"
+    />
+    <style is:inline set:html={brandCss(r.brand)}></style>
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body class="bg-bg text-text font-sans antialiased">
+    <slot />
+  </body>
+</html>
