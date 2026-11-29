@@ -45,7 +45,7 @@ class PurgeSiteCache implements ShouldBeUnique, ShouldQueue
             return;
         }
 
-        Http::withToken((string) config('qmenu.web_purge_secret'))
+        Http::withToken((string) config('qmenu.internal_secret'))
             ->timeout(5)
             ->post(rtrim($url, '/').'/api/internal/cache-purge', ['hosts' => $restaurant->hosts()])
             ->throw();

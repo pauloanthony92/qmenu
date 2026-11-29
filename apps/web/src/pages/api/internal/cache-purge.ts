@@ -1,10 +1,10 @@
 import type { APIRoute } from 'astro';
-import { PURGE_SECRET, purgeHosts } from '../../../lib/site';
+import { INTERNAL_SECRET, purgeHosts } from '../../../lib/site';
 
 /** Chamado pelo Laravel (job PurgeSiteCache) quando o menu de um restaurante muda. */
 export const POST: APIRoute = async ({ request }) => {
   const token = request.headers.get('authorization')?.replace(/^Bearer\s+/i, '');
-  if (!PURGE_SECRET || token !== PURGE_SECRET) {
+  if (!INTERNAL_SECRET || token !== INTERNAL_SECRET) {
     return new Response(JSON.stringify({ message: 'Não autorizado.' }), { status: 401 });
   }
 

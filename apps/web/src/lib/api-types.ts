@@ -26,10 +26,143 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/v1/sites/{host}/tables/{label}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Valida o QR de uma mesa */
+        get: operations["checkTable"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/v1/sites/{host}/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Envia um pedido
+         * @description Os preços são recalculados no servidor; o cliente só envia pratos, quantidades, opções e notas.
+         *     Em restaurantes à mesa, `table` é obrigatório e o token tem de ser válido.
+         *     Limite: 20 pedidos por minuto por cliente.
+         */
+        post: operations["placeOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/v1/orders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Estado de um pedido */
+        get: operations["getOrder"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/v1/table-sessions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Conta da mesa (todos os pedidos da mesa) */
+        get: operations["getTableSession"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        ValidationError: {
+            message: string;
+            errors: {
+                [key: string]: string[];
+            };
+        };
+        PlaceOrder: {
+            table?: {
+                label: string;
+                token: string;
+            } | null;
+            /** @enum {string} */
+            locale?: "pt" | "en";
+            items: {
+                dish_id: number;
+                quantity: number;
+                option_ids?: number[];
+                note?: string | null;
+            }[];
+        };
+        /**
+         * @description Tempo real no canal público `orders.{id}`, evento `order.status`.
+         * @enum {string}
+         */
+        OrderStatus: "received" | "preparing" | "ready" | "served" | "cancelled";
+        Order: {
+            /** @description ULID */
+            id: string;
+            /** @description Número do dia (mostrado ao balcão e na cozinha) */
+            number: number;
+            status: components["schemas"]["OrderStatus"];
+            table: string | null;
+            session_id: string | null;
+            total_cents: number;
+            /** Format: date-time */
+            placed_at: string;
+            /** Format: date-time */
+            status_changed_at: string;
+            items: {
+                dish_id: number | null;
+                name: components["schemas"]["LocalizedText"];
+                quantity: number;
+                unit_price_cents: number;
+                line_total_cents: number;
+                note: string | null;
+                options: {
+                    group: components["schemas"]["LocalizedText"];
+                    option: components["schemas"]["LocalizedText"];
+                    extra_cents: number;
+                }[];
+            }[];
+        };
+        TableSession: {
+            id: string;
+            table: string;
+            open: boolean;
+            /** @description Soma dos pedidos não cancelados */
+            total_cents: number;
+            orders: components["schemas"]["Order"][];
+        };
         Error: {
             message: string;
         };
@@ -210,6 +343,136 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    checkTable: {
+        parameters: {
+            query: {
+                /** @description Token impresso no QR */
+                t: string;
+            };
+            header?: never;
+            path: {
+                host: string;
+                label: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description QR válido */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        label: string;
+                        /** @description Conta de mesa aberta */
+                        session_id: string | null;
+                    };
+                };
+            };
+            /** @description Mesa inexistente, inativa ou token errado/rodado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    placeOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                host: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaceOrder"];
+            };
+        };
+        responses: {
+            /** @description Pedido criado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Order"];
+                };
+            };
+            /**
+             * @description Pedido recusado. Chaves possíveis em `errors`: `ordering` (fechado), `table` (QR inválido),
+             *     `items.N.dish_id` (prato esgotado ou fora do menu), `items.N.option_ids` (opções em falta ou inválidas).
+             */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ValidationError"];
+                };
+            };
+            /** @description Demasiados pedidos seguidos */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description ULID do pedido */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Pedido */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Order"];
+                };
+            };
+        };
+    };
+    getTableSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description ULID da conta */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Conta da mesa */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableSession"];
                 };
             };
         };

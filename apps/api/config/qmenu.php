@@ -9,5 +9,5 @@ return [
 
     // Serviço Astro (rede privada no Railway) para limpar a cache de um restaurante quando o menu muda.
     'web_internal_url' => env('QMENU_WEB_INTERNAL_URL'),
-    'web_purge_secret' => env('QMENU_WEB_PURGE_SECRET'),
+    'internal_secret' => env('QMENU_INTERNAL_SECRET'),
 ];

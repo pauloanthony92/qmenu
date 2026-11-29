@@ -141,7 +141,7 @@ class PublicSiteTest extends TestCase
 
     public function test_purge_job_tells_astro_every_host_of_the_restaurant(): void
     {
-        config(['qmenu.web_internal_url' => 'http://web.railway.internal:4321', 'qmenu.web_purge_secret' => 'segredo']);
+        config(['qmenu.web_internal_url' => 'http://web.railway.internal:4321', 'qmenu.internal_secret' => 'segredo']);
         Http::fake(['web.railway.internal:4321/*' => Http::response(['purged' => 2])]);
         $taberna = Restaurant::where('slug', 'taberna')->first();
         $taberna->domains()->create(['host' => 'tabernadolargo.pt', 'is_primary' => true]);

@@ -39,6 +39,10 @@ class DemoRestaurantsSeeder extends Seeder
         ]);
         $this->resetMenu($r);
 
+        foreach (range(1, 12) as $n) {
+            $r->tables()->firstOrCreate(['label' => (string) $n]);
+        }
+
         // Terça a domingo, almoço e jantar. Fecha à segunda.
         foreach ([0, 2, 3, 4, 5, 6] as $day) {
             $r->openingHours()->create(['weekday' => $day, 'opens' => '12:00', 'closes' => '15:00']);

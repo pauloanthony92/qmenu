@@ -59,6 +59,16 @@ class Restaurant extends Model
         return $this->hasMany(Dish::class);
     }
 
+    public function tables(): HasMany
+    {
+        return $this->hasMany(Table::class)->orderByRaw('LENGTH(label), label');
+    }
+
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
+    }
+
     /** Sobe a versão sem disparar eventos e pede ao Astro para esquecer a cache deste restaurante. */
     public function bumpMenuVersion(): void
     {

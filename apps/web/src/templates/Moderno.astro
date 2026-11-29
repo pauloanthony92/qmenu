@@ -12,11 +12,15 @@ interface Props {
   site: Site;
   locale: Locale;
   badge: string | null;
+  /** Aviso que substitui o de "fechado" (QR inválido, ler o QR para pedir). */
+  notice?: string | null;
+  /** Com pedidos ativos, os cartões mostram o botão de adicionar. */
+  canOrder?: boolean;
 }
-const { site, locale, badge } = Astro.props;
+const { site, locale, badge, canOrder = false } = Astro.props;
 const r = site.restaurant;
 const t = ui(locale);
-const notice = closedNotice(site, locale);
+const notice = closedNotice(site, locale) ?? Astro.props.notice ?? null;
 ---
 
 <header>
@@ -59,7 +63,14 @@ const notice = closedNotice(site, locale);
               )}
               <b class:list={['text-[17px] leading-6 font-semibold', d.sold_out && 'text-muted']}>{tr(d.name, locale)}</b>
               {d.description && <span class="text-muted">{tr(d.description, locale)}</span>}
-              <span class:list={['tnum text-[17px] font-semibold', d.sold_out && 'text-muted']}>{money(d.price_cents, locale)}</span>
+              <span class="flex min-h-9 items-center justify-between gap-3">
+                <span class:list={['tnum text-[17px] font-semibold', d.sold_out && 'text-muted']}>{money(d.price_cents, locale)}</span>
+                {canOrder && !d.sold_out && (
+                  <span class="grid size-9 place-items-center rounded-full bg-primary text-on-primary" aria-hidden="true">
+                    <Icon name="plus" />
+                  </span>
+                )}
+              </span>
             </span>
             {d.photo && <img src={d.photo.url} alt="" width="96" height="96" loading="lazy" decoding="async" class:list={['size-24 rounded-md object-cover', d.sold_out && 'opacity-45']} />}
           </button>

@@ -12,11 +12,15 @@ interface Props {
   site: Site;
   locale: Locale;
   badge: string | null;
+  /** Aviso que substitui o de "fechado" (QR inválido, ler o QR para pedir). */
+  notice?: string | null;
+  /** Com pedidos ativos, os cartões mostram o botão de adicionar. */
+  canOrder?: boolean;
 }
-const { site, locale, badge } = Astro.props;
+const { site, locale, badge, canOrder = false } = Astro.props;
 const r = site.restaurant;
 const t = ui(locale);
-const notice = closedNotice(site, locale);
+const notice = closedNotice(site, locale) ?? Astro.props.notice ?? null;
 ---
 
 <header class="grid gap-1.5 px-4 pt-14 pb-2">
@@ -50,7 +54,7 @@ const notice = closedNotice(site, locale);
           <button
             type="button"
             data-open={`prato-${d.id}`}
-            class="grid w-full grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 border-b border-border py-3.5 text-left"
+            class:list={['grid w-full items-center gap-x-3 gap-y-1 border-b border-border py-3.5 text-left', canOrder ? 'grid-cols-[1fr_auto_32px]' : 'grid-cols-[1fr_auto]']}
             aria-label={`${tr(d.name, locale)}, ${money(d.price_cents, locale)}${d.sold_out ? `, ${t.soldOut}` : ''}`}
           >
             <span class="grid min-w-0 gap-0.5">
@@ -63,6 +67,11 @@ const notice = closedNotice(site, locale);
               )}
             </span>
             <span class:list={['tnum font-semibold', d.sold_out && 'text-muted']}>{money(d.price_cents, locale)}</span>
+            {canOrder && (d.sold_out ? <span /> : (
+              <span class="grid size-8 place-items-center rounded-full bg-primary text-on-primary" aria-hidden="true">
+                <Icon name="plus" size={18} />
+              </span>
+            ))}
           </button>
         ))}
       </section>

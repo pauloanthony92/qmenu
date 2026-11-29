@@ -39,8 +39,172 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
+  /api/public/v1/sites/{host}/tables/{label}:
+    get:
+      operationId: checkTable
+      summary: Valida o QR de uma mesa
+      parameters:
+        - { name: host, in: path, required: true, schema: { type: string } }
+        - { name: label, in: path, required: true, schema: { type: string, example: '12' } }
+        - { name: t, in: query, required: true, description: Token impresso no QR, schema: { type: string } }
+      responses:
+        '200':
+          description: QR válido
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [label, session_id]
+                properties:
+                  label: { type: string }
+                  session_id: { type: ['string', 'null'], description: Conta de mesa aberta, se houver }
+        '404':
+          description: Mesa inexistente, inativa ou token errado/rodado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/public/v1/sites/{host}/orders:
+    post:
+      operationId: placeOrder
+      summary: Envia um pedido
+      description: |
+        Os preços são recalculados no servidor; o cliente só envia pratos, quantidades, opções e notas.
+        Em restaurantes à mesa, `table` é obrigatório e o token tem de ser válido.
+        Limite: 20 pedidos por minuto por cliente.
+      parameters:
+        - { name: host, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PlaceOrder' }
+      responses:
+        '201':
+          description: Pedido criado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Order' }
+        '422':
+          description: |
+            Pedido recusado. Chaves possíveis em `errors`: `ordering` (fechado), `table` (QR inválido),
+            `items.N.dish_id` (prato esgotado ou fora do menu), `items.N.option_ids` (opções em falta ou inválidas).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ValidationError' }
+        '429':
+          description: Demasiados pedidos seguidos
+  /api/public/v1/orders/{id}:
+    get:
+      operationId: getOrder
+      summary: Estado de um pedido
+      parameters:
+        - { name: id, in: path, required: true, description: ULID do pedido, schema: { type: string } }
+      responses:
+        '200':
+          description: Pedido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Order' }
+  /api/public/v1/table-sessions/{id}:
+    get:
+      operationId: getTableSession
+      summary: Conta da mesa (todos os pedidos da mesa)
+      parameters:
+        - { name: id, in: path, required: true, description: ULID da conta, schema: { type: string } }
+      responses:
+        '200':
+          description: Conta da mesa
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TableSession' }
 components:
   schemas:
+    ValidationError:
+      type: object
+      required: [message, errors]
+      properties:
+        message: { type: string }
+        errors:
+          type: object
+          additionalProperties: { type: array, items: { type: string } }
+
+    PlaceOrder:
+      type: object
+      required: [items]
+      properties:
+        table:
+          oneOf:
+            - type: object
+              required: [label, token]
+              properties:
+                label: { type: string }
+                token: { type: string }
+            - type: 'null'
+        locale: { type: string, enum: [pt, en] }
+        items:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items:
+            type: object
+            required: [dish_id, quantity]
+            properties:
+              dish_id: { type: integer }
+              quantity: { type: integer, minimum: 1, maximum: 20 }
+              option_ids: { type: array, items: { type: integer } }
+              note: { type: ['string', 'null'], maxLength: 140 }
+
+    OrderStatus:
+      type: string
+      enum: [received, preparing, ready, served, cancelled]
+      description: Tempo real no canal público `orders.{id}`, evento `order.status`.
+
+    Order:
+      type: object
+      required: [id, number, status, table, session_id, total_cents, placed_at, status_changed_at, items]
+      properties:
+        id: { type: string, description: ULID }
+        number: { type: integer, description: Número do dia (mostrado ao balcão e na cozinha) }
+        status: { $ref: '#/components/schemas/OrderStatus' }
+        table: { type: ['string', 'null'] }
+        session_id: { type: ['string', 'null'] }
+        total_cents: { type: integer }
+        placed_at: { type: string, format: date-time }
+        status_changed_at: { type: string, format: date-time }
+        items:
+          type: array
+          items:
+            type: object
+            required: [dish_id, name, quantity, unit_price_cents, line_total_cents, options, note]
+            properties:
+              dish_id: { type: ['integer', 'null'] }
+              name: { $ref: '#/components/schemas/LocalizedText' }
+              quantity: { type: integer }
+              unit_price_cents: { type: integer }
+              line_total_cents: { type: integer }
+              note: { type: ['string', 'null'] }
+              options:
+                type: array
+                items:
+                  type: object
+                  required: [group, option, extra_cents]
+                  properties:
+                    group: { $ref: '#/components/schemas/LocalizedText' }
+                    option: { $ref: '#/components/schemas/LocalizedText' }
+                    extra_cents: { type: integer }
+
+    TableSession:
+      type: object
+      required: [id, table, open, total_cents, orders]
+      properties:
+        id: { type: string }
+        table: { type: string }
+        open: { type: boolean }
+        total_cents: { type: integer, description: Soma dos pedidos não cancelados }
+        orders:
+          type: array
+          items: { $ref: '#/components/schemas/Order' }
+
     Error:
       type: object
       required: [message]

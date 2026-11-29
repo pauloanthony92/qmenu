@@ -30,7 +30,7 @@ php artisan serve --port=8000
 
 # 2. Sites públicos (porta 4321), noutro terminal, a partir da raiz
 npm install
-cp apps/web/.env.example apps/web/.env   # QMENU_PURGE_SECRET igual ao do Laravel
+cp apps/web/.env.example apps/web/.env   # QMENU_INTERNAL_SECRET igual ao do Laravel
 npm run dev:web
 ```
 
@@ -39,7 +39,21 @@ Os restaurantes abrem em subdomínios de `localhost`, sem configurar DNS:
 - http://taberna.localhost:4321/m/12: template Moderno, à mesa 12
 - http://aurora.localhost:4321/?lang=en: template Minimal café, ao balcão, em inglês
 
-Para a cache do site ser limpa quando o menu muda, corra também `php artisan queue:work` na API.
+Para os pedidos e o tempo real, corra também na API, cada um no seu terminal:
+
+```bash
+php artisan queue:work     # limpa a cache do site e envia os eventos de tempo real
+php artisan reverb:start   # WebSockets (porta 8080); PUBLIC_REVERB_KEY no Astro = REVERB_APP_KEY do Laravel
+```
+
+Para pedir, a mesa precisa do QR com token. Os endereços das mesas saem de:
+
+```bash
+php artisan qmenu:mesas taberna            # lista os QR das mesas
+php artisan qmenu:mesas taberna --rodar=12 # invalida o QR impresso da mesa 12
+```
+
+Na Pastelaria Aurora (balcão) pede-se diretamente em http://aurora.localhost:4321, dentro do horário.
 
 ## Contrato da API
 

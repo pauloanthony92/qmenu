@@ -8,11 +8,11 @@ export type LocalizedText = components['schemas']['LocalizedText'];
 export type AllergenCode = components['schemas']['AllergenCode'];
 export type DishTag = components['schemas']['DishTag'];
 
-const env = (name: string, fallback = ''): string =>
+export const env = (name: string, fallback = ''): string =>
   (typeof process !== 'undefined' ? process.env[name] : undefined) ?? import.meta.env[name] ?? fallback;
 
 export const API_URL = env('QMENU_API_URL', 'http://localhost:8000').replace(/\/$/, '');
-export const PURGE_SECRET = env('QMENU_PURGE_SECRET');
+export const INTERNAL_SECRET = env('QMENU_INTERNAL_SECRET');
 
 /** Tempo em que uma resposta é servida sem perguntar ao Laravel. A invalidação chega antes, por purga. */
 const FRESH_MS = 60_000;

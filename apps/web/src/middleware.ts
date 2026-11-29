@@ -7,7 +7,7 @@ import { pickLocale } from './lib/i18n';
  * e escolhe o idioma. As páginas leem o resultado em Astro.locals.
  */
 export const onRequest = defineMiddleware(async (context, next) => {
-  if (context.url.pathname.startsWith('/api/internal/') || context.url.pathname.startsWith('/_astro/')) {
+  if (context.url.pathname.startsWith('/api/') || context.url.pathname.startsWith('/_astro/')) {
     return next();
   }
 
