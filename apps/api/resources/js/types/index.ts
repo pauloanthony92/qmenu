@@ -28,7 +28,7 @@ export interface CurrentRestaurant {
 export interface SharedData {
     name: string;
     restaurant: CurrentRestaurant | null;
-    flash: { success: string | null; error: string | null };
+    flash: { success: string | null; error: string | null; selected?: number | null };
     quote: { message: string; author: string };
     auth: Auth;
     ziggy: {

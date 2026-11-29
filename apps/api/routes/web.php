@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Panel\LiveOrdersController;
+use App\Http\Controllers\Panel\MenuController;
 use App\Http\Controllers\Panel\PaymentSettingsController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -19,6 +20,15 @@ Route::middleware(['auth', 'verified', 'restaurant'])->prefix('pedidos')->name('
     Route::get('cozinha', [LiveOrdersController::class, 'kitchen'])->name('kitchen');
     Route::post('{order}/estado', [LiveOrdersController::class, 'move'])->name('move');
     Route::post('contas/{session}/fechar', [LiveOrdersController::class, 'closeTable'])->name('close-table');
+});
+
+Route::middleware(['auth', 'verified', 'restaurant'])->prefix('menu')->name('menu.')->group(function () {
+    Route::get('/', [MenuController::class, 'index'])->name('index');
+    Route::post('pratos', [MenuController::class, 'store'])->name('dishes.store');
+    Route::put('pratos/{dish}', [MenuController::class, 'update'])->name('dishes.update');
+    Route::post('pratos/{dish}/esgotado', [MenuController::class, 'soldOut'])->name('dishes.sold-out');
+    Route::post('pratos/{dish}/foto', [MenuController::class, 'photo'])->name('dishes.photo');
+    Route::delete('pratos/{dish}/foto', [MenuController::class, 'deletePhoto'])->name('dishes.photo.delete');
 });
 
 Route::middleware(['auth', 'verified', 'restaurant'])->prefix('pagamentos')->name('settings.payments')->group(function () {
