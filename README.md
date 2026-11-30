@@ -56,6 +56,27 @@ php artisan qmenu:mesas taberna --rodar=12 # invalida o QR impresso da mesa 12
 
 Na Pastelaria Aurora (balcão) pede-se diretamente em http://aurora.localhost:4321, dentro do horário.
 
+
+## Antes de uma apresentação
+
+A demonstração usa a Taberna do Largo (à mesa) e a Pastelaria Aurora (ao balcão), com pagamentos e faturas simulados.
+
+1. Ligue tudo: `php artisan serve`, `php artisan queue:work`, `php artisan reverb:start` e `php artisan schedule:work` em `apps/api`, e o site em `apps/web` (`npm run build` e depois `node dist/server/entry.mjs`, ou `npm run dev`).
+2. Reponha o estado da demonstração (só corre com `QMENU_PAYMENTS=fake` e `QMENU_INVOICING=fake`):
+
+   ```bash
+   cd apps/api && php artisan qmenu:demo
+   ```
+
+   Escreve os endereços do painel (`demo@qmenu.pt` / `qmenu-demo`; cozinha: `cozinha@qmenu.pt` / `qmenu-demo`), das mesas 7 e 12 e da Aurora. A Taberna fica com a mesa 3 em preparação, a mesa 5 pronta, a mesa 9 servida por pagar e a mesa 12 paga com fatura.
+3. Ensaie o guião completo no Chrome (13 passos, dois telemóveis e o painel):
+
+   ```bash
+   cd tools/demo-check && npm install && npm start
+   ```
+
+   Cada passo sai com ✓ ou ✗ e o motivo; as capturas ficam em `tools/demo-check/capturas/`. Para outro Chrome: `CHROME_PATH=...`. O guião corre `qmenu:demo` no início e no fim deixa dados do ensaio: volte a correr `php artisan qmenu:demo` antes de apresentar.
+
 ## Pagamentos e faturação
 
 Em desenvolvimento, `QMENU_PAYMENTS=fake` e `QMENU_INVOICING=fake` (no `.env` da API) simulam o pagamento e a fatura:

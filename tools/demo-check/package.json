@@ -1,0 +1,14 @@
+{
+  "name": "qmenu-demo-check",
+  "private": true,
+  "type": "module",
+  "description": "Guião automático da demonstração da QMenu (Chrome via puppeteer-core).",
+  "scripts": {
+    "start": "node run.mjs"
+  },
+  "dependencies": {
+    "jsqr": "1.4.0",
+    "pngjs": "7.0.0",
+    "puppeteer-core": "23.11.1"
+  }
+}
