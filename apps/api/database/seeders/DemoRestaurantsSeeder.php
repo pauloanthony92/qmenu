@@ -13,6 +13,9 @@ use Illuminate\Support\Facades\Storage;
  */
 class DemoRestaurantsSeeder extends Seeder
 {
+    /** Para apresentações: abertos todos os dias, 00:00–23:59 (só o comando qmenu:demo liga isto). */
+    public bool $allDay = false;
+
     public function run(): void
     {
         $this->taberna();
@@ -43,8 +46,11 @@ class DemoRestaurantsSeeder extends Seeder
             $r->tables()->firstOrCreate(['label' => (string) $n]);
         }
 
+        if ($this->allDay) {
+            $this->openAllDay($r);
+        }
         // Terça a domingo, almoço e jantar. Fecha à segunda.
-        foreach ([0, 2, 3, 4, 5, 6] as $day) {
+        foreach ($this->allDay ? [] : [0, 2, 3, 4, 5, 6] as $day) {
             $r->openingHours()->create(['weekday' => $day, 'opens' => '12:00', 'closes' => '15:00']);
             $r->openingHours()->create(['weekday' => $day, 'opens' => '19:00', 'closes' => '23:00']);
         }
@@ -89,7 +95,10 @@ class DemoRestaurantsSeeder extends Seeder
         ]);
         $this->resetMenu($r);
 
-        foreach (range(0, 6) as $day) {
+        if ($this->allDay) {
+            $this->openAllDay($r);
+        }
+        foreach ($this->allDay ? [] : range(0, 6) as $day) {
             $r->openingHours()->create(['weekday' => $day, 'opens' => '07:30', 'closes' => '20:00']);
         }
 
@@ -114,6 +123,13 @@ class DemoRestaurantsSeeder extends Seeder
                 ['Sumo de laranja natural', 'Fresh orange juice', 'Espremido na hora.', 'Freshly squeezed.', 300, null, null, [], false, []],
             ]],
         ]);
+    }
+
+    private function openAllDay(Restaurant $r): void
+    {
+        foreach (range(0, 6) as $day) {
+            $r->openingHours()->create(['weekday' => $day, 'opens' => '00:00', 'closes' => '23:59']);
+        }
     }
 
     private function resetMenu(Restaurant $r): void
