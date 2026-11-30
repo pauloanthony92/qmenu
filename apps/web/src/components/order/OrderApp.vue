@@ -7,7 +7,7 @@ import BillView from './BillView.vue';
 
 type Status = 'received' | 'preparing' | 'ready' | 'served' | 'cancelled';
 type Line = { key: string; dishId: number; optionIds: number[]; note: string; quantity: number };
-type PlacedOrder = { id: string; number: number; status: Status; total_cents: number; session_id: string | null; items: { name: Record<string, string>; quantity: number; line_total_cents: number }[] };
+type PlacedOrder = { id: string; number: number; status: Status; total_cents: number; session_id: string | null; placed_at?: string; items: { name: Record<string, string>; quantity: number; line_total_cents: number }[] };
 
 const props = defineProps<{
   dishes: Dish[];
@@ -41,6 +41,21 @@ const save = (k: string, v: unknown) => {
     /* navegação privada: o carrinho vive só nesta página */
   }
 };
+// Cada visita começa limpa: à mesa, os pedidos guardados pertencem a uma conta; se essa conta já fechou
+// (a mesa tem outra conta ou nenhuma), são de uma visita anterior. Ao balcão, guardam-se 12 horas.
+(function forgetPreviousVisit() {
+  const stored = load<PlacedOrder[]>(`${props.storageKey}:orders`, []);
+  if (!stored.length) return;
+  if (props.mode === 'mesa') {
+    if (stored.some((o) => o.session_id && o.session_id !== (props.tableSessionId ?? null))) {
+      save(`${props.storageKey}:orders`, []);
+      save(`${props.storageKey}:cart`, []);
+    }
+  } else {
+    const limit = Date.now() - 12 * 3600_000;
+    save(`${props.storageKey}:orders`, stored.filter((o) => o.placed_at && Date.parse(o.placed_at) >= limit));
+  }
+})();
 const cart = ref<Line[]>(load(`${props.storageKey}:cart`, []).filter((l: Line) => byId.has(l.dishId)));
 const orders = ref<PlacedOrder[]>(load(`${props.storageKey}:orders`, []));
 watch(cart, (v) => save(`${props.storageKey}:cart`, v), { deep: true });
