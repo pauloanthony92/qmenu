@@ -10,6 +10,12 @@ const { site, locale } = Astro.props;
 const r = site.restaurant;
 const t = ui(locale);
 const names: Record<string, string> = { pt: 'Português', en: 'English' };
+// Trocar de idioma mantém o resto do endereço (à mesa, o token do QR em ?t=).
+const langHref = (l: string) => {
+  const params = new URLSearchParams(Astro.url.search);
+  params.set('lang', l);
+  return `?${params.toString()}`;
+};
 ---
 
 <footer class="grid gap-3 px-4 pt-8 pb-32 text-[13px] text-muted">
@@ -21,7 +27,7 @@ const names: Record<string, string> = { pt: 'Português', en: 'English' };
     r.locales.length > 1 && (
       <nav class="flex gap-3" aria-label={t.language}>
         {r.locales.map((l) => (
-          <a href={`?lang=${l}`} hreflang={l} lang={l} aria-current={l === locale ? 'true' : 'false'} class="underline aria-[current=true]:font-semibold aria-[current=true]:text-text aria-[current=true]:no-underline">
+          <a href={langHref(l)} hreflang={l} lang={l} aria-current={l === locale ? 'true' : 'false'} class="underline aria-[current=true]:font-semibold aria-[current=true]:text-text aria-[current=true]:no-underline">
             {names[l] ?? l}
           </a>
         ))}
