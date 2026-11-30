@@ -19,6 +19,7 @@ class LiveOrders
         $orders = Order::with('items', 'table')
             ->where('restaurant_id', $restaurant->id)
             ->whereIn('status', self::ACTIVE)
+            ->whereDate('service_date', $this->serviceDate($restaurant))
             ->orderBy('placed_at')
             ->get();
 
@@ -52,10 +53,11 @@ class LiveOrders
             ];
         });
 
-        $today = now($restaurant->timezone)->toDateString();
+        $today = $this->serviceDate($restaurant);
         $ready = Order::with('items', 'table')
             ->where('restaurant_id', $restaurant->id)
             ->where('status', OrderStatus::Ready)
+            ->whereDate('service_date', $today)
             ->orderBy('status_changed_at')
             ->get();
 
@@ -66,7 +68,7 @@ class LiveOrders
             'kpis' => [
                 'open_tables' => $tables->where('session_id', '!=', null)->count(),
                 'total_tables' => $tables->count(),
-                'in_kitchen' => Order::where('restaurant_id', $restaurant->id)->whereIn('status', [OrderStatus::Received, OrderStatus::Preparing])->count(),
+                'in_kitchen' => Order::where('restaurant_id', $restaurant->id)->whereDate('service_date', $today)->whereIn('status', [OrderStatus::Received, OrderStatus::Preparing])->count(),
                 'open_cents' => $tables->sum('total_cents'),
                 'sales_today_cents' => (int) Order::where('restaurant_id', $restaurant->id)
                     ->whereDate('service_date', $today)
@@ -74,6 +76,12 @@ class LiveOrders
                     ->sum('total_cents'),
             ],
         ];
+    }
+
+    /** O dia de serviço: a data de hoje no fuso do restaurante. */
+    public function serviceDate(Restaurant $restaurant): string
+    {
+        return now($restaurant->timezone)->toDateString();
     }
 
     public function order(Order $o): array

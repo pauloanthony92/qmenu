@@ -167,4 +167,28 @@ class LiveOrdersPanelTest extends TestCase
 
         $this->actingAs($this->member('kitchen'))->post("/pedidos/contas/{$order->session->public_id}/fechar")->assertForbidden();
     }
+
+    public function test_kitchen_only_shows_todays_service(): void
+    {
+        $this->taberna->openingHours()->delete();
+        foreach (range(0, 6) as $day) {
+            $this->taberna->openingHours()->create(['weekday' => $day, 'opens' => '00:00', 'closes' => '23:59']);
+        }
+
+        CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-11-29 23:50', 'Europe/Lisbon'));
+        $yesterday = $this->placeOrder('3');
+        $yesterday->update(['status' => OrderStatus::Ready]);
+
+        CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-11-30 00:10', 'Europe/Lisbon'));
+        $today = $this->placeOrder('5');
+        $today->update(['status' => OrderStatus::Ready]);
+
+        CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-11-30 00:20', 'Europe/Lisbon'));
+        $user = $this->member('owner');
+
+        $this->actingAs($user)->get('/pedidos/cozinha')
+            ->assertInertia(fn (Assert $page) => $page->has('orders', 1)->where('orders.0.id', $today->public_id));
+        $this->actingAs($user)->get('/pedidos/sala')
+            ->assertInertia(fn (Assert $page) => $page->has('ready', 1)->where('ready.0.id', $today->public_id));
+    }
 }
