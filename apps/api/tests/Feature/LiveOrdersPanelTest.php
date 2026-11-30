@@ -191,4 +191,32 @@ class LiveOrdersPanelTest extends TestCase
         $this->actingAs($user)->get('/pedidos/sala')
             ->assertInertia(fn (Assert $page) => $page->has('ready', 1)->where('ready.0.id', $today->public_id));
     }
+
+    public function test_switches_to_another_restaurant_of_the_team(): void
+    {
+        $aurora = Restaurant::where('slug', 'aurora')->first();
+        $owner = $this->member('owner');
+        $owner->restaurants()->attach($aurora->id, ['role' => 'owner']);
+
+        $this->actingAs($owner)->get('/pedidos/sala')
+            ->assertInertia(fn (Assert $page) => $page->where('restaurant.name', 'Taberna do Largo')->has('restaurants', 2));
+
+        $this->actingAs($owner)->post("/restaurante/{$aurora->id}")
+            ->assertRedirect('/pedidos/sala')
+            ->assertSessionHas('success', 'A trabalhar em Pastelaria Aurora.');
+
+        $this->actingAs($owner)->get('/pedidos/cozinha')
+            ->assertInertia(fn (Assert $page) => $page->where('restaurant.name', 'Pastelaria Aurora')->where('service', 'balcao'));
+    }
+
+    public function test_cannot_switch_to_a_restaurant_outside_the_team(): void
+    {
+        $aurora = Restaurant::where('slug', 'aurora')->first();
+        $owner = $this->member('owner');
+
+        $this->actingAs($owner)->post("/restaurante/{$aurora->id}")->assertNotFound();
+
+        $this->actingAs($owner)->get('/pedidos/sala')
+            ->assertInertia(fn (Assert $page) => $page->where('restaurant.name', 'Taberna do Largo')->has('restaurants', 1));
+    }
 }

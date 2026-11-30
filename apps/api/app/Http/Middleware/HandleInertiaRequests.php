@@ -54,6 +54,8 @@ class HandleInertiaRequests extends Middleware
                 'site_url' => $r->siteUrl(),
                 'role' => $r->pivot?->role,
             ] : null,
+            'restaurants' => fn () => $request->user()?->restaurants()->orderBy('restaurants.name')->get(['restaurants.id', 'restaurants.name'])
+                ->map(fn ($r) => ['id' => $r->id, 'name' => $r->name])->values() ?? [],
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),

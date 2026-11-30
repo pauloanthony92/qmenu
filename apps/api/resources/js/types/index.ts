@@ -29,6 +29,7 @@ export interface SharedData {
     [key: string]: unknown;
     name: string;
     restaurant: CurrentRestaurant | null;
+    restaurants: { id: number; name: string }[];
     flash: { success: string | null; error: string | null; selected?: number | null };
     quote: { message: string; author: string };
     auth: Auth;

@@ -3,6 +3,7 @@
 use App\Http\Controllers\Panel\LiveOrdersController;
 use App\Http\Controllers\Panel\MenuController;
 use App\Http\Controllers\Panel\PaymentSettingsController;
+use App\Http\Controllers\Panel\SwitchRestaurantController;
 use App\Http\Controllers\Panel\TablesController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -14,6 +15,9 @@ Route::redirect('/', '/pedidos/sala')->name('home');
 Route::redirect('dashboard', '/pedidos/sala')->middleware(['auth', 'verified'])->name('dashboard');
 
 // Painel do restaurante
+Route::post('restaurante/{restaurant}', SwitchRestaurantController::class)
+    ->middleware(['auth', 'verified'])->whereNumber('restaurant')->name('panel.switch-restaurant');
+
 Route::middleware(['auth', 'verified', 'restaurant'])->prefix('pedidos')->name('orders.')->group(function () {
     Route::redirect('/', '/pedidos/sala');
     Route::get('sala', [LiveOrdersController::class, 'floor'])->name('floor');
