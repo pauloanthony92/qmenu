@@ -7,9 +7,8 @@ use App\Http\Controllers\Panel\TablesController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::get('/', function () {
-    return Inertia::render('Welcome');
-})->name('home');
+// A raiz leva ao painel (ou ao login, para quem ainda não entrou).
+Route::redirect('/', '/pedidos/sala')->name('home');
 
 // Depois de entrar, o painel abre nos pedidos ao vivo.
 Route::redirect('dashboard', '/pedidos/sala')->middleware(['auth', 'verified'])->name('dashboard');

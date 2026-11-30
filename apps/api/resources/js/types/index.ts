@@ -26,6 +26,7 @@ export interface CurrentRestaurant {
 }
 
 export interface SharedData {
+    [key: string]: unknown;
     name: string;
     restaurant: CurrentRestaurant | null;
     flash: { success: string | null; error: string | null; selected?: number | null };
