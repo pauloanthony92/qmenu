@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\OrderStatus;
 use App\Events\TableClosed;
 use App\Models\Dish;
+use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Restaurant;
 use App\Models\TableSession;
@@ -12,6 +13,7 @@ use App\Support\TableToken;
 use Carbon\CarbonImmutable;
 use Database\Seeders\DemoRestaurantsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -134,5 +136,28 @@ class HousekeepingTest extends TestCase
         $this->artisan('qmenu:fechar-contas')->assertSuccessful();
 
         $this->assertNull($session->fresh()->closed_at);
+    }
+
+    public function test_a_table_never_closes_with_an_order_still_to_serve(): void
+    {
+        $session = $this->openSession();
+        $this->payment($session, 'succeeded', 360);
+
+        // Simula um pedido novo a chegar logo depois de o comando ler os pedidos sem bloquear a conta
+        // (o teste corre dentro de uma transação: nível 1 = fora do bloqueio do comando).
+        $sneaked = false;
+        Order::retrieved(function (Order $o) use ($session, &$sneaked) {
+            if (! $sneaked && $o->table_session_id === $session->id && DB::transactionLevel() === 1) {
+                $sneaked = true;
+                $o->replicate()->fill(['status' => OrderStatus::Received, 'number' => 99, 'status_changed_at' => now()])->saveQuietly();
+            }
+        });
+
+        $this->at('21:30');
+        $this->artisan('qmenu:fechar-contas')->assertSuccessful();
+
+        // Com a conta bloqueada, um pedido concorrente espera e vai para uma conta nova: nunca fica numa conta fechada.
+        $this->assertSame(0, Order::whereIn('table_session_id', TableSession::whereNotNull('closed_at')->pluck('id'))
+            ->whereNotIn('status', [OrderStatus::Served, OrderStatus::Cancelled])->count());
     }
 }

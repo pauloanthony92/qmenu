@@ -75,6 +75,7 @@ class ResetDemo extends Command
         }
 
         $this->info('Demonstração pronta.');
+        $this->line('Dia de serviço: '.now($taberna->timezone)->toDateString().' (a Cozinha só mostra os pedidos deste dia: corra de novo no dia da apresentação)');
         $this->line('Painel: '.rtrim(config('app.url'), '/').'/login (demo@qmenu.pt / qmenu-demo)');
         $this->line('Cozinha: cozinha@qmenu.pt / qmenu-demo');
         $this->line('Mesa 7: '.$taberna->tables()->where('label', '7')->first()->qrUrl());

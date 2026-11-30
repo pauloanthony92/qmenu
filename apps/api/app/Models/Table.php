@@ -29,7 +29,8 @@ class Table extends Model
     /** Conta aberta desta mesa, criada no primeiro pedido. */
     public function openSession(): TableSession
     {
-        return $this->sessions()->whereNull('closed_at')->latest('id')->first()
+        // Bloqueia a conta aberta (o pedido corre numa transação): o fecho automático não a fecha a meio.
+        return $this->sessions()->whereNull('closed_at')->latest('id')->lockForUpdate()->first()
             ?? $this->sessions()->create(['restaurant_id' => $this->restaurant_id, 'opened_at' => now()]);
     }
 

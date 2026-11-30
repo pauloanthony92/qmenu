@@ -54,7 +54,8 @@ class ResetDemoTest extends TestCase
 
     public function test_builds_the_presentation_state(): void
     {
-        $this->artisan('qmenu:demo')->expectsOutputToContain('Painel: ')->expectsOutputToContain('Mesa 7: ')->assertSuccessful();
+        $this->artisan('qmenu:demo')->expectsOutputToContain('Painel: ')->expectsOutputToContain('Mesa 7: ')
+            ->expectsOutputToContain('Dia de serviço: 2026-11-30')->assertSuccessful();
 
         $taberna = Restaurant::where('slug', 'taberna')->first();
         $aurora = Restaurant::where('slug', 'aurora')->first();

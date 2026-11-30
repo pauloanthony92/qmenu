@@ -68,7 +68,7 @@ A demonstração usa a Taberna do Largo (à mesa) e a Pastelaria Aurora (ao balc
    cd apps/api && php artisan qmenu:demo
    ```
 
-   Escreve os endereços do painel (`demo@qmenu.pt` / `qmenu-demo`; cozinha: `cozinha@qmenu.pt` / `qmenu-demo`), das mesas 7 e 12 e da Aurora. A Taberna fica com a mesa 3 em preparação, a mesa 5 pronta, a mesa 9 servida por pagar e a mesa 12 paga com fatura.
+   Escreve os endereços do painel (`demo@qmenu.pt` / `qmenu-demo`; cozinha: `cozinha@qmenu.pt` / `qmenu-demo`), das mesas 7 e 12 e da Aurora. A Taberna fica com a mesa 3 em preparação, a mesa 5 pronta, a mesa 9 servida por pagar e a mesa 12 paga com fatura. **Corra-o no próprio dia da apresentação**: a Cozinha só mostra os pedidos do dia de serviço.
 3. Ensaie o guião completo no Chrome (13 passos, dois telemóveis e o painel):
 
    ```bash
