@@ -97,7 +97,12 @@ class PaymentsTest extends TestCase
             ->assertJsonPath('status', 'succeeded')
             ->assertJsonPath('remaining_cents', 0)
             ->assertJsonPath('invoice.status', 'issued')
-            ->assertJsonPath('invoice.number', 'FR SIM/1287');
+            ->assertJsonPath('invoice.number', 'FR SIM/1287')
+            ->assertJsonPath('invoice.simulated', true); // o recibo avisa que não tem validade fiscal
+
+        config(['qmenu.invoicing' => 'invoicexpress']);
+        $this->getJson("/api/public/v1/payments/{$start->json('id')}")->assertJsonPath('invoice.simulated', false);
+        config(['qmenu.invoicing' => 'fake']);
 
         $this->assertNotNull(TableSession::where('public_id', $this->session)->first()->closed_at);
 

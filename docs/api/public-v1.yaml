@@ -241,12 +241,13 @@ components:
         remaining_cents: { type: integer }
         invoice:
           type: object
-          required: [status, number, atcud, url]
+          required: [status, number, atcud, url, simulated]
           properties:
             status: { type: string, enum: [not_requested, pending, issued, failed] }
             number: { type: ['string', 'null'] }
             atcud: { type: ['string', 'null'] }
             url: { type: ['string', 'null'] }
+            simulated: { type: boolean, description: 'Fatura de demonstração, sem validade fiscal' }
 
     ValidationError:
       type: object

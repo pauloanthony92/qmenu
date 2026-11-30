@@ -204,6 +204,8 @@ export interface components {
                 number: string | null;
                 atcud: string | null;
                 url: string | null;
+                /** @description Fatura de demonstração, sem validade fiscal */
+                simulated: boolean;
             };
         };
         ValidationError: {

@@ -107,6 +107,8 @@ class PaymentController extends Controller
                 'number' => $p->invoice_number,
                 'atcud' => $p->invoice_atcud,
                 'url' => $p->invoice_url,
+                // Faturas simuladas (modo de demonstração) não têm validade fiscal: o recibo tem de o dizer.
+                'simulated' => config('qmenu.invoicing') === 'fake',
             ],
             'remaining_cents' => (new Bill($p->session))->remainingCents(),
         ];

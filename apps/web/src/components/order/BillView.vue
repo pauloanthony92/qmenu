@@ -12,7 +12,7 @@ type Bill = {
 type PaymentState = {
   id: string; status: 'pending' | 'succeeded' | 'failed' | 'cancelled'; method: 'mbway' | 'card' | 'wallet'; amount_cents: number; tip_cents: number;
   failure_reason: string | null; nif: string | null; paid_at: string | null; remaining_cents: number;
-  invoice: { status: 'not_requested' | 'pending' | 'issued' | 'failed'; number: string | null; atcud: string | null; url: string | null };
+  invoice: { status: 'not_requested' | 'pending' | 'issued' | 'failed'; number: string | null; atcud: string | null; url: string | null; simulated?: boolean };
 };
 type Gateway = { provider: 'stripe'; publishable_key: string; account: string } | { provider: 'fake' };
 
@@ -375,7 +375,7 @@ onBeforeUnmount(() => {
           <div class="flex justify-between gap-3"><span class="text-[13px] text-muted">{{ b.totalVat }}</span><span class="font-mono text-[13px]">{{ fmt(payment.amount_cents) }}</span></div>
           <div v-if="payment.tip_cents" class="flex justify-between gap-3"><span class="text-[13px] text-muted">{{ b.tip }}</span><span class="font-mono text-[13px]">{{ fmt(payment.tip_cents) }}</span></div>
           <p class="text-[13px] text-muted">
-            {{ payment.invoice.status === 'issued' ? b.issuedBy : payment.invoice.status === 'failed' ? b.issueFailed : b.issuing }}
+            {{ payment.invoice.status === 'issued' ? (payment.invoice.simulated ? b.simulatedInvoice : b.issuedBy) : payment.invoice.status === 'failed' ? b.issueFailed : b.issuing }}
           </p>
           <a v-if="payment.invoice.url" :href="payment.invoice.url" target="_blank" rel="noopener" class="font-semibold underline">{{ b.openInvoice }}</a>
         </div>
