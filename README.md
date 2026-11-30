@@ -44,6 +44,7 @@ Para os pedidos e o tempo real, corra também na API, cada um no seu terminal:
 ```bash
 php artisan queue:work     # limpa a cache do site e envia os eventos de tempo real
 php artisan reverb:start   # WebSockets (porta 8080); PUBLIC_REVERB_KEY no Astro = REVERB_APP_KEY do Laravel
+php artisan schedule:work  # expira pagamentos abandonados e fecha contas saldadas (a cada 5 min)
 ```
 
 Para pedir, a mesa precisa do QR com token. Os endereços das mesas saem de:
