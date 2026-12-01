@@ -14,6 +14,24 @@ return [
     'invoicing' => env('QMENU_INVOICING', 'live'),
 
     // Serviço Astro (rede privada no Railway) para limpar a cache de um restaurante quando o menu muda.
+    // Mensalidade da QMenu: 'fake' (simulada, desenvolvimento e demo) ou 'stripe' (Stripe Billing da QMenu).
+    'billing' => [
+        'driver' => env('QMENU_BILLING', 'fake'),
+        'price_cents' => 1900, // por mês, sem IVA
+        'vat' => ['continente' => 23, 'madeira' => 22, 'acores' => 16],
+        'stripe_price_id' => env('QMENU_BILLING_STRIPE_PRICE'), // preço mensal de 19 € (sem IVA)
+        'stripe_tax_rates' => [ // taxas de IVA criadas no Stripe, por região
+            'continente' => env('QMENU_BILLING_TAX_CONTINENTE'),
+            'madeira' => env('QMENU_BILLING_TAX_MADEIRA'),
+            'acores' => env('QMENU_BILLING_TAX_ACORES'),
+        ],
+        'stripe_webhook_secret' => env('QMENU_BILLING_WEBHOOK_SECRET'),
+        'alert_email' => env('QMENU_BILLING_ALERT_EMAIL'),
+        // Faturas da própria QMenu aos restaurantes.
+        'invoicexpress_account' => env('QMENU_INVOICEXPRESS_ACCOUNT'),
+        'invoicexpress_key' => env('QMENU_INVOICEXPRESS_KEY'),
+    ],
+
     'web_internal_url' => env('QMENU_WEB_INTERNAL_URL'),
     'internal_secret' => env('QMENU_INTERNAL_SECRET'),
 ];

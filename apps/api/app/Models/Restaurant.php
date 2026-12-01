@@ -32,6 +32,12 @@ class Restaurant extends Model
             'qr_printed_at' => 'datetime',
             'pay_at_waiter_chosen_at' => 'datetime',
             'published_at' => 'datetime',
+            'billing_exempt' => 'boolean',
+            'paid_until' => 'datetime',
+            'past_due_since' => 'datetime',
+            'suspended_at' => 'datetime',
+            'offline_at' => 'datetime',
+            'billing_notices' => 'array',
             'stripe_charges_enabled' => 'boolean',
             'invoicing_api_key' => 'encrypted',
         ];
@@ -99,6 +105,12 @@ class Restaurant extends Model
     }
 
     /** URL canónica: o domínio próprio principal, se existir. */
+    /** Aceita pedidos e pagamentos pela QMenu? Não, se a mensalidade está suspensa. */
+    public function acceptsOrders(): bool
+    {
+        return ! in_array(\App\Billing\BillingStatus::for($this), [\App\Enums\BillingState::Suspended, \App\Enums\BillingState::Offline], true);
+    }
+
     /** Endereço do site com o token de pré-visualização (funciona antes de publicar). */
     public function previewUrl(): string
     {
