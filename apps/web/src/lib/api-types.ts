@@ -43,6 +43,83 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/v1/sites/{host}/whatsapp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Consentimento para promoções por WhatsApp (cliente que leu o QR da mesa)
+         * @description Só com QR válido e com `whatsapp_optin` ligado. Guarda o texto exato do consentimento. Um contacto por restaurante e número (repetir reativa).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    host: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        table: {
+                            label: string;
+                            token: string;
+                        };
+                        /** @example +351 */
+                        country: string;
+                        /** @example 912 345 678 */
+                        number: string;
+                        /** @description Tem de ser true (caixa marcada pelo cliente) */
+                        consent: boolean;
+                        /** @enum {string} */
+                        locale?: "pt" | "en";
+                    };
+                };
+            };
+            responses: {
+                /** @description Guardado */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Restaurante inexistente ou QR inválido */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description O restaurante não pede o WhatsApp */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Sem consentimento ou número inválido */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/v1/sites/{host}/orders": {
         parameters: {
             query?: never;

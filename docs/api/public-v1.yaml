@@ -63,6 +63,33 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
+  /api/public/v1/sites/{host}/whatsapp:
+    post:
+      summary: Consentimento para promoções por WhatsApp (cliente que leu o QR da mesa)
+      description: Só com QR válido e com `whatsapp_optin` ligado. Guarda o texto exato do consentimento. Um contacto por restaurante e número (repetir reativa).
+      parameters:
+        - { name: host, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [table, country, number, consent]
+              properties:
+                table:
+                  type: object
+                  required: [label, token]
+                  properties: { label: { type: string }, token: { type: string } }
+                country: { type: string, example: '+351' }
+                number: { type: string, example: '912 345 678' }
+                consent: { type: boolean, description: Tem de ser true (caixa marcada pelo cliente) }
+                locale: { type: string, enum: [pt, en] }
+      responses:
+        '201': { description: Guardado }
+        '404': { description: Restaurante inexistente ou QR inválido }
+        '409': { description: O restaurante não pede o WhatsApp }
+        '422': { description: Sem consentimento ou número inválido }
   /api/public/v1/sites/{host}/orders:
     post:
       operationId: placeOrder

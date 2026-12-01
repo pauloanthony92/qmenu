@@ -28,6 +28,9 @@ Route::prefix('public/v1')->middleware('throttle:public-orders')->group(function
         ->where('host', '[A-Za-z0-9.\-:]+')
         ->name('public.orders.store');
     Route::post('table-sessions/{session}/payments', [PaymentController::class, 'store'])->name('public.payments.store');
+    Route::post('sites/{host}/whatsapp', [\App\Http\Controllers\Api\Public\WhatsappController::class, 'store'])
+        ->where('host', '[A-Za-z0-9.\-:]+')
+        ->name('public.whatsapp.store');
 });
 
 // Avisos do Stripe (contas ligadas). Assinatura verificada no controlador.
