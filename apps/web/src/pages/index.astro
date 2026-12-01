@@ -32,6 +32,20 @@ const sent = Astro.url.searchParams.get('enviado') === '1';
     <LandingLayout
       title="QMenu — Menu digital, pedidos à mesa e pagamento"
       description="O cliente lê o QR code, pede e paga no telemóvel. A cozinha recebe o pedido na hora. Peça uma apresentação para o seu restaurante."
+      jsonLd={{
+        '@context': 'https://schema.org',
+        '@graph': [
+          { '@type': 'Organization', name: 'QMenu', url: 'https://qmenu.pt', logo: 'https://qmenu.pt/apple-touch-icon.png', email: 'ajuda@qmenu.pt' },
+          {
+            '@type': 'SoftwareApplication',
+            name: 'QMenu',
+            applicationCategory: 'BusinessApplication',
+            operatingSystem: 'Web',
+            description: 'Menu digital, pedidos à mesa e pagamento para restaurantes.',
+            offers: { '@type': 'Offer', price: '19.00', priceCurrency: 'EUR', description: '19 € + IVA por mês, por restaurante' },
+          },
+        ],
+      }}
     >
       <Hero />
       <main>

@@ -1,4 +1,7 @@
 ---
+import { Picture } from 'astro:assets';
+import polvo from '../../assets/landing/polvo.webp';
+
 // Vantagens: fotografia de um prato ao lado de uma lista simples, com linhas entre os itens.
 const items = [
   { title: 'Menu sempre certo', text: 'Muda um preço ou esgota um prato e o menu atualiza logo. Sem reimprimir.' },
@@ -10,13 +13,14 @@ const items = [
 
 <section id="vantagens" class="scroll-mt-4 bg-[#FAF4EA]">
   <div class="mx-auto grid max-w-[1200px] items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20 lg:py-28">
-    <img
-      src="/landing/polvo.webp"
+    <Picture
+      src={polvo}
       alt="Polvo à lagareiro servido num prato de barro"
-      width="800"
-      height="800"
-      loading="lazy"
-      class="block aspect-[4/5] w-full rounded-xl object-cover lg:order-none"
+      formats={['avif', 'webp']}
+      fallbackFormat="webp"
+      widths={[400, 600, 800]}
+      sizes="(min-width: 1024px) 480px, 100vw"
+      class="block aspect-[4/5] w-full rounded-xl object-cover"
     />
     <div>
       <h2 class="landing-display m-0 text-balance text-[clamp(30px,3.6vw,46px)] font-bold leading-[1.08] text-[#173F35]">Feito para o dia a dia de um restaurante.</h2>

@@ -1,5 +1,7 @@
 ---
 // Topo + destaque: texto à esquerda, fotografia real de uma sala à direita, com o menu no telemóvel por cima.
+import { Picture } from 'astro:assets';
+import sala from '../../assets/landing/restaurante.webp';
 import { env } from '../../lib/site';
 import PhoneMockup from './PhoneMockup.astro';
 
@@ -33,11 +35,14 @@ const navLink = 'text-[#24231F] no-underline decoration-[#D97736] decoration-2 u
   </div>
 
   <figure class="relative m-0 pb-10 pl-6 sm:pl-16">
-    <img
-      src="/landing/restaurante.webp"
+    <Picture
+      src={sala}
       alt="Sala de um restaurante português com azulejos, mesas postas e luz quente"
-      width="1200"
-      height="800"
+      formats={['avif', 'webp']}
+      fallbackFormat="webp"
+      widths={[480, 720, 960, 1200]}
+      sizes="(min-width: 1024px) 560px, 100vw"
+      loading="eager"
       fetchpriority="high"
       class="block aspect-[4/3] w-full rounded-xl object-cover"
     />
