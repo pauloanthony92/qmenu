@@ -1,4 +1,6 @@
 <script setup lang="ts">
+// Cabeçalho da barra lateral: logótipo da QMenu (versão creme, sobre o verde) e o restaurante atual.
+// Com a barra recolhida, só o símbolo.
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import type { SharedData } from '@/types';
 import { usePage } from '@inertiajs/vue3';
@@ -14,11 +16,11 @@ const restaurant = computed(() => page.props.restaurant);
 </script>
 
 <template>
-    <div class="flex aspect-square size-8 items-center justify-center">
+    <div class="hidden aspect-square size-8 items-center justify-center group-data-[collapsible=icon]:flex">
         <AppLogoIcon class="size-7 text-sidebar-foreground" />
     </div>
-    <div class="ml-1 grid flex-1 text-left">
-        <span class="truncate font-display text-lg font-bold leading-none tracking-tight">QMenu</span>
+    <div class="grid min-w-0 flex-1 gap-0.5 text-left group-data-[collapsible=icon]:hidden">
+        <img src="/images/qmenu-logo-branco.svg" alt="QMenu" width="98" height="24" class="h-6 w-auto justify-self-start" />
         <span v-if="restaurant" class="truncate text-xs text-sidebar-foreground/70">{{ restaurant.name }}</span>
     </div>
 </template>
