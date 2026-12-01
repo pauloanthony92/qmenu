@@ -21,6 +21,12 @@ Para donos de restaurantes; um único objetivo: pedir apresentação. PT-PT. Sec
 7. Rodapé: contacto, privacidade, "Entrar" → app.qmenu.pt (só clientes).
 Sem registo nem login na página. Identidade visual da QMenu (verde #173F35, terracota, creme, logótipo existente).
 
+## Polimento (1 dez 2026, aprovado)
+- Destaque: três pontos curtos com visto terracota por baixo dos botões: "Sem instalar apps · MB WAY e cartão · Faturas certificadas".
+- Preço: o valor fica num cartão verde ("Mensalidade") com o botão terracota "Pedir apresentação".
+- Rodapé: frase "Menu digital, pedidos à mesa e pagamento para restaurantes em Portugal.", coluna QMenu (Como funciona, Preço, Pedir apresentação) e coluna Contacto (ajuda@qmenu.pt, Privacidade, Entrar (clientes)).
+- Por atualizar na Figma spec (limite de chamadas do plano Starter atingido).
+
 ## Pedidos de apresentação
 - Guardados na base de dados (API Laravel; o formulário Astro envia para um endpoint público com proteção anti-spam: honeypot + limite de pedidos por IP).
 - Email de aviso para `QMENU_SUPPORT_EMAIL` (precisa do Resend com domínio verificado).
