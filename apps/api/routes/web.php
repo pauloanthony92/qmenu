@@ -98,5 +98,8 @@ Route::middleware('super-admin:2fa')->prefix('admin/2fa')->group(function () {
     Route::post('/', [\App\Http\Controllers\Admin\TwoFactorController::class, 'verify'])->middleware('throttle:6,1');
 });
 Route::middleware('super-admin')->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/', fn () => \Inertia\Inertia::render('admin/Dashboard'))->name('dashboard');
+    Route::get('/', [\App\Http\Controllers\Admin\RestaurantsController::class, 'dashboard'])->name('dashboard');
+    Route::get('restaurantes', [\App\Http\Controllers\Admin\RestaurantsController::class, 'index'])->name('restaurants');
+    Route::get('restaurantes/{restaurant}', [\App\Http\Controllers\Admin\RestaurantsController::class, 'show'])->name('restaurant');
+    Route::get('registo', [\App\Http\Controllers\Admin\RestaurantsController::class, 'log'])->name('log');
 });
