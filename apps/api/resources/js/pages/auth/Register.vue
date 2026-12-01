@@ -26,8 +26,16 @@ const submit = () => {
 </script>
 
 <template>
-    <AuthBase :step="1" title="Crie a sua conta" description="14 dias grátis, sem cartão. Depois, 19 € + IVA por mês, sem fidelização.">
+    <AuthBase :step="1" wide title="Crie a sua conta" description="14 dias grátis, sem cartão. Depois, 19 € + IVA por mês, sem fidelização.">
         <Head title="Criar conta" />
+
+        <template #aside>
+            <ul class="hidden gap-3 md:grid">
+                <li class="flex items-center gap-3"><span class="grid size-6 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground" aria-hidden="true">✓</span>Sem app: o cliente lê o QR e pede</li>
+                <li class="flex items-center gap-3"><span class="grid size-6 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground" aria-hidden="true">✓</span>MB WAY, cartão e divisão da conta</li>
+                <li class="flex items-center gap-3"><span class="grid size-6 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground" aria-hidden="true">✓</span>Menu publicado em menos de 30 minutos</li>
+            </ul>
+        </template>
 
         <form class="grid gap-5" @submit.prevent="submit">
             <div class="grid gap-2">
