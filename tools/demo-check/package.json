@@ -5,10 +5,12 @@
   "description": "Guião automático da demonstração da QMenu (Chrome via puppeteer-core).",
   "scripts": {
     "start": "node run.mjs",
-    "registo": "node registo.mjs"
+    "registo": "node registo.mjs",
+    "admin": "node admin.mjs"
   },
   "dependencies": {
     "jsqr": "1.4.0",
+    "otplib": "^12.0.1",
     "pngjs": "7.0.0",
     "puppeteer-core": "23.11.1"
   }

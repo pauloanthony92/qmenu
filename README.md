@@ -100,6 +100,23 @@ Cada restaurante tem 14 dias grátis sem cartão; depois paga 19 € + IVA por m
 
 Configuração (`.env`): `QMENU_BILLING=fake` (simulado) ou `stripe`; `QMENU_BILLING_STRIPE_PRICE` (preço mensal de 19 € sem IVA), `QMENU_BILLING_TAX_CONTINENTE|MADEIRA|ACORES` (taxas de IVA criadas no Stripe), `QMENU_BILLING_WEBHOOK_SECRET` (endpoint `POST /api/stripe/billing-webhook` com `checkout.session.completed`, `invoice.paid`, `invoice.payment_failed`, `customer.subscription.deleted`), `QMENU_INVOICEXPRESS_ACCOUNT` e `QMENU_INVOICEXPRESS_KEY` (conta da QMenu) e `QMENU_BILLING_ALERT_EMAIL`.
 
+## Admin QMenu (super admin)
+
+Área `/admin` para acompanhar e gerir todos os restaurantes. Para qualquer outra pessoa responde 404.
+
+- **Criar um super admin** (só por comando no servidor): `php artisan qmenu:admin email@exemplo.pt` (tirar: `--remover`). Na primeira entrada em `/admin`, liga-se uma app de autenticação (código QR) e guardam-se os 8 códigos de recuperação; depois, cada sessão pede o código do telemóvel.
+- **Resumo:** restaurantes por estado (Grátis, Ativo, Pagamento em falta, Suspenso, Fora do ar, Suspenso/Fora do ar pela QMenu, Isento), novos nos últimos 7 dias, publicados e receita mensal indicativa (ativos e com pagamento em falta × 19 €).
+- **Restaurantes:** pesquisa por nome, endereço ou NIF; filtros por estado e por site publicado; ficha com dados, equipa, mensalidade, faturas e histórico.
+- **Ações** (cada uma fica no Registo de ações e avisa o dono ou a pessoa por email; motivo obrigatório nas que travam):
+  - suspender / reativar (a cobrança no Stripe fica em pausa e retoma; um pagamento não levanta a suspensão);
+  - tirar o site do ar / repor (também desliga a pré-visualização; o dono continua a usar o painel);
+  - dar dias grátis (reativa quem foi suspenso por fim do período grátis; desativado se o dono já tem cartão);
+  - isentar (cancela a subscrição no fim do mês pago) / retirar isenção;
+  - marcar como emitida uma fatura da mensalidade que falhou (enviada ao dono);
+  - bloquear / desbloquear o acesso de uma pessoa (não se bloqueiam super admins).
+- Se o Stripe falhar numa ação, nada muda e aparece o erro. `QMENU_SUPPORT_EMAIL` é o contacto mostrado a quem foi suspenso ou bloqueado.
+- Ensaio automático: `cd tools/demo-check && npm run registo && npm run admin`.
+
 ## Pagamentos e faturação
 
 Em desenvolvimento, `QMENU_PAYMENTS=fake` e `QMENU_INVOICING=fake` (no `.env` da API) simulam o pagamento e a fatura:
