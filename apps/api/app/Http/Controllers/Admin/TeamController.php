@@ -59,7 +59,8 @@ class TeamController extends Controller
 
         DB::transaction(function () use ($request, $user) {
             // Nunca ficar sem nenhum super admin.
-            if (User::where('is_super_admin', true)->lockForUpdate()->count() <= 1) {
+            // Bloqueia as linhas e conta em PHP: o PostgreSQL não aceita FOR UPDATE com count().
+            if (User::where('is_super_admin', true)->lockForUpdate()->pluck('id')->count() <= 1) {
                 throw ValidationException::withMessages(['action' => 'Tem de ficar pelo menos uma pessoa com acesso ao admin.']);
             }
             $user->forceFill(['is_super_admin' => false])->save();
