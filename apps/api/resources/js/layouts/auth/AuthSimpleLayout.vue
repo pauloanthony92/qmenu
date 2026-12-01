@@ -1,6 +1,5 @@
 <script setup lang="ts">
-// Ecrãs de acesso: formulário num cartão, sobre uma foto de restaurante a 50% de opacidade.
-import AppLogoIcon from '@/components/AppLogoIcon.vue';
+// Ecrãs de acesso: formulário num cartão, sobre uma foto de restaurante a 80% de opacidade.
 import { Link } from '@inertiajs/vue3';
 
 defineProps<{
@@ -14,13 +13,12 @@ const STEPS = ['Conta', 'Restaurante', 'Horário'];
 
 <template>
     <div class="relative grid min-h-svh place-items-center bg-background px-4 py-10 text-foreground">
-        <!-- Fundo: sala de restaurante a 50% sobre o creme da marca -->
-        <img src="/images/restaurante.webp" alt="" aria-hidden="true" class="pointer-events-none fixed inset-0 size-full object-cover opacity-50" />
+        <!-- Fundo: sala de restaurante a 80% sobre o creme da marca -->
+        <img src="/images/restaurante.webp" alt="" aria-hidden="true" class="pointer-events-none fixed inset-0 size-full object-cover opacity-80" />
 
         <main class="relative grid w-full max-w-md gap-7 rounded-2xl bg-card/95 p-6 shadow-2xl ring-1 ring-border backdrop-blur-sm sm:p-8">
-            <Link :href="route('home')" class="flex items-center justify-center gap-2 font-display text-xl font-bold">
-                <AppLogoIcon class="size-8" />
-                QMenu
+            <Link :href="route('home')" class="justify-self-center" aria-label="QMenu">
+                <img src="/images/qmenu-logo.svg" alt="QMenu" width="196" height="48" class="h-12 w-auto" />
             </Link>
 
             <ol v-if="step" class="grid grid-cols-3 gap-2" aria-label="Passos do registo">
