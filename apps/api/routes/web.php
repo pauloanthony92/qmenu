@@ -103,6 +103,13 @@ Route::middleware('super-admin')->prefix('admin')->name('admin.')->group(functio
     Route::get('restaurantes/{restaurant}', [\App\Http\Controllers\Admin\RestaurantsController::class, 'show'])->name('restaurant');
     Route::get('registo', [\App\Http\Controllers\Admin\RestaurantsController::class, 'log'])->name('log');
     Route::get('equipa', [\App\Http\Controllers\Admin\TeamController::class, 'index'])->name('team');
+    Route::get('pedidos', [\App\Http\Controllers\Admin\DemoRequestsController::class, 'index'])->name('demo-requests');
+    Route::post('pedidos/{demoRequest}/estado', [\App\Http\Controllers\Admin\DemoRequestsController::class, 'status'])->name('demo-requests.status');
+    Route::post('pedidos/{demoRequest}/convidar', [\App\Http\Controllers\Admin\DemoRequestsController::class, 'invite'])->name('demo-requests.invite');
+    Route::get('convites', [\App\Http\Controllers\Admin\InvitationsController::class, 'index'])->name('invitations');
+    Route::post('convites', [\App\Http\Controllers\Admin\InvitationsController::class, 'store'])->name('invitations.store');
+    Route::post('convites/{invitation}/reenviar', [\App\Http\Controllers\Admin\InvitationsController::class, 'resend'])->name('invitations.resend');
+    Route::post('convites/{invitation}/cancelar', [\App\Http\Controllers\Admin\InvitationsController::class, 'cancel'])->name('invitations.cancel');
     Route::post('equipa', [\App\Http\Controllers\Admin\TeamController::class, 'grant'])->name('team.grant');
     Route::post('equipa/{user}/remover', [\App\Http\Controllers\Admin\TeamController::class, 'revoke'])->name('team.revoke');
     Route::post('restaurantes/{restaurant}/suspender', [\App\Http\Controllers\Admin\ActionsController::class, 'suspend'])->name('restaurant.suspend');

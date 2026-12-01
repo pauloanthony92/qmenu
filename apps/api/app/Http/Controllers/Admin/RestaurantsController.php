@@ -45,6 +45,7 @@ class RestaurantsController extends Controller
                 'published' => Restaurant::where('is_active', true)->count(),
                 'unpublished' => Restaurant::where('is_active', false)->count(),
                 'mrr_cents' => $paying * (int) config('qmenu.billing.price_cents'),
+                'new_demo_requests' => \App\Models\DemoRequest::where('status', 'novo')->count(),
             ],
         ]);
     }

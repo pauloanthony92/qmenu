@@ -9,6 +9,8 @@ const page = usePage<SharedData>();
 const links = [
     ['Resumo', '/admin'],
     ['Restaurantes', '/admin/restaurantes'],
+    ['Apresentações', '/admin/pedidos'],
+    ['Convites', '/admin/convites'],
     ['Registo de ações', '/admin/registo'],
     ['Equipa QMenu', '/admin/equipa'],
 ] as const;

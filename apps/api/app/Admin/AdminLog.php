@@ -22,6 +22,10 @@ class AdminLog
         'user.unblock' => 'Desbloqueou',
         'admin.grant' => 'Deu acesso ao admin a',
         'admin.revoke' => 'Retirou o acesso ao admin a',
+        'demo.status' => 'Mudou o estado do pedido de',
+        'invite.send' => 'Convidou',
+        'invite.resend' => 'Reenviou o convite a',
+        'invite.cancel' => 'Cancelou o convite de',
     ];
 
     public static function record(User $admin, string $action, ?Restaurant $restaurant = null, ?User $user = null, ?string $reason = null, array $data = []): AdminAction

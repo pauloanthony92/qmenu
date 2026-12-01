@@ -4,7 +4,7 @@ import AdminLayout from '@/layouts/AdminLayout.vue';
 import { Link, router } from '@inertiajs/vue3';
 import { ref } from 'vue';
 
-type Action = { id: number; label: string; reason: string | null; admin: string | null; restaurant: { id: number; name: string } | null; user: { name: string; email: string } | null; created_at: string };
+type Action = { id: number; label: string; reason: string | null; admin: string | null; restaurant: { id: number; name: string } | null; user: { name: string; email: string } | null; data: { email?: string } | null; created_at: string };
 const props = defineProps<{
     actions: { data: Action[]; links: { url: string | null; label: string; active: boolean }[] };
     filters: { action: string };
@@ -35,6 +35,7 @@ const pageLabel = (l: string) => l.replace('&laquo; Previous', '← Anterior').r
                         <b>{{ a.admin ?? 'Admin' }}</b> {{ a.label.toLowerCase() }}
                         <Link v-if="a.restaurant" :href="`/admin/restaurantes/${a.restaurant.id}`" class="font-semibold underline">{{ a.restaurant.name }}</Link>
                         <template v-if="a.user"> · {{ a.user.name }} ({{ a.user.email }})</template>
+                        <template v-else-if="a.data?.email"> {{ a.data.email }}</template>
                     </span>
                     <time class="text-sm tabular-nums text-muted-foreground" :datetime="a.created_at">{{ when(a.created_at) }}</time>
                 </div>

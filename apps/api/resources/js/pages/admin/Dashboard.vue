@@ -7,7 +7,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
 const props = defineProps<{
-    dashboard: { total: number; by_state: Record<string, number>; labels: Record<string, string>; new_this_week: number; published: number; unpublished: number; mrr_cents: number };
+    dashboard: { total: number; by_state: Record<string, number>; labels: Record<string, string>; new_this_week: number; published: number; unpublished: number; mrr_cents: number; new_demo_requests: number };
 }>();
 const page = usePage<SharedData>();
 const codes = computed(() => page.props.flash?.recovery_codes ?? null);
@@ -27,6 +27,15 @@ const states = computed(() => ORDER.map((s) => ({ key: s, label: props.dashboard
         </section>
 
         <h1 class="font-display text-[26px] font-bold tracking-tight">Resumo</h1>
+
+        <Link
+            v-if="dashboard.new_demo_requests"
+            href="/admin/pedidos?estado=novo"
+            class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-qm-accent-soft p-4 font-semibold text-qm-accent-text"
+        >
+            <span>{{ dashboard.new_demo_requests === 1 ? '1 pedido de apresentação novo' : `${dashboard.new_demo_requests} pedidos de apresentação novos` }}</span>
+            <span class="underline underline-offset-4">Ver pedidos</span>
+        </Link>
 
         <section class="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Números principais">
             <div class="grid gap-1 rounded-xl bg-card p-4 ring-1 ring-inset ring-border">
