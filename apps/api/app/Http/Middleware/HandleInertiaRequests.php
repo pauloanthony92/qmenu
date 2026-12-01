@@ -50,6 +50,7 @@ class HandleInertiaRequests extends Middleware
                 'email_verified' => (bool) $request->user()?->hasVerifiedEmail(),
                 'is_super_admin' => (bool) $request->user()?->is_super_admin,
             ],
+            'waiter_calls' => fn () => ($r = app(CurrentRestaurant::class)->get()) ? \App\Models\WaiterCall::open()->where('restaurant_id', $r->id)->count() : 0,
             'restaurant' => fn () => ($r = app(CurrentRestaurant::class)->get()) ? [
                 'id' => $r->id,
                 'name' => $r->name,

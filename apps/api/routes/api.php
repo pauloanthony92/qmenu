@@ -44,3 +44,9 @@ Route::post('public/v1/sites/{host}/whatsapp', [\App\Http\Controllers\Api\Public
     ->where('host', '[A-Za-z0-9.\-:]+')
     ->middleware('throttle:whatsapp')
     ->name('public.whatsapp.store');
+
+// "Chamar empregado" no menu à mesa: limite próprio.
+Route::post('public/v1/sites/{host}/tables/{label}/call', [\App\Http\Controllers\Api\Public\WaiterCallController::class, 'store'])
+    ->where('host', '[A-Za-z0-9.\-:]+')
+    ->middleware('throttle:waiter')
+    ->name('public.waiter-call.store');

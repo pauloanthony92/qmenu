@@ -60,6 +60,7 @@ Route::middleware(['auth', 'restaurant'])->prefix('pedidos')->name('orders.')->g
     Route::get('cozinha', [LiveOrdersController::class, 'kitchen'])->name('kitchen');
     Route::post('{order}/estado', [LiveOrdersController::class, 'move'])->name('move');
     Route::post('contas/{session}/fechar', [LiveOrdersController::class, 'closeTable'])->name('close-table');
+    Route::post('chamadas/{call}/atendido', [LiveOrdersController::class, 'answerCall'])->whereNumber('call')->name('answer-call');
 });
 
 Route::middleware(['auth', 'restaurant'])->prefix('menu')->name('menu.')->group(function () {

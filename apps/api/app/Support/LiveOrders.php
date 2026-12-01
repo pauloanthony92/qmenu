@@ -61,8 +61,14 @@ class LiveOrders
             ->orderBy('status_changed_at')
             ->get();
 
+        // Clientes que chamaram o empregado e ainda não foram atendidos.
+        $calls = \App\Models\WaiterCall::open()->with('table')->where('restaurant_id', $restaurant->id)->oldest()->get()
+            ->map(fn ($c) => ['id' => $c->id, 'table' => $c->table?->label, 'created_at' => $c->created_at->toIso8601String()])
+            ->values();
+
         return [
             'service' => $restaurant->service_mode->value,
+            'calls' => $calls,
             'tables' => $tables->values(),
             'ready' => $ready->map(fn (Order $o) => $this->order($o))->values(),
             'kpis' => [

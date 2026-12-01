@@ -65,4 +65,17 @@ class LiveOrdersController extends Controller
 
         return back()->with('success', "Conta da mesa {$session->table->label} fechada.");
     }
+
+    /** A Sala marcou uma chamada do cliente como atendida. Qualquer membro da equipa pode. */
+    public function answerCall(Request $request, int $call): RedirectResponse
+    {
+        $restaurant = $this->current->get();
+        $waiterCall = \App\Models\WaiterCall::where('restaurant_id', $restaurant->id)->findOrFail($call);
+        if (! $waiterCall->answered_at) {
+            $waiterCall->update(['answered_at' => now(), 'answered_by' => $request->user()->id]);
+            \App\Events\WaiterCallAnswered::dispatch($waiterCall->load('table'));
+        }
+
+        return back();
+    }
 }

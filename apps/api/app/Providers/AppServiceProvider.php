@@ -50,6 +50,11 @@ class AppServiceProvider extends ServiceProvider
             ];
         });
 
+        RateLimiter::for('waiter', function (Request $request) {
+            return Limit::perMinute(6)->by('waiter:'.\App\Support\ClientIp::from($request))
+                ->response(fn () => response()->json(['message' => 'Muitos pedidos seguidos. Espere um minuto e tente outra vez.'], 429));
+        });
+
         // Formulário da página pública: poucos pedidos por pessoa (os envios com erros também contam).
         RateLimiter::for('demo-requests', function (Request $request) {
             return Limit::perHour(10)->by('demo:'.\App\Support\ClientIp::from($request))
