@@ -14,6 +14,16 @@ const PANEL = 'http://localhost:8000';
 const api = path.resolve(here, '../../apps/api');
 const tinker = (code) => execFileSync('php', ['artisan', 'tinker', `--execute=${code}`], { cwd: api, encoding: 'utf8' }).trim().split('\n').pop();
 
+// Começar sempre da demo reposta (outro ensaio pode ter esgotado pratos). Em SQLite, a base pode estar ocupada uns segundos.
+for (let i = 1; ; i++) {
+  try {
+    execFileSync('php', ['artisan', 'qmenu:demo'], { cwd: api, encoding: 'utf8' });
+    break;
+  } catch (e) {
+    if (i >= 3) throw e;
+    await new Promise((r) => setTimeout(r, 3000));
+  }
+}
 execFileSync('php', ['artisan', 'cache:clear'], { cwd: api });
 tinker('App\\Models\\WaiterCall::query()->delete(); echo 1;');
 const token = tinker("echo App\\Support\\TableToken::for(App\\Models\\Restaurant::where('slug','taberna')->first()->tables()->where('label','7')->first());");
