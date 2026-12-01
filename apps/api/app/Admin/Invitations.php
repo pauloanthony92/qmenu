@@ -54,8 +54,13 @@ class Invitations
         if ($inv->accepted_at) {
             throw ValidationException::withMessages(['action' => 'Este convite já foi usado.']);
         }
+        if (User::where('email', $inv->email)->exists()) {
+            throw ValidationException::withMessages(['action' => 'Esta pessoa já tem conta na QMenu.']);
+        }
         $token = Str::random(48);
         DB::transaction(function () use ($admin, $inv, $token) {
+            // Um só link válido por email: os outros convites pendentes deixam de funcionar.
+            Invitation::where('email', $inv->email)->whereKeyNot($inv->id)->whereNull('accepted_at')->whereNull('cancelled_at')->update(['cancelled_at' => now()]);
             $inv->update(['token_hash' => Invitation::hashToken($token), 'expires_at' => now()->addDays(Invitation::VALID_DAYS), 'cancelled_at' => null]);
             AdminLog::record($admin, 'invite.resend', data: ['email' => $inv->email]);
         });

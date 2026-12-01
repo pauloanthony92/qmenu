@@ -11,6 +11,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -64,7 +65,12 @@ class DemoRequestsController extends Controller
 
     public function invite(Request $request, DemoRequest $demoRequest): RedirectResponse
     {
-        $inv = Invitations::send($request->user(), $demoRequest->email, $demoRequest);
+        try {
+            $inv = Invitations::send($request->user(), $demoRequest->email, $demoRequest);
+        } catch (ValidationException $e) {
+            // Nesta página não há campo de email: a mensagem aparece como aviso.
+            return back()->with('error', collect($e->errors())->flatten()->first());
+        }
 
         return back()->with('success', "Convite enviado para {$inv->email}.");
     }

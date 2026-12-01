@@ -1,3 +1,4 @@
+import { clientIp } from './proxy';
 import { API_URL, INTERNAL_SECRET, env, normalizeHost } from './site';
 
 /** Domínio principal da QMenu (qmenu.pt): mostra a página pública em vez de um menu. */
@@ -38,7 +39,7 @@ export async function submitDemoRequest(values: DemoValues, request: Request, cl
         Accept: 'application/json',
         'Content-Type': 'application/json',
         'X-QMenu-Internal': INTERNAL_SECRET,
-        'X-QMenu-Client-IP': request.headers.get('x-forwarded-for')?.split(',')[0].trim() || clientAddress,
+        'X-QMenu-Client-IP': clientIp(request, clientAddress),
       },
       body: JSON.stringify(values),
       signal: AbortSignal.timeout(8000),

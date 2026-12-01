@@ -46,6 +46,9 @@ async function step(title, fn) {
 const countRequests = () =>
   Number(execFileSync('php', ['artisan', 'tinker', `--execute=echo App\\Models\\DemoRequest::where('email','${email}')->count();`], { cwd: api, encoding: 'utf8' }).trim().split('\n').pop());
 
+// O limite anti-spam guarda-se na cache: limpar para o ensaio poder correr várias vezes.
+execFileSync('php', ['artisan', 'cache:clear'], { cwd: api });
+
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true });
 const p = await browser.newPage();
 await p.setViewport({ width: 1280, height: 900 });
@@ -99,6 +102,36 @@ await step('No telemóvel (360 px) não há scroll para o lado', async () => {
   await p.goto(`${WEB}/`, { waitUntil: 'load' });
   const w = await p.evaluate(() => document.documentElement.scrollWidth);
   if (w > 360) throw new Error(`largura ${w}px`);
+});
+
+await step('Browsers sem Sec-Fetch-Site também conseguem enviar (verificação de origem)', async () => {
+  // Safari antigo e algumas webviews mandam só Origin; com o domínio certo não pode dar 403.
+  const res = await fetch('http://127.0.0.1:4321/', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', Origin: 'http://127.0.0.1:4321' },
+    body: 'name=',
+    redirect: 'manual',
+  });
+  if (res.status === 403) throw new Error('403: a verificação de origem recusou o formulário');
+});
+
+await step('O limite anti-spam não se contorna com X-Forwarded-For falsos', async () => {
+  let last = '';
+  for (let i = 0; i < 11; i++) {
+    const res = await fetch(`${WEB}/`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'Sec-Fetch-Site': 'same-origin',
+        'X-Real-IP': '203.0.113.7',
+        'X-Forwarded-For': `198.51.100.${i + 1}`,
+      },
+      body: 'name=',
+      redirect: 'manual',
+    });
+    last = await res.text();
+  }
+  if (!last.includes('Muitos pedidos seguidos')) throw new Error('11 envios do mesmo cliente não foram travados');
 });
 
 await browser.close();

@@ -1,5 +1,13 @@
 import { API_URL, INTERNAL_SECRET, normalizeHost } from './site';
 
+/**
+ * IP do cliente final. Nunca o X-Forwarded-For (o cliente pode inventá-lo):
+ * o Cloudflare põe o IP verdadeiro em CF-Connecting-IP e a Railway em X-Real-IP.
+ */
+export function clientIp(request: Request, clientAddress: string): string {
+  return request.headers.get('cf-connecting-ip')?.trim() || request.headers.get('x-real-ip')?.trim() || clientAddress;
+}
+
 /** Domínio pedido pelo cliente (o proxy da Railway mantém o cabeçalho Host). */
 export function requestHost(request: Request): string {
   return normalizeHost(request.headers.get('x-forwarded-host')?.split(',')[0] ?? request.headers.get('host') ?? '');
@@ -13,7 +21,7 @@ export async function forward(path: string, request: Request, clientAddress: str
   const headers: Record<string, string> = {
     Accept: 'application/json',
     'X-QMenu-Internal': INTERNAL_SECRET,
-    'X-QMenu-Client-IP': request.headers.get('x-forwarded-for')?.split(',')[0].trim() || clientAddress,
+    'X-QMenu-Client-IP': clientIp(request, clientAddress),
   };
   if (init.body) headers['Content-Type'] = 'application/json';
 

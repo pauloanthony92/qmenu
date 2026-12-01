@@ -101,6 +101,30 @@ class AdminDemoRequestsTest extends TestCase
         $this->actingAs($this->admin)->post("/admin/convites/{$inv->id}/reenviar")->assertSessionHasErrors(['action' => 'Este convite já foi usado.']);
     }
 
+    public function test_resend_never_leaves_two_valid_links_nor_revives_for_existing_accounts(): void
+    {
+        $first = \App\Admin\Invitations::send($this->admin, 'a@x.pt');
+        $second = \App\Admin\Invitations::send($this->admin, 'a@x.pt');
+
+        $this->actingAs($this->admin)->post("/admin/convites/{$first->id}/reenviar")->assertSessionHas('success');
+        $this->assertSame(1, Invitation::where('email', 'a@x.pt')->whereNull('cancelled_at')->whereNull('accepted_at')->count());
+        $this->assertSame('cancelado', $second->fresh()->state());
+
+        User::factory()->create(['email' => 'a@x.pt']);
+        $this->actingAs($this->admin)->post("/admin/convites/{$second->id}/reenviar")
+            ->assertSessionHasErrors(['action' => 'Esta pessoa já tem conta na QMenu.']);
+    }
+
+    public function test_inviting_a_request_whose_email_has_an_account_shows_an_error(): void
+    {
+        User::factory()->create(['email' => 'ana@tasca.pt']);
+        $d = $this->demo('ana@tasca.pt');
+
+        $this->actingAs($this->admin)->post("/admin/pedidos/{$d->id}/convidar")
+            ->assertSessionHas('error', 'Esta pessoa já tem conta na QMenu.');
+        $this->assertSame(0, Invitation::count());
+    }
+
     public function test_dashboard_counts_new_requests(): void
     {
         $this->demo('a@x.pt');
