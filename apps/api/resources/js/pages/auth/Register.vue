@@ -11,9 +11,11 @@ import { Head, useForm } from '@inertiajs/vue3';
 import { LoaderCircle } from 'lucide-vue-next';
 import { computed } from 'vue';
 
+const props = defineProps<{ invitation: { email: string; token: string } }>();
+
 const form = useForm({
+    convite: props.invitation.token,
     name: '',
-    email: '',
     password: '',
 });
 const longEnough = computed(() => form.password.length >= 8);
@@ -46,8 +48,9 @@ const submit = () => {
 
             <div class="grid gap-2">
                 <Label for="email">Email</Label>
-                <Input id="email" v-model="form.email" type="email" required autocomplete="email" placeholder="nome@restaurante.pt" />
-                <InputError :message="form.errors.email" />
+                <Input id="email" :model-value="invitation.email" type="email" readonly aria-describedby="email-ajuda" class="bg-muted" />
+                <p id="email-ajuda" class="text-sm text-muted-foreground">É o email do seu convite.</p>
+                <InputError :message="form.errors.convite" />
             </div>
 
             <div class="grid gap-2">

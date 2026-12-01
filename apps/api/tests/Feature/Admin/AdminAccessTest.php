@@ -5,11 +5,12 @@ namespace Tests\Feature\Admin;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PragmaRX\Google2FA\Google2FA;
+use Tests\Concerns\CreatesInvitations;
 use Tests\TestCase;
 
 class AdminAccessTest extends TestCase
 {
-    use RefreshDatabase;
+    use CreatesInvitations, RefreshDatabase;
 
     protected function setUp(): void
     {
@@ -57,7 +58,7 @@ class AdminAccessTest extends TestCase
 
     public function test_mass_assignment_never_grants_super_admin(): void
     {
-        $this->post('/register', ['name' => 'Zé', 'email' => 'ze@tasca.pt', 'password' => 'password', 'password_confirmation' => 'password', 'is_super_admin' => 1]);
+        $this->post('/register', ['convite' => $this->inviteToken('ze@tasca.pt'), 'name' => 'Zé', 'email' => 'ze@tasca.pt', 'password' => 'password', 'password_confirmation' => 'password', 'is_super_admin' => 1]);
         $user = User::where('email', 'ze@tasca.pt')->first();
         $this->assertFalse((bool) $user->is_super_admin);
 

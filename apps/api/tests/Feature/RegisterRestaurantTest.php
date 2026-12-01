@@ -10,11 +10,12 @@ use App\Notifications\VerifyEmailPt;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
+use Tests\Concerns\CreatesInvitations;
 use Tests\TestCase;
 
 class RegisterRestaurantTest extends TestCase
 {
-    use RefreshDatabase;
+    use CreatesInvitations, RefreshDatabase;
 
     protected function setUp(): void
     {
@@ -47,7 +48,7 @@ class RegisterRestaurantTest extends TestCase
 
     public function test_registering_leads_to_the_restaurant_step(): void
     {
-        $this->post('/register', ['name' => 'Zé', 'email' => 'ze@tasca.pt', 'password' => 'password', 'password_confirmation' => 'password'])
+        $this->post('/register', ['convite' => $this->inviteToken('ze@tasca.pt'), 'name' => 'Zé', 'email' => 'ze@tasca.pt', 'password' => 'password', 'password_confirmation' => 'password'])
             ->assertRedirect('/registo/restaurante');
     }
 
@@ -124,7 +125,7 @@ class RegisterRestaurantTest extends TestCase
     {
         Notification::fake();
 
-        $this->post('/register', ['name' => 'Zé', 'email' => 'ze@tasca.pt', 'password' => 'password', 'password_confirmation' => 'password']);
+        $this->post('/register', ['convite' => $this->inviteToken('ze@tasca.pt'), 'name' => 'Zé', 'email' => 'ze@tasca.pt', 'password' => 'password', 'password_confirmation' => 'password']);
 
         $user = User::where('email', 'ze@tasca.pt')->first();
         Notification::assertSentTo($user, VerifyEmailPt::class, function (VerifyEmailPt $n) use ($user) {

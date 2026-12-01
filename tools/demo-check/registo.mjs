@@ -1,6 +1,7 @@
 // Ensaio do registo de um restaurante novo, do zero até ao menu publicado.
 //   node registo.mjs        (servidores locais ligados, como no guião da demo)
 // Cria um café com um endereço único (cafe-ensaio-<hora>) e confirma que o site fica público.
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -59,11 +60,20 @@ await p.setViewport({ width: 1280, height: 900 });
 await p.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'light' }]);
 p.on('pageerror', (e) => errors.push(`JS: ${e.message}`));
 
-await step('Criar conta (passo 1 de 3)', async () => {
+await step('Sem convite, o registo pede uma apresentação', async () => {
   await p.goto(`${PANEL}/register`, { waitUntil: 'load' });
+  await until(() => p.evaluate(() => document.body.innerText.includes('A QMenu funciona por convite')), 'não mostrou a página de convite');
+});
+
+await step('Criar conta com convite (passo 1 de 3)', async () => {
+  // O convite é criado pelo comando qmenu:convite, que imprime o link (o email vai para o log em local).
+  const out = execFileSync('php', ['artisan', 'qmenu:convite', email], { cwd: path.resolve(here, '../../apps/api'), encoding: 'utf8' });
+  const token = out.match(/convite=([A-Za-z0-9]+)/)?.[1];
+  if (!token) throw new Error('o comando não devolveu o link do convite');
+  await p.goto(`${PANEL}/register?convite=${token}`, { waitUntil: 'load' });
   await p.waitForSelector('#name');
+  if ((await p.$eval('#email', (e) => e.value)) !== email) throw new Error('o email do convite não veio preenchido');
   await p.type('#name', 'Ana Ensaio');
-  await p.type('#email', email);
   await p.type('#password', 'palavra-passe-1');
   await p.click('button[type=submit]');
   await until(() => p.url().includes('/registo/restaurante'), 'não passou ao passo 2');

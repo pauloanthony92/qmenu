@@ -6,7 +6,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AuthBase from '@/layouts/AuthLayout.vue';
-import { Head, useForm } from '@inertiajs/vue3';
+import { Head, useForm, usePage } from '@inertiajs/vue3';
+
+const page = usePage<{ publicUrl: string }>();
 import { LoaderCircle } from 'lucide-vue-next';
 
 defineProps<{
@@ -61,8 +63,8 @@ const submit = () => {
         </form>
 
         <p class="rounded-md bg-card px-4 py-3 text-center text-sm ring-1 ring-inset ring-border">
-            Ainda não tem conta?
-            <TextLink :href="route('register')" class="font-semibold">Criar conta grátis</TextLink>
+            Ainda não é cliente?
+            <a :href="`${page.props.publicUrl}/#pedir`" class="font-semibold underline underline-offset-4">Peça uma apresentação</a>
         </p>
     </AuthBase>
 </template>
