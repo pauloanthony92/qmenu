@@ -39,7 +39,7 @@ class OrderController extends Controller
         if (! $restaurant) {
             return response()->json(['message' => 'Não existe nenhum restaurante ativo neste endereço.'], 404);
         }
-        if ($restaurant->offline_at !== null) {
+        if ($restaurant->isOffline()) {
             return response()->json(['message' => 'Este menu já não está disponível.'], 410);
         }
 

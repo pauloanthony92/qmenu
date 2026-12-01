@@ -26,4 +26,36 @@ class FakeBillingGateway implements BillingGateway
     {
         return true;
     }
+
+    /** @var list<array{0: string, 1: int}> chamadas registadas (testes) */
+    public static array $calls = [];
+
+    /** Para os testes simularem o Stripe em baixo. */
+    public static bool $fail = false;
+
+    private function call(string $method, Restaurant $restaurant): void
+    {
+        if (! $restaurant->stripe_subscription_id) {
+            return;
+        }
+        if (self::$fail) {
+            throw new \RuntimeException('Stripe simulado em baixo.');
+        }
+        self::$calls[] = [$method, $restaurant->id];
+    }
+
+    public function pauseCollection(Restaurant $restaurant): void
+    {
+        $this->call('pauseCollection', $restaurant);
+    }
+
+    public function resumeCollection(Restaurant $restaurant): void
+    {
+        $this->call('resumeCollection', $restaurant);
+    }
+
+    public function cancelAtPeriodEnd(Restaurant $restaurant): void
+    {
+        $this->call('cancelAtPeriodEnd', $restaurant);
+    }
 }

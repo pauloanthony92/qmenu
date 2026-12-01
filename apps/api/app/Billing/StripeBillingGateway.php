@@ -84,4 +84,26 @@ class StripeBillingGateway implements BillingGateway
     {
         return false;
     }
+
+    public function pauseCollection(Restaurant $restaurant): void
+    {
+        if ($restaurant->stripe_subscription_id) {
+            // void: o Stripe não cobra nem deixa faturas por pagar enquanto estiver em pausa.
+            $this->stripe()->subscriptions->update($restaurant->stripe_subscription_id, ['pause_collection' => ['behavior' => 'void']]);
+        }
+    }
+
+    public function resumeCollection(Restaurant $restaurant): void
+    {
+        if ($restaurant->stripe_subscription_id) {
+            $this->stripe()->subscriptions->update($restaurant->stripe_subscription_id, ['pause_collection' => '']);
+        }
+    }
+
+    public function cancelAtPeriodEnd(Restaurant $restaurant): void
+    {
+        if ($restaurant->stripe_subscription_id) {
+            $this->stripe()->subscriptions->update($restaurant->stripe_subscription_id, ['cancel_at_period_end' => true]);
+        }
+    }
 }

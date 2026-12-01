@@ -43,7 +43,8 @@ class SubscriptionController extends Controller
         return Inertia::render('restaurant/Subscription', [
             'can_manage' => $this->isOwner(),
             'subscription' => [
-                'state' => BillingStatus::for($r)->value,
+                'state' => $r->admin_suspended_at ? 'admin_suspended' : BillingStatus::for($r)->value,
+                'support_email' => config('qmenu.support_email'),
                 'trial_days_left' => BillingStatus::trialDaysLeft($r),
                 'trial_ends_at' => $r->trial_ends_at?->toIso8601String(),
                 'paid_until' => $r->paid_until?->toIso8601String(),

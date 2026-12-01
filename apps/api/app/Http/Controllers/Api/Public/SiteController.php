@@ -25,7 +25,8 @@ class SiteController extends Controller
             return response()->json(['message' => 'Não existe nenhum restaurante ativo neste endereço.'], 404);
         }
         // Mensalidade por pagar há 30 dias: o site sai do ar (os dados ficam guardados).
-        if ($restaurant->offline_at !== null && ! is_string($preview)) {
+        // Fora do ar pela QMenu: nem a pré-visualização abre (o conteúdo não fica acessível).
+        if ($restaurant->admin_offline_at !== null || ($restaurant->offline_at !== null && ! is_string($preview))) {
             return response()->json(['message' => 'Este menu já não está disponível.'], 410);
         }
 

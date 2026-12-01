@@ -17,4 +17,13 @@ interface BillingGateway
     public function portalUrl(Restaurant $restaurant, string $returnUrl): string;
 
     public function simulated(): bool;
+
+    /** Pausa a cobrança (ação da QMenu). Sem subscrição, não faz nada. */
+    public function pauseCollection(\App\Models\Restaurant $restaurant): void;
+
+    /** Retoma a cobrança pausada. Sem subscrição, não faz nada. */
+    public function resumeCollection(\App\Models\Restaurant $restaurant): void;
+
+    /** Cancela no fim do período já pago (isenção). Sem subscrição, não faz nada. */
+    public function cancelAtPeriodEnd(\App\Models\Restaurant $restaurant): void;
 }

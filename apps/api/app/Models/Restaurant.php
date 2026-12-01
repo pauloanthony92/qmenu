@@ -38,6 +38,8 @@ class Restaurant extends Model
             'suspended_at' => 'datetime',
             'offline_at' => 'datetime',
             'billing_notices' => 'array',
+            'admin_suspended_at' => 'datetime',
+            'admin_offline_at' => 'datetime',
             'stripe_charges_enabled' => 'boolean',
             'invoicing_api_key' => 'encrypted',
         ];
@@ -118,7 +120,27 @@ class Restaurant extends Model
     /** Aceita pedidos e pagamentos pela QMenu? Não, se a mensalidade está suspensa. */
     public function acceptsOrders(): bool
     {
+        if ($this->admin_suspended_at !== null || $this->admin_offline_at !== null) {
+            return false; // ação da QMenu: só o admin a levanta
+        }
+
         return ! in_array(\App\Billing\BillingStatus::for($this), [\App\Enums\BillingState::Suspended, \App\Enums\BillingState::Offline], true);
+    }
+
+    /** O site saiu do ar (mensalidade por pagar há 30 dias, ou pela QMenu)? */
+    public function isOffline(): bool
+    {
+        return $this->offline_at !== null || $this->admin_offline_at !== null;
+    }
+
+    /** O painel fica limitado à Mensalidade (e aos pedidos ao vivo)? Não quando só o site está fora do ar pela QMenu. */
+    public function panelRestricted(): bool
+    {
+        if ($this->admin_suspended_at !== null) {
+            return true;
+        }
+
+        return in_array(\App\Billing\BillingStatus::for($this), [\App\Enums\BillingState::Suspended, \App\Enums\BillingState::Offline], true);
     }
 
     /** Endereço do site com o token de pré-visualização (funciona antes de publicar). */

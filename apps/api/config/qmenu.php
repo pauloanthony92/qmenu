@@ -32,6 +32,9 @@ return [
         'invoicexpress_key' => env('QMENU_INVOICEXPRESS_KEY'),
     ],
 
+    // Contacto mostrado a quem foi suspenso ou bloqueado pela QMenu.
+    'support_email' => env('QMENU_SUPPORT_EMAIL', 'ajuda@qmenu.pt'),
+
     'web_internal_url' => env('QMENU_WEB_INTERNAL_URL'),
     'internal_secret' => env('QMENU_INTERNAL_SECRET'),
 ];

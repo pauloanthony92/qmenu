@@ -7,7 +7,8 @@ import { Head, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 
 type Billing = {
-    state: 'exempt' | 'trial' | 'active' | 'past_due' | 'suspended' | 'offline';
+    state: 'exempt' | 'trial' | 'active' | 'past_due' | 'suspended' | 'offline' | 'admin_suspended';
+    support_email: string;
     trial_days_left: number | null;
     trial_ends_at: string | null;
     paid_until: string | null;
@@ -25,6 +26,8 @@ const date = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('pt
 const status = computed(() => {
     const b = props.subscription;
     switch (b.state) {
+        case 'admin_suspended':
+            return { title: 'Suspenso pela QMenu', text: `Os pedidos e pagamentos pela QMenu estão desligados. Contacte-nos: ${b.support_email}.`, tone: 'danger' };
         case 'exempt':
             return { title: 'Isento', text: 'Restaurante de demonstração: não paga mensalidade.', tone: 'ok' };
         case 'trial':
@@ -94,7 +97,7 @@ const pageErrors = computed(() => page.props.errors as Record<string, string>);
                 <h2 id="h-estado" class="font-display text-[22px] font-bold">{{ status.title }}</h2>
                 <p>{{ status.text }}</p>
                 <p v-if="!can_manage" class="font-medium">Só o dono do restaurante pode tratar da mensalidade. Fale com ele. Entretanto, pode acabar o serviço em curso em Sala e Cozinha.</p>
-                <div v-else-if="subscription.state !== 'exempt'" class="flex flex-wrap gap-3">
+                <div v-else-if="!['exempt', 'admin_suspended'].includes(subscription.state)" class="flex flex-wrap gap-3">
                     <button
                         v-if="!subscription.has_card"
                         type="button"
