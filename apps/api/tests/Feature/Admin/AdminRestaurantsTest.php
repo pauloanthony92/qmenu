@@ -37,7 +37,7 @@ class AdminRestaurantsTest extends TestCase
 
     private function asAdmin(): static
     {
-        return $this->actingAs($this->admin)->withSession(['admin_2fa_at' => now()->timestamp]);
+        return $this->actingAs($this->admin)->withSession(['admin_2fa_at' => now()->timestamp, 'admin_2fa_user' => $this->admin->id]);
     }
 
     private function restaurant(string $slug, array $attrs = [], ?CarbonImmutable $created = null, ?string $nif = '503504564'): Restaurant

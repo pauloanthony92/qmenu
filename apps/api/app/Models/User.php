@@ -36,6 +36,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'two_factor_secret',
         'two_factor_recovery_codes',
         'blocked_reason',
+        'two_factor_last_ts',
     ];
 
     /**

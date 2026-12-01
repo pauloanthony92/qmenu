@@ -32,8 +32,8 @@ class AdminActions
 
     public function reactivate(User $admin, Restaurant $r): void
     {
-        $this->stripe(fn () => $r->admin_offline_at === null && $this->billing->resumeCollection($r));
-        $this->apply($admin, $r, 'restaurant.reactivate', null, ['admin_suspended_at' => null, 'admin_suspended_reason' => null], new Admin\RestaurantReactivatedByQMenu($r->name));
+        $paidUntil = $this->resume($r, otherActive: $r->admin_offline_at !== null);
+        $this->apply($admin, $r, 'restaurant.reactivate', null, ['admin_suspended_at' => null, 'admin_suspended_reason' => null] + $paidUntil, new Admin\RestaurantReactivatedByQMenu($r->name));
     }
 
     public function takeOffline(User $admin, Restaurant $r, string $reason): void
@@ -44,8 +44,32 @@ class AdminActions
 
     public function bringOnline(User $admin, Restaurant $r): void
     {
-        $this->stripe(fn () => $r->admin_suspended_at === null && $this->billing->resumeCollection($r));
-        $this->apply($admin, $r, 'restaurant.online', null, ['admin_offline_at' => null, 'admin_offline_reason' => null], new Admin\RestaurantOnlineByQMenu($r->name));
+        $paidUntil = $this->resume($r, otherActive: $r->admin_suspended_at !== null);
+        $this->apply($admin, $r, 'restaurant.online', null, ['admin_offline_at' => null, 'admin_offline_reason' => null] + $paidUntil, new Admin\RestaurantOnlineByQMenu($r->name));
+    }
+
+    /**
+     * Retoma a cobrança (se não houver outra ação da QMenu ativa). O tempo em pausa não conta como dívida:
+     * "pago até" passa para o fim do período em curso no Stripe.
+     */
+    private function resume(Restaurant $r, bool $otherActive): array
+    {
+        if ($otherActive) {
+            return [];
+        }
+        $end = null;
+        $this->stripe(function () use ($r, &$end) {
+            $end = $this->billing->resumeCollection($r);
+        });
+        if (! $end) {
+            return [];
+        }
+
+        return [
+            'paid_until' => $r->paid_until && $r->paid_until->gt($end) ? $r->paid_until : $end,
+            'past_due_since' => null,
+            'subscription_status' => $r->subscription_status === 'past_due' ? 'active' : $r->subscription_status,
+        ];
     }
 
     public function extendTrial(User $admin, Restaurant $r, int $days): void
@@ -76,6 +100,11 @@ class AdminActions
     public function markInvoiceIssued(User $admin, SubscriptionInvoice $invoice, string $number, ?string $atcud, ?string $url): void
     {
         DB::transaction(function () use ($admin, $invoice, $number, $atcud, $url) {
+            // Nunca sobrepor uma fatura certificada já emitida (nem a que o envio automático acabou de emitir).
+            $invoice = SubscriptionInvoice::whereKey($invoice->id)->lockForUpdate()->firstOrFail();
+            if ($invoice->status === 'issued') {
+                throw ValidationException::withMessages(['action' => 'Esta fatura já está emitida.']);
+            }
             $invoice->update(['status' => 'issued', 'number' => $number, 'atcud' => $atcud, 'url' => $url, 'error' => null]);
             AdminLog::record($admin, 'invoice.manual', $invoice->restaurant, data: ['invoice_id' => $invoice->id, 'number' => $number]);
         });

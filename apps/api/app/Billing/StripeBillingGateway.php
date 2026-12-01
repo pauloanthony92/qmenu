@@ -93,11 +93,16 @@ class StripeBillingGateway implements BillingGateway
         }
     }
 
-    public function resumeCollection(Restaurant $restaurant): void
+    public function resumeCollection(Restaurant $restaurant): ?\Carbon\CarbonImmutable
     {
-        if ($restaurant->stripe_subscription_id) {
-            $this->stripe()->subscriptions->update($restaurant->stripe_subscription_id, ['pause_collection' => '']);
+        if (! $restaurant->stripe_subscription_id) {
+            return null;
         }
+        $sub = $this->stripe()->subscriptions->update($restaurant->stripe_subscription_id, ['pause_collection' => '']);
+        // Fim do período em curso (nas versões recentes da API está nos itens).
+        $end = $sub->current_period_end ?? ($sub->items->data[0]->current_period_end ?? null);
+
+        return $end ? \Carbon\CarbonImmutable::createFromTimestamp($end) : null;
     }
 
     public function cancelAtPeriodEnd(Restaurant $restaurant): void

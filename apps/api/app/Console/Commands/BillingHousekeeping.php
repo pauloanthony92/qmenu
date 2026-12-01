@@ -26,7 +26,8 @@ class BillingHousekeeping extends Command
 
     public function handle(): int
     {
-        Restaurant::where('billing_exempt', false)->whereNull('offline_at')->each(function (Restaurant $r) {
+        // Restaurantes travados pela QMenu ficam de fora: só o admin os mexe (e a cobrança está em pausa).
+        Restaurant::where('billing_exempt', false)->whereNull('offline_at')->whereNull('admin_suspended_at')->whereNull('admin_offline_at')->each(function (Restaurant $r) {
             if ($r->suspended_at === null) {
                 $this->beforeSuspension($r);
             } else {

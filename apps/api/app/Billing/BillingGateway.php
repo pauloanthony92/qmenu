@@ -21,8 +21,8 @@ interface BillingGateway
     /** Pausa a cobrança (ação da QMenu). Sem subscrição, não faz nada. */
     public function pauseCollection(\App\Models\Restaurant $restaurant): void;
 
-    /** Retoma a cobrança pausada. Sem subscrição, não faz nada. */
-    public function resumeCollection(\App\Models\Restaurant $restaurant): void;
+    /** Retoma a cobrança pausada e devolve o fim do período em curso (até onde fica "pago"). Sem subscrição, null. */
+    public function resumeCollection(\App\Models\Restaurant $restaurant): ?\Carbon\CarbonImmutable;
 
     /** Cancela no fim do período já pago (isenção). Sem subscrição, não faz nada. */
     public function cancelAtPeriodEnd(\App\Models\Restaurant $restaurant): void;

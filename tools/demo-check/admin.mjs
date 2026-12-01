@@ -53,6 +53,13 @@ async function step(title, fn) {
   await p.screenshot({ path: path.join(shots, `admin-${String(n).padStart(2, '0')}.png`) }).catch(() => {});
 }
 
+// Só no ambiente local: este ensaio cria uma conta de super admin com palavra-passe conhecida.
+const env = execFileSync('php', ['artisan', 'tinker', '--execute', 'echo app()->environment();'], { cwd: apiDir, encoding: 'utf8' }).trim().split('\n').pop();
+if (env !== 'local') {
+  console.error(`✗ Recusado: o ensaio do admin só corre com APP_ENV=local (está "${env}").`);
+  process.exit(1);
+}
+
 // Conta de ensaio: super admin com o segundo fator por configurar (todas as vezes, para ensaiar o primeiro acesso).
 const php = `
 $u = App\\Models\\User::firstOrNew(['email' => '${EMAIL}']);
@@ -143,5 +150,7 @@ await step('Registo de ações', async () => {
 });
 
 await browser.close();
+// A conta de ensaio deixa de ser super admin no fim.
+execFileSync('php', ['artisan', 'qmenu:admin', EMAIL, '--remover'], { cwd: apiDir });
 console.log(errors.length ? `\nFalhas: ${errors.join('; ')}` : '\nAdmin: todos os passos OK.');
 process.exit(errors.length ? 1 : 0);

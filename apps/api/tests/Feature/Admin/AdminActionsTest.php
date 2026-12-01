@@ -63,7 +63,7 @@ class AdminActionsTest extends TestCase
 
     private function asAdmin(): static
     {
-        return $this->actingAs($this->admin)->withSession(['admin_2fa_at' => now()->timestamp]);
+        return $this->actingAs($this->admin)->withSession(['admin_2fa_at' => now()->timestamp, 'admin_2fa_user' => $this->admin->id]);
     }
 
     private function act(string $path, array $data = [])

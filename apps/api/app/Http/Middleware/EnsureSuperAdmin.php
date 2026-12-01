@@ -23,7 +23,7 @@ class EnsureSuperAdmin
 
                 return redirect('/admin/2fa/configurar');
             }
-            if (! $request->session()->get('admin_2fa_at')) {
+            if (! $request->session()->get('admin_2fa_at') || $request->session()->get('admin_2fa_user') !== $user->id) {
                 abort_if(! $request->isMethod('GET'), 404);
 
                 return redirect('/admin/2fa');

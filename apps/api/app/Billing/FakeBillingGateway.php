@@ -49,9 +49,11 @@ class FakeBillingGateway implements BillingGateway
         $this->call('pauseCollection', $restaurant);
     }
 
-    public function resumeCollection(Restaurant $restaurant): void
+    public function resumeCollection(Restaurant $restaurant): ?\Carbon\CarbonImmutable
     {
         $this->call('resumeCollection', $restaurant);
+
+        return $restaurant->stripe_subscription_id ? now()->toImmutable()->addMonth() : null;
     }
 
     public function cancelAtPeriodEnd(Restaurant $restaurant): void
