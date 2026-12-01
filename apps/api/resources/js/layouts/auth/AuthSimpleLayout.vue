@@ -17,8 +17,9 @@ const STEPS = ['Conta', 'Restaurante', 'Horário'];
     <div class="relative grid min-h-svh place-items-center bg-primary px-4 py-10 text-foreground">
         <!-- Fundo: sala de restaurante a 80% sobre o verde da marca -->
         <img src="/images/restaurante.webp" alt="" aria-hidden="true" class="pointer-events-none fixed inset-0 size-full object-cover opacity-80" />
-        <!-- Véu verde da marca por cima da foto -->
+        <!-- Véu da marca por cima da foto: verde e preto (carvão) -->
         <div aria-hidden="true" class="pointer-events-none fixed inset-0 bg-[#173F35]/60" />
+        <div aria-hidden="true" class="pointer-events-none fixed inset-0 bg-gradient-to-b from-[#24231F]/20 via-[#24231F]/40 to-[#24231F]/70" />
 
         <main
             class="qm-on-green relative grid w-full gap-7 rounded-2xl bg-[#173F35]/95 p-6 shadow-2xl ring-1 ring-white/10 backdrop-blur-sm sm:p-8"
