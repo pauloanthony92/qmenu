@@ -22,7 +22,8 @@ class DemoRestaurantsSeeder extends Seeder
         $this->aurora();
     }
 
-    private function taberna(): void
+    /** A Taberna do Largo sozinha (também usada pelo comando qmenu:demo-restaurante, em produção). */
+    public function taberna(): Restaurant
     {
         $r = Restaurant::updateOrCreate(['slug' => 'taberna'], [
             'name' => 'Taberna do Largo',
@@ -78,6 +79,8 @@ class DemoRestaurantsSeeder extends Seeder
                 ['Vinho verde · copo', 'Vinho verde · glass', 'Branco, Minho.', 'White, Minho.', 450, null, null, ['sulphites'], false, []],
             ]],
         ]);
+
+        return $r;
     }
 
     private function aurora(): void
@@ -183,7 +186,11 @@ class DemoRestaurantsSeeder extends Seeder
     /** Copia uma foto do protótipo para o disco público e devolve caminho e dimensões. */
     private function image(string $file, string $prefix): array
     {
-        $source = base_path('../../design/prototipo/img/'.$file);
+        // As fotos vão com o código (também no servidor); em desenvolvimento servem as do protótipo.
+        $source = database_path('seeders/demo-img/'.$file);
+        if (! is_file($source)) {
+            $source = base_path('../../design/prototipo/img/'.$file);
+        }
         if (! is_file($source)) {
             return [];
         }
