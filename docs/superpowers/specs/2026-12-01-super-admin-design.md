@@ -54,7 +54,8 @@ Agora que os restaurantes se inscrevem sozinhos e pagam mensalidade, o dono da Q
 ### Acesso e segurança
 
 - Coluna `users.is_super_admin` (por omissão falso), **fora** de `$fillable`/atribuição em massa; só se liga por comando no servidor: `php artisan qmenu:admin email@… [--remover]`.
-- **Segundo fator obrigatório (TOTP)** para super admins: na primeira entrada em `/admin`, configura com uma app de autenticação (QR + código de confirmação + códigos de recuperação). Depois, cada sessão pede o código antes de abrir `/admin`. Válido durante a sessão; expira com ela.
+- **Atualização (1 dez 2026, decisão do utilizador):** o segundo fator fica **desligado por omissão** (`QMENU_ADMIN_2FA=false`), também em produção; o código continua disponível para voltar a ligar.
+- **Segundo fator (TOTP)** para super admins, quando ligado: na primeira entrada em `/admin`, configura com uma app de autenticação (QR + código de confirmação + códigos de recuperação). Depois, cada sessão pede o código antes de abrir `/admin`. Válido durante a sessão; expira com ela.
 - Todas as rotas `/admin/*` exigem `is_super_admin` **e** segundo fator confirmado na sessão; para qualquer outra pessoa, 404 (não revela que existe).
 - O super admin pode também ser dono de restaurantes; o painel normal não muda. Na barra lateral aparece "Admin QMenu" só para ele.
 

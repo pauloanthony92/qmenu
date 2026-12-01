@@ -11,6 +11,12 @@ class AdminAccessTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['qmenu.admin_two_factor' => true]); // estes testes cobrem o segundo fator ligado
+    }
+
     private function superAdmin(bool $confirmed = true): User
     {
         $user = User::factory()->create();
@@ -103,5 +109,15 @@ class AdminAccessTest extends TestCase
         $admin = $this->superAdmin();
 
         $this->actingAs($admin)->post('/admin/restaurantes/1/suspender')->assertNotFound();
+    }
+
+    public function test_without_second_factor_the_super_admin_goes_straight_in(): void
+    {
+        config(['qmenu.admin_two_factor' => false]);
+        $admin = $this->superAdmin(confirmed: false);
+
+        $this->actingAs($admin)->get('/admin')->assertOk();
+        $this->actingAs(User::factory()->create())->get('/admin')->assertNotFound();
+        $this->get('/admin')->assertNotFound();
     }
 }

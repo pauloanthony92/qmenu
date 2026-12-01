@@ -86,7 +86,7 @@ await p.setViewport({ width: 1280, height: 900 });
 await p.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'light' }]);
 p.on('pageerror', (e) => errors.push(`JS: ${e.message}`));
 
-await step('Entrar e configurar o código do telemóvel', async () => {
+await step('Entrar na área de admin', async () => {
   await p.goto(`${PANEL}/login`, { waitUntil: 'load' });
   await p.waitForSelector('#email');
   await p.type('#email', EMAIL);
@@ -94,11 +94,13 @@ await step('Entrar e configurar o código do telemóvel', async () => {
   await p.click('button[type=submit]');
   await until(() => !p.url().includes('/login'), 'não entrou');
   await p.goto(`${PANEL}/admin`, { waitUntil: 'load' });
-  await until(() => p.url().includes('/admin/2fa/configurar'), 'não pediu para configurar o segundo fator');
-  const secret = await until(() => p.$eval('code', (c) => c.textContent.trim()), 'não mostrou a chave');
-  await p.type('#code', authenticator.generate(secret));
-  await clickText('Confirmar');
-  await until(async () => (await text()).includes('códigos de recuperação'), 'não mostrou os códigos de recuperação');
+  // Com o código do telemóvel ligado (QMENU_ADMIN_2FA=true), configura-o; desligado, entra direto.
+  if (p.url().includes('/admin/2fa/configurar')) {
+    const secret = await until(() => p.$eval('code', (c) => c.textContent.trim()), 'não mostrou a chave');
+    await p.type('#code', authenticator.generate(secret));
+    await clickText('Confirmar');
+  }
+  await until(async () => (await text()).includes('Por estado da mensalidade'), 'não abriu o resumo do admin');
 });
 
 await step('Resumo com contagens e receita', async () => {

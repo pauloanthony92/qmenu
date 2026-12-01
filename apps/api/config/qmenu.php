@@ -32,6 +32,9 @@ return [
         'invoicexpress_key' => env('QMENU_INVOICEXPRESS_KEY'),
     ],
 
+    // Código do telemóvel (segundo fator) para entrar em /admin. Desligado por decisão do dono da QMenu.
+    'admin_two_factor' => (bool) env('QMENU_ADMIN_2FA', false),
+
     // Contacto mostrado a quem foi suspenso ou bloqueado pela QMenu.
     'support_email' => env('QMENU_SUPPORT_EMAIL', 'ajuda@qmenu.pt'),
 

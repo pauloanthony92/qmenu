@@ -26,7 +26,7 @@ class AdminFixesTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['qmenu.root_domain' => 'qmenu.pt', 'qmenu.web_internal_url' => null, 'qmenu.billing.driver' => 'fake', 'qmenu.invoicing' => 'fake']);
+        config(['qmenu.root_domain' => 'qmenu.pt', 'qmenu.web_internal_url' => null, 'qmenu.billing.driver' => 'fake', 'qmenu.invoicing' => 'fake', 'qmenu.admin_two_factor' => true]);
         Storage::fake('public');
         Mail::fake();
         FakeBillingGateway::$calls = [];

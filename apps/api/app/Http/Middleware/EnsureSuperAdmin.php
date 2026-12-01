@@ -17,7 +17,8 @@ class EnsureSuperAdmin
         $user = $request->user();
         abort_unless($user && $user->is_super_admin, 404);
 
-        if ($stage === 'full') {
+        // Segundo fator desligado por decisão do dono da QMenu (QMENU_ADMIN_2FA=false): basta ser super admin.
+        if ($stage === 'full' && config('qmenu.admin_two_factor')) {
             if (! $user->two_factor_confirmed_at) {
                 abort_if(! $request->isMethod('GET'), 404);
 

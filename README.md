@@ -104,7 +104,8 @@ Configuração (`.env`): `QMENU_BILLING=fake` (simulado) ou `stripe`; `QMENU_BIL
 
 Área `/admin` para acompanhar e gerir todos os restaurantes. Para qualquer outra pessoa responde 404.
 
-- **Criar um super admin** (só por comando no servidor): `php artisan qmenu:admin email@exemplo.pt` (tirar: `--remover`). Na primeira entrada em `/admin`, liga-se uma app de autenticação (código QR) e guardam-se os 8 códigos de recuperação; depois, cada sessão pede o código do telemóvel.
+- **Criar um super admin** (só por comando no servidor): `php artisan qmenu:admin email@exemplo.pt` (tirar: `--remover`). Entra-se em `/admin` com o email e a palavra-passe.
+- **Código do telemóvel (segundo fator):** desligado por decisão do dono da QMenu. Para o voltar a exigir, `QMENU_ADMIN_2FA=true`: na primeira entrada liga-se uma app de autenticação (QR) e guardam-se 8 códigos de recuperação; depois, cada sessão pede o código.
 - **Resumo:** restaurantes por estado (Grátis, Ativo, Pagamento em falta, Suspenso, Fora do ar, Suspenso/Fora do ar pela QMenu, Isento), novos nos últimos 7 dias, publicados e receita mensal indicativa (ativos e com pagamento em falta × 19 €).
 - **Restaurantes:** pesquisa por nome, endereço ou NIF; filtros por estado e por site publicado; ficha com dados, equipa, mensalidade, faturas e histórico.
 - **Ações** (cada uma fica no Registo de ações e avisa o dono ou a pessoa por email; motivo obrigatório nas que travam):
