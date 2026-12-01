@@ -41,6 +41,7 @@ const og = new URL('/landing/og.png', canonical).toString();
     />
   </head>
   <body class="bg-[#F5EBDA] font-['Inter',system-ui,sans-serif] text-[#24231F] antialiased">
+    <a href="#como-funciona" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[#F5EBDA] focus:px-4 focus:py-3 focus:font-semibold focus:text-[#173F35]">Saltar para o conteúdo</a>
     <slot />
   </body>
 </html>
@@ -52,6 +53,11 @@ const og = new URL('/landing/og.png', canonical).toString();
   }
   html {
     scroll-behavior: smooth;
+  }
+  /* Foco visível também sobre o verde e o carvão. */
+  .bg-\[\#173F35\] :focus-visible,
+  footer :focus-visible {
+    outline-color: #f5ebda;
   }
   @media (prefers-reduced-motion: reduce) {
     html {

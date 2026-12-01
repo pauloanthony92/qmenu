@@ -1,5 +1,5 @@
 ---
-// Como funciona: três passos.
+// Como funciona: três passos, ligados por setas no computador.
 const steps = [
   {
     title: 'O cliente lê o QR code',
@@ -19,21 +19,32 @@ const steps = [
 ];
 ---
 
-<section id="como-funciona" class="mx-auto max-w-[1200px] scroll-mt-4 px-4 pb-10 pt-24 sm:px-6">
+<section id="como-funciona" class="mx-auto max-w-[1200px] scroll-mt-4 px-4 pb-10 pt-20 sm:px-6 md:pt-28">
   <div class="flex max-w-[640px] flex-col gap-3">
     <span class="text-[13px] font-bold uppercase tracking-[0.06em] text-[#A9531C]">Como funciona</span>
-    <h2 class="landing-display m-0 text-[clamp(30px,3.6vw,44px)] font-bold leading-[1.08] text-[#173F35]">Do QR code à cozinha, sem esperar pelo empregado.</h2>
+    <h2 class="landing-display m-0 text-balance text-[clamp(30px,3.6vw,44px)] font-bold leading-[1.08] text-[#173F35]">Do QR code à cozinha, sem esperar pelo empregado.</h2>
   </div>
-  <ol class="m-0 mt-10 grid list-none gap-5 p-0 md:grid-cols-3">
+  <ol class="m-0 mt-10 grid list-none gap-5 p-0 md:grid-cols-3 md:gap-8">
     {
       steps.map((s, i) => (
-        <li class="flex flex-col gap-3.5 rounded-[18px] bg-[#FAF4EA] p-7">
-          <span class="flex items-center gap-3">
-            <span class="grid h-10 w-10 place-items-center rounded-xl bg-[#173F35] font-bold text-[#F5EBDA]">{i + 1}</span>
-            <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#173F35" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" set:html={s.icon} />
-          </span>
-          <h3 class="m-0 text-xl font-bold">{s.title}</h3>
-          <p class="m-0 text-base leading-relaxed text-[#5E5A52]">{s.text}</p>
+        <li class="relative flex flex-col gap-4 rounded-[20px] bg-[#FAF4EA] p-7 ring-1 ring-inset ring-[#EADBC2]">
+          <div class="flex items-start justify-between">
+            <span class="grid h-14 w-14 place-items-center rounded-2xl bg-[#173F35] text-[#F5EBDA]">
+              <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" set:html={s.icon} />
+            </span>
+            <span class="landing-display text-[44px] font-extrabold leading-none text-[#EADBC2]" aria-hidden="true">{i + 1}</span>
+          </div>
+          <h3 class="m-0 text-xl font-bold">
+            <span class="sr-only">Passo {i + 1}: </span>{s.title}
+          </h3>
+          <p class="m-0 text-pretty text-base leading-relaxed text-[#5E5A52]">{s.text}</p>
+          {
+            i < steps.length - 1 && (
+              <span aria-hidden="true" class="absolute -right-[26px] top-1/2 z-10 hidden h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-[#D97736] text-[#24231F] shadow-md md:grid">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+              </span>
+            )
+          }
         </li>
       ))
     }

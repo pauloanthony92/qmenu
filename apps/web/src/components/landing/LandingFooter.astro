@@ -3,16 +3,31 @@
 import { env } from '../../lib/site';
 
 const app = env('QMENU_APP_URL', 'https://app.qmenu.pt');
+const link = 'text-[#E3D8C5] no-underline transition-colors hover:text-[#F5EBDA] hover:underline';
 ---
 
 <footer class="bg-[#24231F] text-[#E3D8C5]">
-  <div class="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-5 px-4 py-10 sm:px-6">
-    <a href="/" aria-label="QMenu, início"><img src="/landing/qmenu-logo-branco.svg" alt="QMenu" width="106" height="26" class="block h-[26px] w-auto" /></a>
-    <nav aria-label="Rodapé" class="flex flex-wrap gap-x-7 gap-y-2 text-[15px]">
-      <a href="mailto:ajuda@qmenu.pt" class="text-[#E3D8C5]">ajuda@qmenu.pt</a>
-      <a href="/privacidade" class="text-[#E3D8C5]">Privacidade</a>
-      <a href={app} class="font-semibold text-[#F5EBDA]">Entrar (clientes)</a>
+  <div class="mx-auto grid max-w-[1200px] gap-10 px-4 pb-8 pt-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
+    <div class="flex flex-col gap-4">
+      <a href="/" aria-label="QMenu, início" class="self-start"
+        ><img src="/landing/qmenu-logo-branco.svg" alt="QMenu" width="122" height="30" class="block h-[30px] w-auto" /></a
+      >
+      <p class="m-0 max-w-[30ch] text-pretty text-[15px] leading-relaxed text-[#A49C8C]">Menu digital, pedidos à mesa e pagamento para restaurantes em Portugal.</p>
+    </div>
+    <nav aria-label="Página" class="flex flex-col gap-3 text-[15px]">
+      <span class="text-[13px] font-bold uppercase tracking-[0.06em] text-[#E9A06F]">QMenu</span>
+      <a href="/#como-funciona" class={link}>Como funciona</a>
+      <a href="/#preco" class={link}>Preço</a>
+      <a href="/#pedir" class={link}>Pedir apresentação</a>
     </nav>
-    <p class="m-0 w-full text-[13px] text-[#A49C8C]">© 2026 QMenu</p>
+    <nav aria-label="Contactos" class="flex flex-col gap-3 text-[15px]">
+      <span class="text-[13px] font-bold uppercase tracking-[0.06em] text-[#E9A06F]">Contacto</span>
+      <a href="mailto:ajuda@qmenu.pt" class={link}>ajuda@qmenu.pt</a>
+      <a href="/privacidade" class={link}>Privacidade</a>
+      <a href={app} class="font-semibold text-[#F5EBDA] no-underline hover:underline">Entrar (clientes)</a>
+    </nav>
+  </div>
+  <div class="mx-auto max-w-[1200px] px-4 sm:px-6">
+    <p class="m-0 border-t border-[#3A3833] py-6 text-[13px] text-[#A49C8C]">© 2026 QMenu</p>
   </div>
 </footer>
