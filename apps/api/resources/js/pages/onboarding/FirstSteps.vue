@@ -70,9 +70,7 @@ const publish = () => router.post('/publicar', {}, { onStart: () => (publishing.
                 <ul class="mt-1 list-disc pl-5">
                     <li v-for="b in progress.blockers" :key="b">{{ b }}</li>
                 </ul>
-                <Link v-if="progress.blockers.includes('Confirme o seu email.')" href="/email/verification-notification" method="post" as="button" class="mt-2 font-semibold underline">
-                    Enviar de novo o email de confirmação
-                </Link>
+                <p v-if="progress.blockers.includes('Confirme o seu email.')" class="mt-2 text-muted-foreground">O aviso no topo da página permite enviar de novo o email de confirmação.</p>
             </div>
         </div>
     </AppLayout>

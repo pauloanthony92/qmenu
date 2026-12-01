@@ -87,6 +87,8 @@ Um dono inscreve-se sozinho em `http://localhost:8000/register`:
 
 O restaurante nasce por publicar, com um menu de exemplo, 12 mesas (se for à mesa) e 14 dias grátis. O painel mostra os **Primeiros passos** (menu, aparência, mesas e QR, pagamentos) e o botão **Publicar**, que exige email confirmado, os pratos de exemplo substituídos (pelo menos 3 com preço) e horário. Antes de publicar, o site só abre com o endereço de pré-visualização (`?preview=…`, na página Aparência). Quem já tem conta cria outro restaurante no seletor de restaurante ("Novo restaurante"). Ensaio automático do registo completo (do zero ao menu publicado): `cd tools/demo-check && npm run registo`.
 
+**Antes do deploy:** sem um serviço de email verdadeiro (`MAIL_MAILER` e `MAIL_FROM_ADDRESS`, por exemplo SMTP ou Resend), nenhum dono consegue confirmar o email e, portanto, publicar. O email de confirmação vai pela fila (`queue:work`). Para aceitar fotos de telemóvel, ponha `upload_max_filesize=10M` e `post_max_size=12M` no PHP; as imagens acima de 40 megapíxeis são recusadas com uma mensagem clara.
+
 ## Pagamentos e faturação
 
 Em desenvolvimento, `QMENU_PAYMENTS=fake` e `QMENU_INVOICING=fake` (no `.env` da API) simulam o pagamento e a fatura:

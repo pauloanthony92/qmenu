@@ -46,6 +46,7 @@ class HandleInertiaRequests extends Middleware
             'quote' => ['message' => trim($message), 'author' => trim($author)],
             'auth' => [
                 'user' => $request->user(),
+                'email_verified' => (bool) $request->user()?->hasVerifiedEmail(),
             ],
             'restaurant' => fn () => ($r = app(CurrentRestaurant::class)->get()) ? [
                 'id' => $r->id,

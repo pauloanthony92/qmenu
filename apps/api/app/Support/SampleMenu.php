@@ -8,6 +8,8 @@ use App\Models\Restaurant;
 /** Menu de exemplo para o dono substituir (em vez de começar com o menu vazio). */
 class SampleMenu
 {
+    public const DESCRIPTION = ['pt' => 'Exemplo: substitua pelo seu prato.', 'en' => 'Sample: replace with your own dish.'];
+
     public static function seed(Restaurant $restaurant): void
     {
         $menu = $restaurant->service_mode === ServiceMode::Balcao
@@ -42,7 +44,7 @@ class SampleMenu
                 $category->dishes()->create([
                     'restaurant_id' => $restaurant->id,
                     'name' => $dishName,
-                    'description' => ['pt' => 'Exemplo: substitua pelo seu prato.', 'en' => 'Sample: replace with your own dish.'],
+                    'description' => self::DESCRIPTION,
                     'price_cents' => $price,
                     'allergens' => [],
                     'position' => $di,

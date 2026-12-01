@@ -92,26 +92,36 @@ await step('Horário e criar (passo 3 de 3)', async () => {
 await step('Substituir os pratos de exemplo', async () => {
   await p.goto(`${PANEL}/menu`, { waitUntil: 'load' });
   await p.waitForSelector('#f-preco');
-  // Edita 3 pratos e apaga os restantes, pelos mesmos pedidos que o editor faz.
-  const left = await p.evaluate(async () => {
+  // Edita os 3 primeiros pelo mesmo pedido que o botão "Guardar alterações" faz.
+  const err = await p.evaluate(async () => {
     const xsrf = decodeURIComponent(document.cookie.split('; ').find((c) => c.startsWith('XSRF-TOKEN='))?.split('=')[1] ?? '');
     const pageData = JSON.parse(document.querySelector('#app').dataset.page);
     const headers = { 'X-XSRF-TOKEN': xsrf, 'X-Requested-With': 'XMLHttpRequest', 'Content-Type': 'application/json', Accept: 'application/json' };
-    const dishes = pageData.props.categories.flatMap((c) => c.dishes);
     const names = ['Bica', 'Torrada', 'Sumo natural'];
-    for (const [i, d] of dishes.entries()) {
-      if (i < 3) {
-        const r = await fetch(`/menu/pratos/${d.id}`, { method: 'PUT', redirect: 'manual', headers, body: JSON.stringify({ category_id: d.category_id, name: { pt: names[i] }, description: { pt: '' }, price: '2,50', tag: null, allergens: [], sold_out: false, is_visible: true, option_groups: [] }) }); if (!r.ok && r.type !== 'opaqueredirect') return 'PUT ' + r.status + ' ' + (await r.text()).slice(0, 200);
-      } else {
-        const r2 = await fetch(`/menu/pratos/${d.id}`, { method: 'DELETE', redirect: 'manual', headers }); if (!r2.ok && r2.type !== 'opaqueredirect') return 'DELETE ' + r2.status;
-      }
+    for (const [i, d] of pageData.props.categories.flatMap((c) => c.dishes).slice(0, 3).entries()) {
+      const r = await fetch(`/menu/pratos/${d.id}`, { method: 'PUT', redirect: 'manual', headers, body: JSON.stringify({ category_id: d.category_id, name: { pt: names[i] }, description: d.description, price: '2,50', tag: null, allergens: [], sold_out: false, is_visible: true, option_groups: [] }) });
+      if (!r.ok && r.type !== 'opaqueredirect') return `PUT ${r.status}`;
     }
-    return dishes.length;
+    return null;
   });
+  if (err) throw new Error(err);
+  // Apaga os restantes no editor: escolher o prato marcado "exemplo" e carregar duas vezes em "Apagar prato".
   await p.goto(`${PANEL}/menu`, { waitUntil: 'load' });
   await p.waitForSelector('#f-preco');
+  for (let i = 0; i < 3; i++) {
+    const picked = await p.evaluate(() => {
+      const b = [...document.querySelectorAll('nav[aria-label=Pratos] button.grid')].find((x) => x.innerText.includes('exemplo'));
+      b?.click();
+      return !!b;
+    });
+    if (!picked) throw new Error('não há prato marcado "exemplo" para apagar');
+    await wait(300);
+    await clickText(p, 'Apagar prato');
+    await clickText(p, 'Confirmar: apagar este prato');
+    await until(async () => (await p.evaluate(() => document.body.innerText)).includes(`${5 - i} pratos`), 'o prato não foi apagado');
+  }
   const t = await p.evaluate(() => document.body.innerText);
-  if (!t.includes('Torrada') || !t.includes('3 pratos')) throw new Error(`o menu não ficou com os 3 pratos novos (tinha ${left})`);
+  if (!t.includes('Torrada') || !t.includes('3 pratos') || t.includes('exemplo ·') || t.includes('Exemplo: substitua')) throw new Error('o menu não ficou só com os 3 pratos novos');
 });
 
 await step('Aparência guardada e pré-visualização', async () => {

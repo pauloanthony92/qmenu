@@ -53,4 +53,10 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->belongsToMany(Restaurant::class)->withPivot('role')->withTimestamps();
     }
+
+    /** Email de confirmação em português, pela fila. */
+    public function sendEmailVerificationNotification(): void
+    {
+        $this->notify(new \App\Notifications\VerifyEmailPt);
+    }
 }

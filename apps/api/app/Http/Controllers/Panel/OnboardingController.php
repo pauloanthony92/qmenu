@@ -52,9 +52,10 @@ class OnboardingController extends Controller
         return redirect('/pedidos/sala')->with('success', 'O seu menu está publicado em '.rtrim($host, '/').'.');
     }
 
-    public function unpublish(): RedirectResponse
+    public function unpublish(Request $request): RedirectResponse
     {
         $r = $this->restaurant();
+        $request->validate(['confirm' => ['required', 'in:sim']], ['confirm.*' => 'Confirme que quer tirar o site do ar.']);
         $r->update(['is_active' => false]);
         PurgeSiteCache::dispatch($r->id)->afterCommit();
 

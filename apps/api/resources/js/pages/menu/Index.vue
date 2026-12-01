@@ -9,7 +9,7 @@ type Text = Record<string, string>;
 type Option = { id: number | null; name: Text; extra_cents: number };
 type Group = { id: number | null; name: Text; required: boolean; options: Option[] };
 type Dish = {
-    id: number; category_id: number; name: Text; description: Text; price_cents: number; photo_url: string | null;
+    id: number; category_id: number; is_sample: boolean; name: Text; description: Text; price_cents: number; photo_url: string | null;
     tag: string | null; allergens: string[]; sold_out: boolean; is_visible: boolean; option_groups: Group[];
 };
 type Category = { id: number; name: Text; dishes: Dish[] };
@@ -46,7 +46,7 @@ const toForm = (d: Dish) => ({
         options: g.options.map((o) => ({ id: o.id, name: fill(o.name), extra: o.extra_cents ? cents(o.extra_cents) : '' })),
     })),
 });
-const form = useForm(selected.value ? toForm(selected.value) : toForm({ id: 0, category_id: 0, name: { pt: '' }, description: {}, price_cents: 0, photo_url: null, tag: null, allergens: [], sold_out: false, is_visible: true, option_groups: [] }));
+const form = useForm(selected.value ? toForm(selected.value) : toForm({ id: 0, category_id: 0, is_sample: false, name: { pt: '' }, description: {}, price_cents: 0, photo_url: null, tag: null, allergens: [], sold_out: false, is_visible: true, option_groups: [] }));
 
 function load(d: Dish) {
     form.defaults(toForm(d));
@@ -82,6 +82,24 @@ function save() {
         onSuccess: () => selected.value && load(selected.value),
         onError: (e) => {
             if (Object.keys(e).some((k) => k.startsWith('name.pt'))) lang.value = 'pt';
+        },
+    });
+}
+// Apagar um prato: confirma no próprio botão (os pedidos antigos guardam o nome e o preço).
+const confirmingDelete = ref(false);
+function destroy() {
+    if (!selected.value) return;
+    if (!confirmingDelete.value) {
+        confirmingDelete.value = true;
+        setTimeout(() => (confirmingDelete.value = false), 4000);
+        return;
+    }
+    confirmingDelete.value = false;
+    const id = selected.value.id;
+    router.delete(`/menu/pratos/${id}`, {
+        preserveScroll: true,
+        onSuccess: () => {
+            selectedId.value = dishes.value.find((d) => d.id !== id)?.id ?? null;
         },
     });
 }
@@ -209,7 +227,7 @@ const err = (k: string) => (form.errors as Record<string, string>)[k];
                             <button type="button" class="grid min-w-0 text-left" @click="select(d.id)">
                                 <b class="truncate font-semibold" :class="d.sold_out && 'text-muted-foreground line-through'">{{ d.name.pt }}</b>
                                 <small class="text-xs tabular-nums text-muted-foreground">
-                                    {{ d.price_cents ? money(d.price_cents) : 'sem preço' }}<template v-if="d.sold_out"> · esgotado</template><template v-if="!d.is_visible"> · escondido</template>
+                                    <template v-if="d.is_sample"><span class="font-semibold text-qm-accent-text">exemplo</span> · </template>{{ d.price_cents ? money(d.price_cents) : 'sem preço' }}<template v-if="d.sold_out"> · esgotado</template><template v-if="!d.is_visible"> · escondido</template>
                                 </small>
                             </button>
                             <label class="flex items-center gap-1.5 text-xs text-muted-foreground" :title="d.sold_out ? 'Esgotado' : 'Disponível'">
@@ -356,7 +374,17 @@ const err = (k: string) => (form.errors as Record<string, string>)[k];
                     </fieldset>
 
                     <div v-if="canEdit" class="sticky bottom-0 -mx-5 -mb-5 flex flex-wrap items-center justify-between gap-3 rounded-b-xl border-t border-border bg-card px-5 py-3 md:-mx-6 md:-mb-6 md:px-6">
-                        <span class="text-sm" :class="form.isDirty ? 'font-semibold text-qm-accent-text' : 'text-muted-foreground'">{{ form.isDirty ? 'Alterações por guardar' : 'Tudo guardado' }}</span>
+                        <div class="flex items-center gap-3">
+                            <span class="text-sm" :class="form.isDirty ? 'font-semibold text-qm-accent-text' : 'text-muted-foreground'">{{ form.isDirty ? 'Alterações por guardar' : 'Tudo guardado' }}</span>
+                            <button
+                                type="button"
+                                class="rounded-md px-3 py-1.5 text-sm font-semibold"
+                                :class="confirmingDelete ? 'bg-qm-danger-soft text-qm-danger ring-1 ring-inset ring-qm-danger' : 'text-muted-foreground hover:text-qm-danger'"
+                                @click="destroy"
+                            >
+                                {{ confirmingDelete ? 'Confirmar: apagar este prato' : 'Apagar prato' }}
+                            </button>
+                        </div>
                         <div class="flex gap-2">
                             <button type="button" class="rounded-md px-4 py-2.5 font-semibold disabled:opacity-40" :disabled="!form.isDirty || form.processing" @click="discard">Descartar</button>
                             <button type="submit" class="rounded-md bg-primary px-4 py-2.5 font-semibold text-primary-foreground disabled:opacity-60" :disabled="form.processing">{{ form.processing ? 'A guardar…' : 'Guardar alterações' }}</button>

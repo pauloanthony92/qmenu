@@ -6,7 +6,7 @@ use App\Models\Restaurant;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Database\Seeders\DemoRestaurantsSeeder;
-use Illuminate\Auth\Notifications\VerifyEmail;
+use App\Notifications\VerifyEmailPt;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
@@ -127,7 +127,7 @@ class RegisterRestaurantTest extends TestCase
         $this->post('/register', ['name' => 'Zé', 'email' => 'ze@tasca.pt', 'password' => 'password', 'password_confirmation' => 'password']);
 
         $user = User::where('email', 'ze@tasca.pt')->first();
-        Notification::assertSentTo($user, VerifyEmail::class, function (VerifyEmail $n) use ($user) {
+        Notification::assertSentTo($user, VerifyEmailPt::class, function (VerifyEmailPt $n) use ($user) {
             $mail = $n->toMail($user);
 
             return $mail->subject === 'Confirme o seu email na QMenu' && $mail->actionText === 'Confirmar email';

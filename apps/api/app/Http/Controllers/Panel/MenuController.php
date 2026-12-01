@@ -10,6 +10,8 @@ use App\Models\Dish;
 use App\Models\Restaurant;
 use App\Support\CurrentRestaurant;
 use App\Support\DishPhoto;
+use App\Support\ImageRejected;
+use App\Support\SampleMenu;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -59,6 +61,7 @@ class MenuController extends Controller
                 'dishes' => $c->dishes->map(fn (Dish $d) => [
                     'id' => $d->id,
                     'category_id' => $d->category_id,
+                    'is_sample' => $d->is_sample,
                     'name' => $d->name,
                     'description' => $d->description ?? ['pt' => ''],
                     'price_cents' => $d->price_cents,
@@ -157,7 +160,8 @@ class MenuController extends Controller
             $dish->update([
                 'category_id' => $data['category_id'],
                 'name' => $text($data['name']),
-                'description' => $text($data['description'] ?? []) ?: null,
+                // O texto de exemplo nunca fica publicado.
+                'description' => array_diff_assoc($text($data['description'] ?? []), SampleMenu::DESCRIPTION) ?: null,
                 'price_cents' => $cents($data['price']),
                 'tag' => $data['tag'] ?? null,
                 'allergens' => array_values(array_unique($data['allergens'] ?? [])),
@@ -201,6 +205,8 @@ class MenuController extends Controller
 
         try {
             $stored = $photos->store($request->file('photo'), $dish->restaurant_id);
+        } catch (ImageRejected $e) {
+            return back()->withErrors(['photo' => $e->getMessage()]);
         } catch (Throwable) {
             return back()->withErrors(['photo' => 'Não foi possível ler esta imagem. Tente outra foto.']);
         }

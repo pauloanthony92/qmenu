@@ -104,7 +104,7 @@ class OnboardingTest extends TestCase
 
     public function test_publish_is_refused_with_the_reasons(): void
     {
-        $this->post('/publicar')->assertSessionHasErrors(['publish' => 'Confirme o seu email. Substitua os pratos de exemplo e tenha pelo menos 3 pratos com preço.']);
+        $this->post('/publicar')->assertSessionHasErrors(['publish' => 'Confirme o seu email. Substitua ou apague os pratos de exemplo: Pão e azeitonas, Sopa do dia, Queijo da serra, Prato do dia, Peixe grelhado, Bitoque.']);
         $this->assertFalse($this->r->fresh()->is_active);
     }
 
@@ -122,7 +122,7 @@ class OnboardingTest extends TestCase
         $this->getJson('/api/public/v1/sites/tasca-do-ze.qmenu.pt')->assertOk();
         Queue::assertPushed(PurgeSiteCache::class);
 
-        $this->post('/despublicar')->assertSessionHas('success', 'O site saiu do ar. Pode voltar a publicar quando quiser.');
+        $this->post('/despublicar', ['confirm' => 'sim'])->assertSessionHas('success', 'O site saiu do ar. Pode voltar a publicar quando quiser.');
         $this->assertFalse($r->fresh()->is_active);
     }
 

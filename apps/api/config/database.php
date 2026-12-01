@@ -42,6 +42,8 @@ return [
             'busy_timeout' => env('DB_BUSY_TIMEOUT', 10000),
             'journal_mode' => env('DB_JOURNAL_MODE', 'wal'),
             'synchronous' => null,
+            // Transações que escrevem pedem logo o bloqueio (esperam pela vez em vez de falharem a meio).
+            'transaction_mode' => env('DB_TRANSACTION_MODE', 'IMMEDIATE'),
         ],
 
         'mysql' => [

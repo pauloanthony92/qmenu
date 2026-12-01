@@ -48,6 +48,16 @@ watch(
 const previewSrc = computed(() => props.appearance.preview_url);
 
 const save = () => form.put('/aparencia', { preserveScroll: true });
+const confirmingUnpublish = ref(false);
+function unpublish() {
+    if (!confirmingUnpublish.value) {
+        confirmingUnpublish.value = true;
+        setTimeout(() => (confirmingUnpublish.value = false), 4000);
+        return;
+    }
+    confirmingUnpublish.value = false;
+    router.post('/despublicar', { confirm: 'sim' }, { preserveScroll: true });
+}
 const uploadError = ref<string | null>(null);
 function upload(kind: 'logotipo' | 'capa', e: Event) {
     const file = (e.target as HTMLInputElement).files?.[0];
@@ -132,8 +142,14 @@ function upload(kind: 'logotipo' | 'capa', e: Event) {
                     <p v-if="uploadError" class="text-sm font-medium text-qm-danger">{{ uploadError }}</p>
 
                     <div class="flex items-center justify-end gap-3">
-                        <button v-if="appearance.published" type="button" class="mr-auto text-sm font-semibold text-muted-foreground hover:text-qm-danger" @click="router.post('/despublicar', {}, { preserveScroll: true })">
-                            Tirar o site do ar
+                        <button
+                            v-if="appearance.published"
+                            type="button"
+                            class="mr-auto rounded-md px-3 py-1.5 text-sm font-semibold"
+                            :class="confirmingUnpublish ? 'bg-qm-danger-soft text-qm-danger ring-1 ring-inset ring-qm-danger' : 'text-muted-foreground hover:text-qm-danger'"
+                            @click="unpublish"
+                        >
+                            {{ confirmingUnpublish ? 'Confirmar: os clientes deixam de ver o menu' : 'Tirar o site do ar' }}
                         </button>
                         <span v-if="form.isDirty" class="text-sm text-muted-foreground">Alterações por guardar</span>
                         <button type="submit" class="rounded-md bg-primary px-4 py-2.5 font-semibold text-primary-foreground disabled:opacity-60" :disabled="form.processing">

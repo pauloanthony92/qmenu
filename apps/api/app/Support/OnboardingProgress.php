@@ -15,8 +15,8 @@ class OnboardingProgress
     public static function for(Restaurant $r, User $user): array
     {
         $hasHours = $r->openingHours()->exists();
-        $menuDone = ! $r->dishes()->where('is_sample', true)->exists()
-            && $r->dishes()->where('price_cents', '>', 0)->count() >= 3;
+        $samples = $r->dishes()->where('is_sample', true)->orderBy('id')->get()->map(fn ($d) => $d->name['pt'] ?? '')->all();
+        $menuDone = $samples === [] && $r->dishes()->where('is_visible', true)->where('price_cents', '>', 0)->count() >= 3;
         $atTables = $r->service_mode === ServiceMode::Mesa;
 
         $steps = array_values(array_filter([
@@ -30,7 +30,9 @@ class OnboardingProgress
 
         $blockers = array_values(array_filter([
             $user->hasVerifiedEmail() ? null : 'Confirme o seu email.',
-            $menuDone ? null : 'Substitua os pratos de exemplo e tenha pelo menos 3 pratos com preço.',
+            $menuDone ? null : ($samples
+                ? 'Substitua ou apague os pratos de exemplo: '.implode(', ', $samples).'.'
+                : 'Tenha pelo menos 3 pratos visíveis com preço.'),
             $hasHours ? null : 'Indique o horário.',
         ]));
 

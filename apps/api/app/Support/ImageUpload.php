@@ -15,9 +15,38 @@ use RuntimeException;
  */
 class ImageUpload
 {
+    public const MAX_PIXELS = 40_000_000;
+
+    /** Tamanho máximo aceite em KB: o menor entre 8 MB e o limite do PHP (upload_max_filesize). */
+    public static function maxKilobytes(): int
+    {
+        $ini = (string) ini_get('upload_max_filesize');
+        $bytes = (int) $ini * match (strtoupper(substr($ini, -1))) { 'G' => 1024 ** 3, 'M' => 1024 ** 2, 'K' => 1024, default => 1 };
+
+        return (int) min(8192, $bytes > 0 ? intdiv($bytes, 1024) : 8192);
+    }
+
+    public static function rules(): array
+    {
+        return ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:'.self::maxKilobytes()];
+    }
+
+    public static function sizeMessage(): string
+    {
+        return 'Escolha uma imagem JPG, PNG ou WebP até '.str_replace('.', ',', (string) round(self::maxKilobytes() / 1024, 1)).' MB.';
+    }
+
     /** @return array{path: string, width: int, height: int} */
     public function store(UploadedFile $file, int $restaurantId, string $kind): array
     {
+        // Mede antes de abrir: uma imagem enorme esgotaria a memória ao descodificar.
+        $size = @getimagesize($file->getRealPath());
+        if (! $size) {
+            throw new ImageRejected('Não foi possível ler esta imagem. Experimente outra.');
+        }
+        if ($size[0] * $size[1] > self::MAX_PIXELS) {
+            throw new ImageRejected("Esta imagem é demasiado grande ({$size[0]} × {$size[1]}). Use uma até 40 megapíxeis.");
+        }
         $source = @imagecreatefromstring((string) file_get_contents($file->getRealPath()));
         if (! $source) {
             throw new RuntimeException('Não foi possível ler esta imagem.');

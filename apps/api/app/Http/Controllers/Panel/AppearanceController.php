@@ -6,6 +6,7 @@ use App\Enums\Template;
 use App\Http\Controllers\Controller;
 use App\Models\Restaurant;
 use App\Support\CurrentRestaurant;
+use App\Support\ImageRejected;
 use App\Support\ImageUpload;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -89,12 +90,12 @@ class AppearanceController extends Controller
     private function image(Request $request, ImageUpload $images, string $kind, string $done): RedirectResponse
     {
         $r = $this->restaurant();
-        $request->validate(['image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192']], [
-            'image.*' => 'Escolha uma imagem JPG, PNG ou WebP até 8 MB.',
-        ]);
+        $request->validate(['image' => ImageUpload::rules()], ['image.*' => ImageUpload::sizeMessage()]);
 
         try {
             $img = $images->store($request->file('image'), $r->id, $kind);
+        } catch (ImageRejected $e) {
+            return back()->withErrors(['image' => $e->getMessage()]);
         } catch (Throwable) {
             return back()->withErrors(['image' => 'Não foi possível ler esta imagem. Experimente outra.']);
         }
