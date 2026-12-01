@@ -18,12 +18,12 @@ type Billing = {
     simulated: boolean;
 };
 type Invoice = { id: number; period: string; status: 'pending' | 'issued' | 'failed'; number: string | null; url: string | null; total_cents: number };
-const props = defineProps<{ billing: Billing; details: Record<string, string>; invoices: Invoice[] }>();
+const props = defineProps<{ subscription: Billing; details: Record<string, string>; invoices: Invoice[] }>();
 const page = usePage<SharedData>();
 
 const date = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('pt-PT', { day: 'numeric', month: 'long' }) : '');
 const status = computed(() => {
-    const b = props.billing;
+    const b = props.subscription;
     switch (b.state) {
         case 'exempt':
             return { title: 'Isento', text: 'Restaurante de demonstração: não paga mensalidade.', tone: 'ok' };
@@ -80,11 +80,11 @@ const pageErrors = computed(() => page.props.errors as Record<string, string>);
             <header class="border-b border-border pb-4">
                 <h1 class="font-display text-[26px] font-bold tracking-tight">Mensalidade</h1>
                 <p class="text-muted-foreground">
-                    {{ money(billing.price.net) }} + IVA por mês ({{ money(billing.price.total) }} com IVA a {{ billing.vat_rate }}%). Sem fidelização: cancela quando quiser.
+                    {{ money(subscription.price.net) }} + IVA por mês ({{ money(subscription.price.total) }} com IVA a {{ subscription.vat_rate }}%). Sem fidelização: cancela quando quiser.
                 </p>
             </header>
 
-            <p v-if="billing.simulated" class="rounded-md bg-qm-accent-soft px-4 py-3 text-sm">Modo de demonstração: o cartão e as cobranças são simulados.</p>
+            <p v-if="subscription.simulated" class="rounded-md bg-qm-accent-soft px-4 py-3 text-sm">Modo de demonstração: o cartão e as cobranças são simulados.</p>
 
             <section
                 class="grid gap-3 rounded-xl p-5 ring-1 ring-inset"
@@ -93,9 +93,9 @@ const pageErrors = computed(() => page.props.errors as Record<string, string>);
             >
                 <h2 id="h-estado" class="font-display text-[22px] font-bold">{{ status.title }}</h2>
                 <p>{{ status.text }}</p>
-                <div v-if="billing.state !== 'exempt'" class="flex flex-wrap gap-3">
+                <div v-if="subscription.state !== 'exempt'" class="flex flex-wrap gap-3">
                     <button
-                        v-if="!billing.has_card || ['suspended', 'offline'].includes(billing.state)"
+                        v-if="!subscription.has_card || ['suspended', 'offline'].includes(subscription.state)"
                         type="button"
                         class="rounded-md bg-primary px-4 py-2.5 font-semibold text-primary-foreground disabled:opacity-50"
                         :disabled="busy || !detailsComplete"
@@ -103,15 +103,15 @@ const pageErrors = computed(() => page.props.errors as Record<string, string>);
                     >
                         {{ busy ? 'A abrir…' : 'Adicionar cartão' }}
                     </button>
-                    <button v-if="billing.has_card" type="button" class="rounded-md px-4 py-2.5 font-semibold ring-1 ring-inset ring-border hover:bg-secondary" @click="manage">
+                    <button v-if="subscription.has_card" type="button" class="rounded-md px-4 py-2.5 font-semibold ring-1 ring-inset ring-border hover:bg-secondary" @click="manage">
                         Gerir cartão ou cancelar
                     </button>
                 </div>
-                <p v-if="!detailsComplete && billing.state !== 'exempt'" class="text-sm text-muted-foreground">Preencha primeiro os dados de faturação, abaixo.</p>
+                <p v-if="!detailsComplete && subscription.state !== 'exempt'" class="text-sm text-muted-foreground">Preencha primeiro os dados de faturação, abaixo.</p>
                 <p v-if="pageErrors.legal_name && !form.errors.legal_name" class="text-sm font-medium text-qm-danger">{{ pageErrors.legal_name }}</p>
             </section>
 
-            <form v-if="billing.state !== 'exempt'" class="grid gap-4 rounded-xl bg-card p-5 ring-1 ring-inset ring-border" @submit.prevent="saveDetails">
+            <form v-if="subscription.state !== 'exempt'" class="grid gap-4 rounded-xl bg-card p-5 ring-1 ring-inset ring-border" @submit.prevent="saveDetails">
                 <div>
                     <h2 class="font-display text-[22px] font-bold">Dados de faturação</h2>
                     <p class="text-sm text-muted-foreground">Vão na fatura da mensalidade, emitida pela QMenu e enviada por email.</p>

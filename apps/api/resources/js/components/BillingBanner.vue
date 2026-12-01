@@ -12,7 +12,8 @@ const text = computed(() => {
     if (b.state === 'trial') return b.trial_days_left === 0 ? 'O período grátis termina hoje.' : `Faltam ${b.trial_days_left} dias do período grátis.`;
     if (b.state === 'past_due') return 'O pagamento da mensalidade falhou.';
     if (b.state === 'suspended') return 'Mensalidade suspensa: os pedidos estão desligados.';
-    return 'O seu site saiu do ar por falta de pagamento.';
+    if (b.state === 'offline') return 'O seu site saiu do ar por falta de pagamento.';
+    return null;
 });
 </script>
 

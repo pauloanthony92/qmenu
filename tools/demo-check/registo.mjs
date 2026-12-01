@@ -159,6 +159,20 @@ await step('Site público no ar', async () => {
   if (!t.includes('Café Ensaio') || !t.includes('Torrada')) throw new Error('o site público não mostra o menu novo');
 });
 
+await step('Mensalidade: dados de faturação e cartão', async () => {
+  await p.goto(`${PANEL}/mensalidade`, { waitUntil: 'load' });
+  await p.waitForSelector('#b-nome');
+  await until(async () => (await p.evaluate(() => document.body.innerText)).includes('Grátis até'), 'não mostra o período grátis');
+  await p.type('#b-nome', 'Café Ensaio, Lda');
+  await p.type('#b-morada', 'Rua do Ensaio 1');
+  await p.type('#b-cp', '1000-001');
+  await p.type('#b-local', 'Lisboa');
+  await clickText(p, 'Guardar dados');
+  await until(async () => (await p.evaluate(() => document.body.innerText)).includes('Dados de faturação guardados'), 'não guardou os dados');
+  await clickText(p, 'Adicionar cartão');
+  await until(async () => (await p.evaluate(() => document.body.innerText)).includes('Próxima cobrança'), 'o cartão não ficou registado');
+});
+
 await browser.close();
 console.log(errors.length ? `\nFalhas: ${errors.join('; ')}` : '\nRegisto completo: do zero ao menu publicado.');
 process.exit(errors.length ? 1 : 0);

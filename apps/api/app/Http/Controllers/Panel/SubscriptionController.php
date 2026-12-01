@@ -35,7 +35,7 @@ class SubscriptionController extends Controller
         $r = $this->restaurant();
 
         return Inertia::render('restaurant/Subscription', [
-            'billing' => [
+            'subscription' => [
                 'state' => BillingStatus::for($r)->value,
                 'trial_days_left' => BillingStatus::trialDaysLeft($r),
                 'trial_ends_at' => $r->trial_ends_at?->toIso8601String(),

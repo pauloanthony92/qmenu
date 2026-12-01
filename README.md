@@ -89,6 +89,17 @@ O restaurante nasce por publicar, com um menu de exemplo, 12 mesas (se for à me
 
 **Antes do deploy:** sem um serviço de email verdadeiro (`MAIL_MAILER` e `MAIL_FROM_ADDRESS`, por exemplo SMTP ou Resend), nenhum dono consegue confirmar o email e, portanto, publicar. O email de confirmação vai pela fila (`queue:work`). Para aceitar fotos de telemóvel, ponha `upload_max_filesize=10M` e `post_max_size=12M` no PHP; as imagens acima de 40 megapíxeis são recusadas com uma mensagem clara.
 
+## Mensalidade
+
+Cada restaurante tem 14 dias grátis sem cartão; depois paga 19 € + IVA por mês (IVA da região fiscal: Continente 23 %, Madeira 22 %, Açores 16 %). O dono gere tudo em **Mensalidade** no painel: dados de faturação, adicionar cartão (Stripe Checkout; a primeira cobrança só no fim do período grátis), gerir ou cancelar (Portal do Stripe) e ver as faturas.
+
+- Cada fatura paga no Stripe gera uma fatura-recibo no **InvoiceXpress da QMenu**, enviada por email ao dono. Se falhar depois das tentativas, vai um alerta para `QMENU_BILLING_ALERT_EMAIL`.
+- `php artisan qmenu:mensalidades` (a cada hora no `schedule:work`): avisos por email no dia 10 e no último dia; suspende quando o período grátis acaba sem cartão, 7 dias depois de um pagamento falhado, ou no fim do mês pago depois de cancelar.
+- **Suspenso:** o menu continua visível, os pedidos e pagamentos pela QMenu desligam-se e o painel só abre a Mensalidade. **Ao fim de 30 dias suspenso**, o site sai do ar ("Este menu já não está disponível."), com aviso 7 dias antes. Nada é apagado: pagar reativa tudo.
+- Os restaurantes de demonstração (Taberna e Aurora) estão isentos.
+
+Configuração (`.env`): `QMENU_BILLING=fake` (simulado) ou `stripe`; `QMENU_BILLING_STRIPE_PRICE` (preço mensal de 19 € sem IVA), `QMENU_BILLING_TAX_CONTINENTE|MADEIRA|ACORES` (taxas de IVA criadas no Stripe), `QMENU_BILLING_WEBHOOK_SECRET` (endpoint `POST /api/stripe/billing-webhook` com `checkout.session.completed`, `invoice.paid`, `invoice.payment_failed`, `customer.subscription.deleted`), `QMENU_INVOICEXPRESS_ACCOUNT` e `QMENU_INVOICEXPRESS_KEY` (conta da QMenu) e `QMENU_BILLING_ALERT_EMAIL`.
+
 ## Pagamentos e faturação
 
 Em desenvolvimento, `QMENU_PAYMENTS=fake` e `QMENU_INVOICING=fake` (no `.env` da API) simulam o pagamento e a fatura:

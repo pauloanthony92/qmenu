@@ -9,7 +9,7 @@ class TrialEndingSoon extends QMenuMail
 
     protected function title(): string
     {
-        return $this->daysLeft === 0 ? 'O período grátis da QMenu termina hoje' : 'Faltam '.$this->daysLeft.' dias do período grátis da QMenu';
+        return $this->daysLeft <= 1 ? 'O período grátis da QMenu acaba nas próximas 24 horas' : 'Faltam '.$this->daysLeft.' dias do período grátis da QMenu';
     }
 
     protected function paragraphs(): array

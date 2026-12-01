@@ -10,3 +10,4 @@ Artisan::command('inspire', function () {
 // Tarefas da casa (correr `php artisan schedule:work` em desenvolvimento).
 Schedule::command('qmenu:expirar-pagamentos')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('qmenu:fechar-contas')->everyFiveMinutes()->withoutOverlapping();
+Schedule::command('qmenu:mensalidades')->hourly()->withoutOverlapping();

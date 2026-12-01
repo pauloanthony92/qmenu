@@ -50,10 +50,10 @@ class SubscriptionTest extends TestCase
     {
         $this->get('/mensalidade')->assertInertia(fn (Assert $page) => $page
             ->component('restaurant/Subscription')
-            ->where('billing.state', 'trial')
-            ->where('billing.trial_days_left', 14)
-            ->where('billing.price', ['net' => 1900, 'vat' => 437, 'total' => 2337])
-            ->where('billing.simulated', true));
+            ->where('subscription.state', 'trial')
+            ->where('subscription.trial_days_left', 14)
+            ->where('subscription.price', ['net' => 1900, 'vat' => 437, 'total' => 2337])
+            ->where('subscription.simulated', true));
     }
 
     public function test_billing_details_are_required_before_adding_a_card(): void
@@ -99,6 +99,9 @@ class SubscriptionTest extends TestCase
         $this->get('/mensalidade/voltar?simulado=1')->assertRedirect('/mensalidade')->assertSessionHas('success');
 
         $this->assertSame('active', $this->r->fresh()->subscription_status);
+        // Sem aviso no topo: a mensalidade está em dia.
+        $this->get('/mensalidade')->assertInertia(fn (Assert $page) => $page->where('subscription.state', 'active')->where('subscription.has_card', true)->where('billing', null));
+        $this->get('/pedidos/sala')->assertInertia(fn (Assert $page) => $page->where('billing', null));
     }
 
     public function test_banner_appears_from_day_10(): void
