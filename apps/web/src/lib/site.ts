@@ -20,7 +20,7 @@ const FRESH_MS = 60_000;
 const STALE_MS = 24 * 60 * 60_000;
 const NOT_FOUND_MS = 30_000;
 
-type Entry = { site: Site | null; etag: string | null; at: number };
+type Entry = { site: Site | null; etag: string | null; at: number; gone?: boolean };
 
 /**
  * Cache em memória, por domínio. A CDN da Railway não purga por restaurante,
@@ -50,6 +50,11 @@ export async function getPreviewSite(rawHost: string, token: string): Promise<Si
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`API respondeu ${res.status}`);
   return (await res.json()) as Site;
+}
+
+/** O site deste domínio saiu do ar (mensalidade por pagar)? Só depois de getSite. */
+export function isGone(rawHost: string): boolean {
+  return cache.get(normalizeHost(rawHost))?.gone === true;
 }
 
 export async function getSite(rawHost: string): Promise<Site | null> {
@@ -89,8 +94,9 @@ async function fetchSite(host: string, previous?: Entry): Promise<Site | null> {
     cache.set(host, { ...previous, at: Date.now() });
     return previous.site;
   }
-  if (res.status === 404) {
-    cache.set(host, { site: null, etag: null, at: Date.now() });
+  if (res.status === 404 || res.status === 410) {
+    // 410: o restaurante deixou de pagar a mensalidade há 30 dias; o site saiu do ar.
+    cache.set(host, { site: null, etag: null, at: Date.now(), gone: res.status === 410 });
     return null;
   }
   if (!res.ok) throw new Error(`API respondeu ${res.status}`);

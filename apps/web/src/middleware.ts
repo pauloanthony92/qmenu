@@ -1,5 +1,5 @@
 import { defineMiddleware } from 'astro:middleware';
-import { getPreviewSite, getSite } from './lib/site';
+import { getPreviewSite, getSite, isGone } from './lib/site';
 import { pickLocale } from './lib/i18n';
 
 /**
@@ -18,6 +18,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const site = preview ? await getPreviewSite(host, preview) : await getSite(host);
 
   context.locals.site = site;
+  context.locals.gone = !site && !preview && isGone(host);
   context.locals.locale = site
     ? pickLocale(
         site.restaurant.locales,

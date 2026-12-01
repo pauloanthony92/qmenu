@@ -6,6 +6,8 @@ const UI = {
   pt: {
     table: 'Mesa',
     previewBanner: 'Pré-visualização · este menu ainda não está publicado',
+    goneTitle: 'Este menu já não está disponível',
+    goneText: 'O restaurante deixou de usar o menu digital da QMenu. Peça o menu no local.',
     counter: 'Ao balcão',
     openUntil: (t: string) => `Aberto até às ${t}`,
     closedNow: 'Fechado agora',
@@ -140,6 +142,8 @@ const UI = {
   en: {
     table: 'Table',
     previewBanner: 'Preview · this menu is not published yet',
+    goneTitle: 'This menu is no longer available',
+    goneText: 'The restaurant no longer uses the QMenu digital menu. Please ask for the menu on site.',
     counter: 'Counter',
     openUntil: (t: string) => `Open until ${t}`,
     closedNow: 'Closed now',

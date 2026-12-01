@@ -24,6 +24,10 @@ class SiteController extends Controller
         if (! $restaurant) {
             return response()->json(['message' => 'Não existe nenhum restaurante ativo neste endereço.'], 404);
         }
+        // Mensalidade por pagar há 30 dias: o site sai do ar (os dados ficam guardados).
+        if ($restaurant->offline_at !== null && ! is_string($preview)) {
+            return response()->json(['message' => 'Este menu já não está disponível.'], 410);
+        }
 
         // O estado "aberto agora" muda com a hora, por isso entra no ETag ao minuto.
         $etag = '"menu-'.$restaurant->menu_version.'-'.now()->format('YmdHi').'"';

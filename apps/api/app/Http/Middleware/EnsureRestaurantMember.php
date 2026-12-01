@@ -18,6 +18,10 @@ class EnsureRestaurantMember
         if (! $this->current->get()) {
             return Inertia::render('restaurant/NoRestaurant')->toResponse($request)->setStatusCode(403);
         }
+        // Mensalidade suspensa: o painel só mostra a página para regularizar.
+        if (! $this->current->get()->acceptsOrders() && ! $request->is('mensalidade', 'mensalidade/*', 'restaurante/*')) {
+            return redirect('/mensalidade');
+        }
 
         return $next($request);
     }

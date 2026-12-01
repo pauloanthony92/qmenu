@@ -27,7 +27,7 @@ class PlaceOrder
      */
     public function handle(Restaurant $restaurant, array $input): Order
     {
-        if (! $restaurant->ordering_enabled || ! $this->hours->for($restaurant->loadMissing('openingHours'))['is_open']) {
+        if (! $restaurant->ordering_enabled || ! $restaurant->acceptsOrders() || ! $this->hours->for($restaurant->loadMissing('openingHours'))['is_open']) {
             throw ValidationException::withMessages(['ordering' => 'Os pedidos estão fechados neste momento.']);
         }
 

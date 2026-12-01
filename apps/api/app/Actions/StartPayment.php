@@ -28,6 +28,9 @@ class StartPayment
     {
         $restaurant = $session->restaurant;
 
+        if (! $restaurant->acceptsOrders()) {
+            throw ValidationException::withMessages(['method' => 'Os pagamentos pela QMenu estão desligados neste restaurante. Peça a conta ao empregado.']);
+        }
         if ($session->closed_at) {
             throw ValidationException::withMessages(['session' => 'Esta conta já está fechada.']);
         }

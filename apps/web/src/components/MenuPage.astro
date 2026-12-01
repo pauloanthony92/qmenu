@@ -18,7 +18,7 @@ const { site, locale } = Astro.locals;
 const { mesa = null } = Astro.props;
 const t = ui(locale);
 
-if (!site) Astro.response.status = 404;
+if (!site) Astro.response.status = Astro.locals.gone ? 410 : 404;
 
 const host = requestHost(Astro.request);
 const service = site?.restaurant.service;
@@ -76,7 +76,7 @@ const reverb = reverbKey
       )}
     </SiteLayout>
   ) : (
-    <NotFound locale={locale} />
+    <NotFound locale={locale} gone={Astro.locals.gone} />
   )
 }
 

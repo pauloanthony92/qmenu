@@ -47,7 +47,7 @@ class SiteResource extends JsonResource
             ],
             'hours' => $hours,
             'ordering' => [
-                'enabled' => ! $preview && $r->ordering_enabled && $hours['is_open'],
+                'enabled' => ! $preview && $r->ordering_enabled && $r->acceptsOrders() && $hours['is_open'],
                 'payment_methods' => array_values($r->payment_methods),
                 'tip_percentages' => array_values($r->tip_percentages),
                 'split' => ['equal' => $r->split_equal, 'items' => $r->split_items],
