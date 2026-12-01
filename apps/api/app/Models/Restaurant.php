@@ -54,6 +54,11 @@ class Restaurant extends Model
         });
     }
 
+    public function users(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(User::class)->withPivot('role')->withTimestamps();
+    }
+
     public function domains(): HasMany
     {
         return $this->hasMany(Domain::class);

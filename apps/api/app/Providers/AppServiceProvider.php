@@ -20,6 +20,10 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(PaymentGateway::class, fn () => config('qmenu.payments') === 'fake'
             ? new FakeGateway
             : new StripeGateway);
+
+        $this->app->bind(\App\Billing\BillingGateway::class, fn () => config('qmenu.billing.driver') === 'fake'
+            ? new \App\Billing\FakeBillingGateway
+            : new \App\Billing\StripeBillingGateway);
     }
 
     public function boot(): void

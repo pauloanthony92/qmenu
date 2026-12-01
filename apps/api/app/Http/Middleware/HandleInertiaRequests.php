@@ -67,6 +67,20 @@ class HandleInertiaRequests extends Middleware
                     ? OnboardingProgress::for($r, $request->user())
                     : null;
             },
+            // Aviso da mensalidade no topo do painel (só para o dono): fim do período grátis, pagamento em falta, suspensão.
+            'billing' => function () {
+                $current = app(CurrentRestaurant::class);
+                $r = $current->get();
+                if (! $r || $current->role()?->value !== 'owner') {
+                    return null;
+                }
+                $state = \App\Billing\BillingStatus::for($r);
+                $days = \App\Billing\BillingStatus::trialDaysLeft($r);
+                $warn = ($state === \App\Enums\BillingState::Trial && $days !== null && $days <= 4)
+                    || in_array($state, [\App\Enums\BillingState::PastDue, \App\Enums\BillingState::Suspended, \App\Enums\BillingState::Offline], true);
+
+                return $warn ? ['state' => $state->value, 'trial_days_left' => $days] : null;
+            },
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),

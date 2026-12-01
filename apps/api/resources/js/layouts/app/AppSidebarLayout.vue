@@ -3,6 +3,7 @@ import AppContent from '@/components/AppContent.vue';
 import AppShell from '@/components/AppShell.vue';
 import AppSidebar from '@/components/AppSidebar.vue';
 import AppSidebarHeader from '@/components/AppSidebarHeader.vue';
+import BillingBanner from '@/components/BillingBanner.vue';
 import EmailBanner from '@/components/EmailBanner.vue';
 import type { BreadcrumbItemType } from '@/types';
 
@@ -21,6 +22,7 @@ withDefaults(defineProps<Props>(), {
         <AppContent variant="sidebar">
             <AppSidebarHeader :breadcrumbs="breadcrumbs" />
             <EmailBanner />
+            <BillingBanner />
             <slot />
         </AppContent>
     </AppShell>

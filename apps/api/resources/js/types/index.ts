@@ -37,6 +37,7 @@ export interface Onboarding {
 
 export interface SharedData {
     onboarding: Onboarding | null;
+    billing: { state: 'trial' | 'past_due' | 'suspended' | 'offline'; trial_days_left: number | null } | null;
     [key: string]: unknown;
     name: string;
     restaurant: CurrentRestaurant | null;
