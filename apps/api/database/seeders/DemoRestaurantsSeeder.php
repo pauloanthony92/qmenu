@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Storage;
  */
 class DemoRestaurantsSeeder extends Seeder
 {
-    /** Para apresentações: abertos todos os dias, 00:00–23:59 (só o comando qmenu:demo liga isto). */
+    /** Para apresentações: abertos todos os dias, 24 horas (só o comando qmenu:demo liga isto). */
     public bool $allDay = false;
 
     public function run(): void
@@ -128,7 +128,7 @@ class DemoRestaurantsSeeder extends Seeder
     private function openAllDay(Restaurant $r): void
     {
         foreach (range(0, 6) as $day) {
-            $r->openingHours()->create(['weekday' => $day, 'opens' => '00:00', 'closes' => '23:59']);
+            $r->openingHours()->create(['weekday' => $day, 'opens' => '00:00', 'closes' => '00:00']); // 24 horas, sem minuto fechado à meia-noite
         }
     }
 

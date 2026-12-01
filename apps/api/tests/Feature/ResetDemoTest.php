@@ -95,4 +95,14 @@ class ResetDemoTest extends TestCase
 
         $this->assertSame($first, $counts());
     }
+
+    public function test_demo_restaurants_never_close_not_even_at_midnight(): void
+    {
+        $this->artisan('qmenu:demo')->assertSuccessful();
+        $taberna = Restaurant::where('slug', 'taberna')->with('openingHours')->first();
+
+        foreach (['2026-11-30 23:59:30', '2026-12-01 00:00:00', '2026-12-01 12:00'] as $at) {
+            $this->assertTrue(app(OpeningStatus::class)->for($taberna, CarbonImmutable::parse($at, 'Europe/Lisbon'))['is_open'], "fechado às {$at}");
+        }
+    }
 }

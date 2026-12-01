@@ -37,8 +37,10 @@ return [
             'database' => env('DB_DATABASE', database_path('database.sqlite')),
             'prefix' => '',
             'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
-            'busy_timeout' => null,
-            'journal_mode' => null,
+            // Em desenvolvimento, o servidor, a fila, o agendador e o qmenu:demo escrevem ao mesmo tempo:
+            // esperar pelo bloqueio (e WAL) em vez de falhar com "database is locked".
+            'busy_timeout' => env('DB_BUSY_TIMEOUT', 10000),
+            'journal_mode' => env('DB_JOURNAL_MODE', 'wal'),
             'synchronous' => null,
         ],
 
