@@ -102,4 +102,14 @@ Route::middleware('super-admin')->prefix('admin')->name('admin.')->group(functio
     Route::get('restaurantes', [\App\Http\Controllers\Admin\RestaurantsController::class, 'index'])->name('restaurants');
     Route::get('restaurantes/{restaurant}', [\App\Http\Controllers\Admin\RestaurantsController::class, 'show'])->name('restaurant');
     Route::get('registo', [\App\Http\Controllers\Admin\RestaurantsController::class, 'log'])->name('log');
+    Route::post('restaurantes/{restaurant}/suspender', [\App\Http\Controllers\Admin\ActionsController::class, 'suspend'])->name('restaurant.suspend');
+    Route::post('restaurantes/{restaurant}/reativar', [\App\Http\Controllers\Admin\ActionsController::class, 'reactivate'])->name('restaurant.reactivate');
+    Route::post('restaurantes/{restaurant}/tirar-do-ar', [\App\Http\Controllers\Admin\ActionsController::class, 'offline'])->name('restaurant.offline');
+    Route::post('restaurantes/{restaurant}/repor-no-ar', [\App\Http\Controllers\Admin\ActionsController::class, 'online'])->name('restaurant.online');
+    Route::post('restaurantes/{restaurant}/dias-gratis', [\App\Http\Controllers\Admin\ActionsController::class, 'extendTrial'])->name('restaurant.extend-trial');
+    Route::post('restaurantes/{restaurant}/isentar', [\App\Http\Controllers\Admin\ActionsController::class, 'exempt'])->name('restaurant.exempt');
+    Route::post('restaurantes/{restaurant}/retirar-isencao', [\App\Http\Controllers\Admin\ActionsController::class, 'unexempt'])->name('restaurant.unexempt');
+    Route::post('faturas/{invoice}/emitida', [\App\Http\Controllers\Admin\ActionsController::class, 'invoiceIssued'])->name('invoice.issued');
+    Route::post('pessoas/{user}/bloquear', [\App\Http\Controllers\Admin\ActionsController::class, 'block'])->name('user.block');
+    Route::post('pessoas/{user}/desbloquear', [\App\Http\Controllers\Admin\ActionsController::class, 'unblock'])->name('user.unblock');
 });
