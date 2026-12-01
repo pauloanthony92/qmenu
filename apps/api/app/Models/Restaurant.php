@@ -27,6 +27,11 @@ class Restaurant extends Model
             'split_equal' => 'boolean',
             'split_items' => 'boolean',
             'is_active' => 'boolean',
+            'trial_ends_at' => 'datetime',
+            'appearance_saved_at' => 'datetime',
+            'qr_printed_at' => 'datetime',
+            'pay_at_waiter_chosen_at' => 'datetime',
+            'published_at' => 'datetime',
             'stripe_charges_enabled' => 'boolean',
             'invoicing_api_key' => 'encrypted',
         ];

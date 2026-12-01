@@ -12,13 +12,13 @@ use Inertia\Inertia;
 Route::redirect('/', '/pedidos/sala')->name('home');
 
 // Depois de entrar, o painel abre nos pedidos ao vivo.
-Route::redirect('dashboard', '/pedidos/sala')->middleware(['auth', 'verified'])->name('dashboard');
+Route::redirect('dashboard', '/pedidos/sala')->middleware(['auth'])->name('dashboard');
 
 // Painel do restaurante
 Route::post('restaurante/{restaurant}', SwitchRestaurantController::class)
-    ->middleware(['auth', 'verified'])->whereNumber('restaurant')->name('panel.switch-restaurant');
+    ->middleware(['auth'])->whereNumber('restaurant')->name('panel.switch-restaurant');
 
-Route::middleware(['auth', 'verified', 'restaurant'])->prefix('pedidos')->name('orders.')->group(function () {
+Route::middleware(['auth', 'restaurant'])->prefix('pedidos')->name('orders.')->group(function () {
     Route::redirect('/', '/pedidos/sala');
     Route::get('sala', [LiveOrdersController::class, 'floor'])->name('floor');
     Route::get('cozinha', [LiveOrdersController::class, 'kitchen'])->name('kitchen');
@@ -26,7 +26,7 @@ Route::middleware(['auth', 'verified', 'restaurant'])->prefix('pedidos')->name('
     Route::post('contas/{session}/fechar', [LiveOrdersController::class, 'closeTable'])->name('close-table');
 });
 
-Route::middleware(['auth', 'verified', 'restaurant'])->prefix('menu')->name('menu.')->group(function () {
+Route::middleware(['auth', 'restaurant'])->prefix('menu')->name('menu.')->group(function () {
     Route::get('/', [MenuController::class, 'index'])->name('index');
     Route::post('pratos', [MenuController::class, 'store'])->name('dishes.store');
     Route::put('pratos/{dish}', [MenuController::class, 'update'])->name('dishes.update');
@@ -35,7 +35,7 @@ Route::middleware(['auth', 'verified', 'restaurant'])->prefix('menu')->name('men
     Route::delete('pratos/{dish}/foto', [MenuController::class, 'deletePhoto'])->name('dishes.photo.delete');
 });
 
-Route::middleware(['auth', 'verified', 'restaurant'])->prefix('mesas')->name('tables.')->group(function () {
+Route::middleware(['auth', 'restaurant'])->prefix('mesas')->name('tables.')->group(function () {
     Route::get('/', [TablesController::class, 'index'])->name('index');
     Route::get('imprimir', [TablesController::class, 'print'])->name('print');
     Route::post('/', [TablesController::class, 'store'])->name('store');
@@ -43,7 +43,7 @@ Route::middleware(['auth', 'verified', 'restaurant'])->prefix('mesas')->name('ta
     Route::post('{table}/trocar-qr', [TablesController::class, 'rotate'])->name('rotate');
 });
 
-Route::middleware(['auth', 'verified', 'restaurant'])->prefix('pagamentos')->name('settings.payments')->group(function () {
+Route::middleware(['auth', 'restaurant'])->prefix('pagamentos')->name('settings.payments')->group(function () {
     Route::get('/', [PaymentSettingsController::class, 'show']);
     Route::match(['get', 'post'], 'stripe', [PaymentSettingsController::class, 'connectStripe'])->name('.stripe');
     Route::get('stripe/regresso', [PaymentSettingsController::class, 'stripeReturn'])->name('.stripe-return');

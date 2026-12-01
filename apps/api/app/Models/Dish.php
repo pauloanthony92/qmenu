@@ -22,6 +22,7 @@ class Dish extends Model
             'allergens' => 'array',
             'tag' => DishTag::class,
             'sold_out' => 'boolean',
+            'is_sample' => 'boolean',
             'is_visible' => 'boolean',
         ];
     }
