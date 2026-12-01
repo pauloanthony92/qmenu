@@ -50,6 +50,12 @@ class LoginRequest extends FormRequest
             ]);
         }
 
+        // Conta bloqueada pela QMenu: não entra.
+        if (Auth::user()?->isBlocked()) {
+            Auth::guard('web')->logout();
+            throw ValidationException::withMessages(['email' => 'Esta conta está bloqueada. Contacte a QMenu.']);
+        }
+
         RateLimiter::clear($this->throttleKey());
     }
 

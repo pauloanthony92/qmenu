@@ -67,4 +67,9 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         $this->notify(new \App\Notifications\VerifyEmailPt);
     }
+
+    public function isBlocked(): bool
+    {
+        return $this->blocked_at !== null;
+    }
 }
