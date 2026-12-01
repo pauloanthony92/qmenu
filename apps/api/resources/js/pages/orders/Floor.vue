@@ -9,12 +9,33 @@ import { ref } from 'vue';
 
 defineProps<{
     service: 'mesa' | 'balcao';
+    calls: { id: number; table: string; created_at: string }[];
     tables: FloorTable[];
     ready: LiveOrder[];
     kpis: { open_tables: number; total_tables: number; in_kitchen: number; open_cents: number; sales_today_cents: number };
 }>();
 
-const { now } = useLiveOrders();
+// Chamada nova: um toque curto e vibração (no telemóvel), para a equipa reparar.
+function ring() {
+    try {
+        const ctx = new AudioContext();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.frequency.value = 880;
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.6);
+    } catch {}
+    navigator.vibrate?.([200, 100, 200]);
+}
+const { now } = useLiveOrders(undefined, ring);
+const answering = ref<number | null>(null);
+function answer(id: number) {
+    answering.value = id;
+    router.post(`/pedidos/chamadas/${id}/atendido`, {}, { preserveScroll: true, onFinish: () => (answering.value = null) });
+}
 
 const STATE = {
     free: { label: 'Livre', pill: 'bg-secondary text-foreground', bar: 'bg-transparent' },
@@ -48,6 +69,29 @@ function closeTable(t: FloorTable) {
         <div class="flex flex-col gap-6 p-4 md:p-6">
             <FirstStepsCard />
             <LiveHeader current="sala" />
+
+            <section v-if="calls.length" class="grid gap-2" aria-labelledby="chamadas-titulo" aria-live="polite">
+                <h2 id="chamadas-titulo" class="sr-only">Chamadas dos clientes</h2>
+                <div
+                    v-for="c in calls"
+                    :key="c.id"
+                    class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-qm-accent-soft px-4 py-3 ring-1 ring-inset ring-qm-accent"
+                    role="alert"
+                >
+                    <span class="font-semibold text-qm-accent-text">
+                        <b class="font-display text-lg">Mesa {{ c.table }}</b> chama o empregado
+                        <span class="font-normal">· {{ since(c.created_at, now) }}</span>
+                    </span>
+                    <button
+                        type="button"
+                        class="min-h-11 rounded-md bg-primary px-4 font-semibold text-primary-foreground disabled:opacity-60"
+                        :disabled="answering === c.id"
+                        @click="answer(c.id)"
+                    >
+                        Atendido
+                    </button>
+                </div>
+            </section>
 
             <section class="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Resumo de hoje">
                 <div class="grid gap-1 rounded-xl bg-card px-4 py-3.5 ring-1 ring-inset ring-border">

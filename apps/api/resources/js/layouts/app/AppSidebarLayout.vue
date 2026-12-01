@@ -5,6 +5,7 @@ import AppSidebar from '@/components/AppSidebar.vue';
 import AppSidebarHeader from '@/components/AppSidebarHeader.vue';
 import BillingBanner from '@/components/BillingBanner.vue';
 import EmailBanner from '@/components/EmailBanner.vue';
+import MobileBottomNav from '@/components/MobileBottomNav.vue';
 import type { BreadcrumbItemType } from '@/types';
 
 interface Props {
@@ -24,6 +25,9 @@ withDefaults(defineProps<Props>(), {
             <EmailBanner />
             <BillingBanner />
             <slot />
+            <!-- Espaço para o menu inferior no telemóvel -->
+            <div class="h-20 md:hidden" aria-hidden="true"></div>
+            <MobileBottomNav />
         </AppContent>
     </AppShell>
 </template>

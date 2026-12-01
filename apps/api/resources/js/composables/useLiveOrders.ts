@@ -7,7 +7,7 @@ import { onBeforeUnmount, onMounted, ref } from 'vue';
  * Mantém a Sala e a Cozinha atualizadas: ouve o canal privado do restaurante (Reverb)
  * e recarrega só os dados da página. Se o WebSocket falhar, recarrega a cada 20 segundos.
  */
-export function useLiveOrders(onNewOrder?: () => void) {
+export function useLiveOrders(onNewOrder?: () => void, onWaiterCall?: () => void) {
     const page = usePage<SharedData>();
     const now = ref(Date.now());
     let clock: ReturnType<typeof setInterval> | undefined;
@@ -17,11 +17,16 @@ export function useLiveOrders(onNewOrder?: () => void) {
 
     const restaurantId = page.props.restaurant?.id;
     if (restaurantId) {
-        useEcho<{ order?: unknown }>(`restaurants.${restaurantId}.orders`, ['.order.placed', '.order.status', '.table.closed'], (payload) => {
-            reload();
-            // Só o evento de pedido novo traz o pedido completo.
-            if (payload?.order) onNewOrder?.();
-        });
+        useEcho<{ order?: unknown; call?: { table?: string } }>(
+            `restaurants.${restaurantId}.orders`,
+            ['.order.placed', '.order.status', '.table.closed', '.waiter.called', '.waiter.answered'],
+            (payload) => {
+                reload();
+                // Só o evento de pedido novo traz o pedido completo; só a chamada nova traz a mesa.
+                if (payload?.order) onNewOrder?.();
+                if (payload?.call?.table) onWaiterCall?.();
+            },
+        );
     }
 
     onMounted(() => {
