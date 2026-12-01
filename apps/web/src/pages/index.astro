@@ -1,6 +1,48 @@
 ---
-// Página do restaurante (sem mesa): taberna.qmenu.pt ou o domínio próprio.
+// Domínio principal (qmenu.pt): página pública da QMenu. Noutro domínio: o menu do restaurante.
 import MenuPage from '../components/MenuPage.astro';
+import Benefits from '../components/landing/Benefits.astro';
+import DemoForm from '../components/landing/DemoForm.astro';
+import Hero from '../components/landing/Hero.astro';
+import HowItWorks from '../components/landing/HowItWorks.astro';
+import LandingFooter from '../components/landing/LandingFooter.astro';
+import Pricing from '../components/landing/Pricing.astro';
+import LandingLayout from '../layouts/LandingLayout.astro';
+import { readDemoForm, submitDemoRequest, type DemoValues } from '../lib/landing';
+
+const landing = Astro.locals.landing === true;
+let values: Partial<DemoValues> = {};
+let errors: Partial<Record<string, string>> = {};
+let message: string | undefined;
+
+if (landing && Astro.request.method === 'POST') {
+  values = readDemoForm(await Astro.request.formData());
+  const result = await submitDemoRequest(values as DemoValues, Astro.request, Astro.clientAddress);
+  if (result.ok) return Astro.redirect('/?enviado=1#pedir', 303);
+  errors = result.errors;
+  message = result.message ?? (Object.keys(errors).length ? 'Corrija os campos assinalados.' : undefined);
+  Astro.response.status = 422;
+}
+if (landing) Astro.response.headers.set('Cache-Control', 'no-store');
+const sent = Astro.url.searchParams.get('enviado') === '1';
 ---
 
-<MenuPage />
+{
+  landing ? (
+    <LandingLayout
+      title="QMenu — Menu digital, pedidos à mesa e pagamento"
+      description="O cliente lê o QR code, pede e paga no telemóvel. A cozinha recebe o pedido na hora. Peça uma apresentação para o seu restaurante."
+    >
+      <Hero />
+      <main>
+        <HowItWorks />
+        <Benefits />
+        <Pricing />
+        <DemoForm sent={sent} values={values} errors={errors} message={message} />
+      </main>
+      <LandingFooter />
+    </LandingLayout>
+  ) : (
+    <MenuPage />
+  )
+}

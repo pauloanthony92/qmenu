@@ -1,0 +1,107 @@
+---
+// "Pedir apresentação": formulário HTML normal (sem JavaScript); a página trata o envio.
+import { TABLES, type DemoValues } from '../../lib/landing';
+
+interface Props {
+  sent: boolean;
+  values?: Partial<DemoValues>;
+  errors?: Partial<Record<string, string>>;
+  message?: string;
+}
+const { sent, values = {}, errors = {}, message } = Astro.props;
+const field = 'min-h-[46px] w-full rounded-[10px] border-[1.5px] bg-white px-3 text-base text-[#24231F]';
+const border = (k: string) => (errors[k] ? 'border-[#A3301F]' : 'border-[#D9CBB3]');
+const label = 'flex flex-col gap-1.5 text-sm font-semibold';
+const err = 'text-sm font-medium text-[#A3301F]';
+---
+
+<section id="pedir" class="scroll-mt-0 bg-[#173F35] text-[#F5EBDA]">
+  <div class="mx-auto grid max-w-[1200px] items-start gap-14 px-4 py-[88px] sm:px-6 lg:grid-cols-2">
+    <div class="flex flex-col gap-[18px]">
+      <span class="text-[13px] font-bold uppercase tracking-[0.06em] text-[#E9A06F]">Pedir apresentação</span>
+      <h2 class="landing-display m-0 text-[clamp(32px,3.8vw,48px)] font-bold leading-[1.06]">Vamos ver se a QMenu faz sentido para o seu restaurante.</h2>
+      <p class="m-0 text-[17px] leading-relaxed text-[#E3D8C5]">Deixe os seus dados. Entramos em contacto para marcar uma apresentação e mostrar a QMenu com o seu menu.</p>
+      <ol class="m-0 mt-2 flex list-none flex-col gap-3.5 p-0 text-base">
+        {
+          ['Recebemos o seu pedido', 'Marcamos a apresentação consigo', 'Se fizer sentido, recebe o convite para entrar'].map((t, i) => (
+            <li class="flex items-center gap-3">
+              <span class="grid h-[30px] w-[30px] flex-none place-items-center rounded-full border-[1.5px] border-[#E9A06F] text-sm font-bold text-[#E9A06F]">{i + 1}</span>
+              {t}
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+
+    <div class="rounded-[22px] bg-[#FAF4EA] p-6 text-[#24231F] shadow-[0_24px_50px_rgba(0,0,0,0.25)] sm:p-9">
+      {
+        sent ? (
+          <div role="status" class="flex flex-col items-start gap-3.5 py-6">
+            <span aria-hidden="true" class="grid h-[52px] w-[52px] place-items-center rounded-full bg-[#DCE9E2] text-[#2F6B48]">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+            </span>
+            <h3 class="landing-display m-0 text-[28px] font-bold text-[#173F35]">Pedido recebido. Obrigado!</h3>
+            <p class="m-0 text-base leading-relaxed text-[#5E5A52]">Vamos entrar em contacto nos próximos dias úteis para marcar a apresentação.</p>
+            <a href="/#pedir" class="inline-flex min-h-11 items-center rounded-[10px] border-[1.5px] border-[#D9CBB3] px-4 font-semibold text-[#24231F] no-underline hover:bg-white">Enviar outro pedido</a>
+          </div>
+        ) : (
+          <form method="post" action="/#pedir" class="grid gap-4 sm:grid-cols-2">
+            {message && (
+              <p role="alert" class="m-0 rounded-[10px] bg-[#F2D4CE] px-4 py-3 text-sm font-medium text-[#A3301F] sm:col-span-2">{message}</p>
+            )}
+            <label class={label} for="pedir-nome">
+              Nome
+              <input id="pedir-nome" name="name" required autocomplete="name" maxlength="120" value={values.name} class:list={[field, border('name')]} aria-invalid={errors.name ? 'true' : undefined} aria-describedby={errors.name ? 'erro-name' : undefined} />
+              {errors.name && <span id="erro-name" class={err}>{errors.name}</span>}
+            </label>
+            <label class={label} for="pedir-restaurante">
+              Restaurante
+              <input id="pedir-restaurante" name="restaurant" required autocomplete="organization" maxlength="120" value={values.restaurant} class:list={[field, border('restaurant')]} aria-invalid={errors.restaurant ? 'true' : undefined} aria-describedby={errors.restaurant ? 'erro-restaurant' : undefined} />
+              {errors.restaurant && <span id="erro-restaurant" class={err}>{errors.restaurant}</span>}
+            </label>
+            <label class={label} for="pedir-email">
+              Email
+              <input id="pedir-email" name="email" type="email" required autocomplete="email" maxlength="255" value={values.email} class:list={[field, border('email')]} aria-invalid={errors.email ? 'true' : undefined} aria-describedby={errors.email ? 'erro-email' : undefined} />
+              {errors.email && <span id="erro-email" class={err}>{errors.email}</span>}
+            </label>
+            <label class={label} for="pedir-telemovel">
+              Telemóvel
+              <input id="pedir-telemovel" name="phone" type="tel" required autocomplete="tel" maxlength="30" placeholder="9xx xxx xxx" value={values.phone} class:list={[field, border('phone')]} aria-invalid={errors.phone ? 'true' : undefined} aria-describedby={errors.phone ? 'erro-phone' : undefined} />
+              {errors.phone && <span id="erro-phone" class={err}>{errors.phone}</span>}
+            </label>
+            <label class={label} for="pedir-cidade">
+              Cidade
+              <input id="pedir-cidade" name="city" required autocomplete="address-level2" maxlength="120" value={values.city} class:list={[field, border('city')]} aria-invalid={errors.city ? 'true' : undefined} aria-describedby={errors.city ? 'erro-city' : undefined} />
+              {errors.city && <span id="erro-city" class={err}>{errors.city}</span>}
+            </label>
+            <label class={label} for="pedir-mesas">
+              Nº de mesas
+              <select id="pedir-mesas" name="tables" required class:list={[field, border('tables')]} aria-invalid={errors.tables ? 'true' : undefined} aria-describedby={errors.tables ? 'erro-tables' : undefined}>
+                <option value="">Escolha</option>
+                {TABLES.map(([v, l]) => <option value={v} selected={values.tables === v}>{l}</option>)}
+              </select>
+              {errors.tables && <span id="erro-tables" class={err}>{errors.tables}</span>}
+            </label>
+            <label class:list={[label, 'sm:col-span-2']} for="pedir-mensagem">
+              <span>Mensagem <span class="font-normal text-[#5E5A52]">(opcional)</span></span>
+              <textarea id="pedir-mensagem" name="message" rows="4" maxlength="2000" placeholder="Conte-nos um pouco sobre o seu restaurante" class:list={['w-full resize-y rounded-[10px] border-[1.5px] bg-white px-3 py-2.5 text-base text-[#24231F]', border('message')]}>{values.message}</textarea>
+              {errors.message && <span class={err}>{errors.message}</span>}
+            </label>
+            <div class="absolute -left-[9999px]" aria-hidden="true">
+              <label for="pedir-website">Não preencher</label>
+              <input id="pedir-website" name="website" tabindex="-1" autocomplete="off" />
+            </div>
+            <div class="flex flex-col gap-2.5 pt-1 sm:col-span-2">
+              <button type="submit" class="min-h-[52px] rounded-xl border-0 bg-[#D97736] text-[17px] font-bold text-[#24231F] hover:bg-[#E08A50]">Pedir apresentação</button>
+              <p class="m-0 text-[13px] text-[#5E5A52]">
+                Usamos estes dados só para o contactar sobre a QMenu. <a href="/privacidade" class="text-[#173F35] underline">Privacidade</a>
+              </p>
+            </div>
+          </form>
+        )
+      }
+    </div>
+  </div>
+</section>

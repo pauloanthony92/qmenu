@@ -1,0 +1,18 @@
+---
+// Rodapé da página pública.
+import { env } from '../../lib/site';
+
+const app = env('QMENU_APP_URL', 'https://app.qmenu.pt');
+---
+
+<footer class="bg-[#24231F] text-[#E3D8C5]">
+  <div class="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-5 px-4 py-10 sm:px-6">
+    <a href="/" aria-label="QMenu, início"><img src="/landing/qmenu-logo-branco.svg" alt="QMenu" width="106" height="26" class="block h-[26px] w-auto" /></a>
+    <nav aria-label="Rodapé" class="flex flex-wrap gap-x-7 gap-y-2 text-[15px]">
+      <a href="mailto:ajuda@qmenu.pt" class="text-[#E3D8C5]">ajuda@qmenu.pt</a>
+      <a href="/privacidade" class="text-[#E3D8C5]">Privacidade</a>
+      <a href={app} class="font-semibold text-[#F5EBDA]">Entrar (clientes)</a>
+    </nav>
+    <p class="m-0 w-full text-[13px] text-[#A49C8C]">© 2026 QMenu</p>
+  </div>
+</footer>
