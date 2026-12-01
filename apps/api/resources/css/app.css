@@ -53,6 +53,26 @@ html {
         --qm-danger-soft: #F2D4CE;
     }
 
+    /* Superfície verde da marca (cartão dos ecrãs de acesso): os tokens passam a texto creme sobre verde. */
+    .qm-on-green {
+        --background: 164 38% 22%;
+        --foreground: 35 54.5% 91.4%;
+        --card: 164 42% 20%;
+        --card-foreground: 35 54.5% 91.4%;
+        --primary: 24 68.2% 53.1%;
+        --primary-foreground: 45 7.7% 13%;
+        --secondary: 164 25% 30%;
+        --secondary-foreground: 35 54.5% 91.4%;
+        --muted-foreground: 35 30% 78%;
+        --border: 164 25% 34%;
+        --input: 164 25% 40%;
+        --ring: 24 68.2% 60%;
+        --qm-danger: #F6B3A6;
+        --qm-success: #A8D8BE;
+        --qm-success-soft: #1F5244;
+        color: hsl(var(--foreground));
+    }
+
     .dark {
         --background: 45 7.7% 10.2%;
         --foreground: 35 54.5% 91.4%;

@@ -12,13 +12,13 @@ const STEPS = ['Conta', 'Restaurante', 'Horário'];
 </script>
 
 <template>
-    <div class="relative grid min-h-svh place-items-center bg-background px-4 py-10 text-foreground">
-        <!-- Fundo: sala de restaurante a 80% sobre o creme da marca -->
+    <div class="relative grid min-h-svh place-items-center bg-primary px-4 py-10 text-foreground">
+        <!-- Fundo: sala de restaurante a 80% sobre o verde da marca -->
         <img src="/images/restaurante.webp" alt="" aria-hidden="true" class="pointer-events-none fixed inset-0 size-full object-cover opacity-80" />
 
-        <main class="relative grid w-full max-w-md gap-7 rounded-2xl bg-card/95 p-6 shadow-2xl ring-1 ring-border backdrop-blur-sm sm:p-8">
+        <main class="qm-on-green relative grid w-full max-w-md gap-7 rounded-2xl bg-[#173F35]/95 p-6 shadow-2xl ring-1 ring-white/10 backdrop-blur-sm sm:p-8">
             <Link :href="route('home')" class="justify-self-center" aria-label="QMenu">
-                <img src="/images/qmenu-logo.svg" alt="QMenu" width="196" height="48" class="h-12 w-auto" />
+                <img src="/images/qmenu-logo-branco.svg" alt="QMenu" width="196" height="48" class="h-12 w-auto" />
             </Link>
 
             <ol v-if="step" class="grid grid-cols-3 gap-2" aria-label="Passos do registo">
