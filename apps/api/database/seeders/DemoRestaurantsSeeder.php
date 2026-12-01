@@ -26,6 +26,9 @@ class DemoRestaurantsSeeder extends Seeder
     {
         $r = Restaurant::updateOrCreate(['slug' => 'taberna'], [
             'name' => 'Taberna do Largo',
+            'is_active' => true,
+            'published_at' => now(),
+            'trial_ends_at' => null,
             'template' => 'moderno',
             'service_mode' => 'mesa',
             'brand_primary' => '#173F35',
@@ -80,6 +83,9 @@ class DemoRestaurantsSeeder extends Seeder
     {
         $r = Restaurant::updateOrCreate(['slug' => 'aurora'], [
             'name' => 'Pastelaria Aurora',
+            'is_active' => true,
+            'published_at' => now(),
+            'trial_ends_at' => null,
             'template' => 'minimal',
             'service_mode' => 'balcao',
             'brand_primary' => '#2B3A67',

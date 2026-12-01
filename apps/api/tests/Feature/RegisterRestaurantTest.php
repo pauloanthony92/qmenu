@@ -6,7 +6,9 @@ use App\Models\Restaurant;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Database\Seeders\DemoRestaurantsSeeder;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -96,5 +98,39 @@ class RegisterRestaurantTest extends TestCase
     public function test_guests_cannot_create_restaurants(): void
     {
         $this->post('/registo/restaurante', $this->form())->assertRedirect('/login');
+    }
+
+    public function test_existing_user_creates_a_second_restaurant(): void
+    {
+        $owner = User::factory()->create();
+        $owner->restaurants()->attach(Restaurant::where('slug', 'taberna')->value('id'), ['role' => 'owner']);
+
+        $this->actingAs($owner)->get('/registo/restaurante')->assertInertia(fn ($page) => $page->where('first', false));
+        $this->actingAs($owner)->post('/registo/restaurante', $this->form())->assertRedirect('/primeiros-passos');
+
+        $this->assertSame(2, $owner->restaurants()->count());
+        $this->actingAs($owner)->get('/pedidos/sala')->assertInertia(fn ($page) => $page->where('restaurant.name', 'Tasca do Zé'));
+    }
+
+    public function test_demo_restaurants_are_published_and_have_no_trial(): void
+    {
+        $taberna = Restaurant::where('slug', 'taberna')->first();
+
+        $this->assertNotNull($taberna->published_at);
+        $this->assertNull($taberna->trial_ends_at);
+    }
+
+    public function test_confirmation_email_is_in_portuguese(): void
+    {
+        Notification::fake();
+
+        $this->post('/register', ['name' => 'Zé', 'email' => 'ze@tasca.pt', 'password' => 'password', 'password_confirmation' => 'password']);
+
+        $user = User::where('email', 'ze@tasca.pt')->first();
+        Notification::assertSentTo($user, VerifyEmail::class, function (VerifyEmail $n) use ($user) {
+            $mail = $n->toMail($user);
+
+            return $mail->subject === 'Confirme o seu email na QMenu' && $mail->actionText === 'Confirmar email';
+        });
     }
 }

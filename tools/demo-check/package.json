@@ -4,7 +4,8 @@
   "type": "module",
   "description": "Guião automático da demonstração da QMenu (Chrome via puppeteer-core).",
   "scripts": {
-    "start": "node run.mjs"
+    "start": "node run.mjs",
+    "registo": "node registo.mjs"
   },
   "dependencies": {
     "jsqr": "1.4.0",

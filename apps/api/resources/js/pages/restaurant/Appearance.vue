@@ -95,7 +95,7 @@ function upload(kind: 'logotipo' | 'capa', e: Event) {
                                 <input :id="key" v-model="form[key]" maxlength="7" class="min-h-11 w-28 rounded-md border-[1.5px] border-input bg-background px-3 font-mono uppercase" />
                             </div>
                             <p v-if="form.errors[key]" class="text-sm font-medium text-qm-danger">{{ form.errors[key] }}</p>
-                            <p v-else-if="lowContrast(form[key])" class="text-sm text-qm-danger">Pouco contraste com o fundo: o texto pode ficar difícil de ler.</p>
+                            <p v-else-if="key === 'brand_primary' && lowContrast(form[key])" class="text-sm text-qm-danger">Pouco contraste com o fundo: o texto pode ficar difícil de ler.</p>
                         </div>
                     </div>
 

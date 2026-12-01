@@ -77,6 +77,16 @@ A demonstração usa a Taberna do Largo (à mesa) e a Pastelaria Aurora (ao balc
 
    Cada passo sai com ✓ ou ✗ e o motivo; as capturas ficam em `tools/demo-check/capturas/`. Para outro Chrome: `CHROME_PATH=...`. O guião corre `qmenu:demo` no início e no fim deixa dados do ensaio: volte a correr `php artisan qmenu:demo` antes de apresentar.
 
+## Registo de restaurantes
+
+Um dono inscreve-se sozinho em `http://localhost:8000/register`:
+
+1. **Conta** (nome, email, palavra-passe). Recebe um email para confirmar (em desenvolvimento, `MAIL_MAILER=log`: a ligação fica em `storage/logs/laravel.log`).
+2. **Restaurante**: nome, à mesa ou ao balcão, endereço `nome.qmenu.pt` (verificado ao vivo), NIF, morada, idiomas.
+3. **Horário**.
+
+O restaurante nasce por publicar, com um menu de exemplo, 12 mesas (se for à mesa) e 14 dias grátis. O painel mostra os **Primeiros passos** (menu, aparência, mesas e QR, pagamentos) e o botão **Publicar**, que exige email confirmado, os pratos de exemplo substituídos (pelo menos 3 com preço) e horário. Antes de publicar, o site só abre com o endereço de pré-visualização (`?preview=…`, na página Aparência). Quem já tem conta cria outro restaurante no seletor de restaurante ("Novo restaurante"). Ensaio automático do registo completo (do zero ao menu publicado): `cd tools/demo-check && npm run registo`.
+
 ## Pagamentos e faturação
 
 Em desenvolvimento, `QMENU_PAYMENTS=fake` e `QMENU_INVOICING=fake` (no `.env` da API) simulam o pagamento e a fatura:
