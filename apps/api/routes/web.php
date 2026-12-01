@@ -42,6 +42,10 @@ Route::middleware(['auth', 'restaurant'])->group(function () {
     Route::post('pagamentos/empregado', [OnboardingController::class, 'payAtWaiter'])->name('onboarding.pay-at-waiter');
     Route::get('redes', [\App\Http\Controllers\Panel\SocialController::class, 'edit'])->name('social.edit');
     Route::put('redes', [\App\Http\Controllers\Panel\SocialController::class, 'update'])->name('social.update');
+    Route::get('clientes-whatsapp', [\App\Http\Controllers\Panel\WhatsappContactsController::class, 'index'])->name('whatsapp.index');
+    Route::get('clientes-whatsapp/exportar', [\App\Http\Controllers\Panel\WhatsappContactsController::class, 'export'])->name('whatsapp.export');
+    Route::post('clientes-whatsapp/{contact}/cancelou', [\App\Http\Controllers\Panel\WhatsappContactsController::class, 'unsubscribe'])->whereNumber('contact')->name('whatsapp.unsubscribe');
+    Route::delete('clientes-whatsapp/{contact}', [\App\Http\Controllers\Panel\WhatsappContactsController::class, 'destroy'])->whereNumber('contact')->name('whatsapp.destroy');
     Route::get('aparencia', [AppearanceController::class, 'edit'])->name('appearance.edit');
     Route::put('aparencia', [AppearanceController::class, 'update'])->name('appearance.update');
     Route::post('aparencia/logotipo', [AppearanceController::class, 'logo'])->name('appearance.logo');
