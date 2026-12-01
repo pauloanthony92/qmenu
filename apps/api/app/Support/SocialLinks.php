@@ -39,6 +39,9 @@ class SocialLinks
         return $value;
     }
 
+    /** Domínios do Google aceites (sem subdomínios além de www. e maps.). */
+    private const GOOGLE_DOMAINS = ['google.com', 'google.pt', 'google.es', 'google.fr', 'google.de', 'google.it', 'google.co.uk', 'google.com.br', 'google.ch', 'google.be', 'google.nl', 'google.ie', 'google.lu'];
+
     /** Só links https do Google Maps (ou da página de avaliação do Google). Null se vazio. */
     public static function googleMapsUrl(?string $input): ?string
     {
@@ -46,20 +49,27 @@ class SocialLinks
         if ($url === '') {
             return null;
         }
-        if (strlen($url) > 500 || ! filter_var($url, FILTER_VALIDATE_URL) || strtolower((string) parse_url($url, PHP_URL_SCHEME)) !== 'https') {
+        $parts = parse_url($url);
+        if (strlen($url) > 500 || ! filter_var($url, FILTER_VALIDATE_URL) || ! $parts
+            || strtolower($parts['scheme'] ?? '') !== 'https' || isset($parts['user']) || isset($parts['pass']) || isset($parts['port'])) {
             throw new InvalidArgumentException('url');
         }
 
-        $host = strtolower((string) parse_url($url, PHP_URL_HOST));
-        $path = (string) parse_url($url, PHP_URL_PATH);
-        $google = (bool) preg_match('/^(www\.)?google\.[a-z]{2,3}(\.[a-z]{2})?$/', $host);
+        $host = strtolower($parts['host'] ?? '');
+        $path = $parts['path'] ?? '/';
+        if (str_contains($path, '..') || str_contains($path, '//') || str_contains($path, '\\')) {
+            throw new InvalidArgumentException('path');
+        }
+        $maps = $path === '/maps' || str_starts_with($path, '/maps/');
 
-        $ok = ($google && str_starts_with($path, '/maps'))
-            || preg_match('/^maps\.google\.[a-z]{2,3}(\.[a-z]{2})?$/', $host)
+        $domain = preg_replace('/^(www\.|maps\.)/', '', $host);
+        $isGoogle = in_array($domain, self::GOOGLE_DOMAINS, true) && ($host === $domain || $host === 'www.'.$domain || $host === 'maps.'.$domain);
+
+        $ok = ($isGoogle && $maps)
             || $host === 'maps.app.goo.gl'
-            || ($host === 'goo.gl' && str_starts_with($path, '/maps'))
+            || ($host === 'goo.gl' && str_starts_with($path, '/maps/'))
             || $host === 'g.page'
-            || ($host === 'search.google.com' && str_starts_with($path, '/local/writereview'));
+            || ($host === 'search.google.com' && $path === '/local/writereview');
 
         if (! $ok) {
             throw new InvalidArgumentException('host');

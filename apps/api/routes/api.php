@@ -28,9 +28,6 @@ Route::prefix('public/v1')->middleware('throttle:public-orders')->group(function
         ->where('host', '[A-Za-z0-9.\-:]+')
         ->name('public.orders.store');
     Route::post('table-sessions/{session}/payments', [PaymentController::class, 'store'])->name('public.payments.store');
-    Route::post('sites/{host}/whatsapp', [\App\Http\Controllers\Api\Public\WhatsappController::class, 'store'])
-        ->where('host', '[A-Za-z0-9.\-:]+')
-        ->name('public.whatsapp.store');
 });
 
 // Avisos do Stripe (contas ligadas). Assinatura verificada no controlador.
@@ -41,3 +38,9 @@ Route::post('stripe/billing-webhook', \App\Http\Controllers\StripeBillingWebhook
 Route::post('public/v1/demo-requests', [\App\Http\Controllers\Api\Public\DemoRequestController::class, 'store'])
     ->middleware('throttle:demo-requests')
     ->name('public.demo-requests.store');
+
+// Consentimento para promoções por WhatsApp: limite próprio, para não gastar o dos pedidos à mesa.
+Route::post('public/v1/sites/{host}/whatsapp', [\App\Http\Controllers\Api\Public\WhatsappController::class, 'store'])
+    ->where('host', '[A-Za-z0-9.\-:]+')
+    ->middleware('throttle:whatsapp')
+    ->name('public.whatsapp.store');

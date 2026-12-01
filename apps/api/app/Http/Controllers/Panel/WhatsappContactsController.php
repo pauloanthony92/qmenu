@@ -59,11 +59,18 @@ class WhatsappContactsController extends Controller
             $out = fopen('php://output', 'w');
             fwrite($out, "\u{FEFF}"); // o Excel abre os acentos certos
             fwrite($out, "numero,aceitou_em,mesa,idioma\n");
-            $r->whatsappContacts()->whereNull('unsubscribed_at')->orderBy('consented_at')->each(function (WhatsappContact $c) use ($out, $r) {
-                fputcsv($out, [$c->phone, $c->consented_at->setTimezone($r->timezone)->format('Y-m-d H:i'), $c->table_label, $c->locale], ',', '"', '');
+            $r->whatsappContacts()->whereNull('unsubscribed_at')->orderBy('consented_at')->orderBy('id')->each(function (WhatsappContact $c) use ($out, $r) {
+                $row = [$c->phone, $c->consented_at->setTimezone($r->timezone)->format('Y-m-d H:i'), (string) $c->table_label, $c->locale];
+                fputcsv($out, array_map([self::class, 'cell'], $row), ',', '"', '');
             });
             fclose($out);
         }, $name, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /** Células que começam por = + - @ seriam fórmulas (ou números) no Excel: ficam como texto. */
+    private static function cell(string $value): string
+    {
+        return $value !== '' && in_array($value[0], ['=', '+', '-', '@', chr(9), chr(13)], true) ? "'".$value : $value;
     }
 
     public function unsubscribe(int $contact): RedirectResponse

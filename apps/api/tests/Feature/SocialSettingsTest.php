@@ -71,7 +71,7 @@ class SocialSettingsTest extends TestCase
     {
         $owner = $this->member();
 
-        foreach (['https://google.com.evil.pt/maps', 'javascript:alert(1)', 'http://maps.app.goo.gl/x', 'https://example.com/maps'] as $bad) {
+        foreach (['https://google.com.evil.pt/maps', 'javascript:alert(1)', 'http://maps.app.goo.gl/x', 'https://example.com/maps', 'https://google.abc.pt/maps/x', 'https://maps.google.com/url?q=https://evil.com', 'https://www.google.com/maps/../url?q=https://evil.com', 'https://www.google.com/mapsevil', 'https://user@www.google.com/maps/place/X'] as $bad) {
             $this->actingAs($owner)->put('/redes', $this->form(['google_maps_url' => $bad]))
                 ->assertSessionHasErrors(['google_maps_url' => 'Indique um link do Google Maps.']);
         }

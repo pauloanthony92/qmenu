@@ -40,6 +40,16 @@ class AppServiceProvider extends ServiceProvider
                 ->response(fn () => response()->json(['message' => 'Muitos pedidos seguidos. Espere um minuto e tente outra vez.'], 429));
         });
 
+        // WhatsApp para promoções: poucos envios por pessoa e um teto por restaurante.
+        RateLimiter::for('whatsapp', function (Request $request) {
+            $tooMany = fn () => response()->json(['message' => 'Muitos pedidos seguidos. Tente outra vez mais tarde.'], 429);
+
+            return [
+                Limit::perMinute(5)->by('wa-ip:'.\App\Support\ClientIp::from($request))->response($tooMany),
+                Limit::perHour(300)->by('wa-site:'.$request->route('host'))->response($tooMany),
+            ];
+        });
+
         // Formulário da página pública: poucos pedidos por pessoa (os envios com erros também contam).
         RateLimiter::for('demo-requests', function (Request $request) {
             return Limit::perHour(10)->by('demo:'.\App\Support\ClientIp::from($request))

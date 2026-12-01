@@ -72,7 +72,7 @@ class WhatsappContactsPanelTest extends TestCase
         $this->assertStringContainsString('clientes-whatsapp-taberna-', $res->headers->get('Content-Disposition'));
         $csv = $res->streamedContent();
         $this->assertStringStartsWith("numero,aceitou_em,mesa,idioma\n", ltrim($csv, "\u{FEFF}"));
-        $this->assertStringContainsString('+351911111111', $csv);
+        $this->assertStringContainsString("'+351911111111", $csv); // o + não vira fórmula nem número no Excel
         $this->assertStringNotContainsString('+351933333333', $csv);
         $this->assertStringNotContainsString('+351944444444', $csv);
     }

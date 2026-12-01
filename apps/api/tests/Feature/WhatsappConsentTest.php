@@ -86,12 +86,28 @@ class WhatsappConsentTest extends TestCase
         $this->assertSame(0, WhatsappContact::count());
     }
 
+    public function test_has_its_own_rate_limit_so_orders_are_not_affected(): void
+    {
+        config(['qmenu.internal_secret' => 'segredo']);
+        $h = ['X-QMenu-Internal' => 'segredo', 'X-QMenu-Client-IP' => '9.9.9.9'];
+        for ($i = 0; $i < 5; $i++) {
+            $this->postJson('/api/public/v1/sites/taberna.qmenu.pt/whatsapp', $this->body(['consent' => false]), $h)->assertStatus(422);
+        }
+        $this->postJson('/api/public/v1/sites/taberna.qmenu.pt/whatsapp', $this->body(), $h)->assertStatus(429);
+
+        // Os pedidos à mesa do mesmo IP continuam a passar.
+        $this->postJson('/api/public/v1/sites/taberna.qmenu.pt/orders', ['items' => []], $h)->assertStatus(422);
+    }
+
     public function test_phone_normalisation(): void
     {
         $this->assertSame('+351912345678', PhoneNumber::e164('+351', '912 345 678'));
         $this->assertSame('+351912345678', PhoneNumber::e164('351', '00351912345678'));
         $this->assertSame('+351912345678', PhoneNumber::e164('+351', '+351 912 345 678'));
         $this->assertSame('+447700900123', PhoneNumber::e164('+44', '07700 900123'));
+        $this->assertSame('+351912345678', PhoneNumber::e164('+351', '351 912 345 678')); // indicativo escrito sem +
+        $this->assertNull(PhoneNumber::e164('+351', '91234567'));   // falta um dígito
+        $this->assertNull(PhoneNumber::e164('+351', '212345678'));  // fixo: não tem WhatsApp
         $this->assertNull(PhoneNumber::e164('+351', '123'));
         $this->assertNull(PhoneNumber::e164('+9999', '912345678'));
     }
