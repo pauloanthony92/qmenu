@@ -14,6 +14,7 @@ export function statusLine(site: Site, locale: Locale): string {
 export function closedNotice(site: Site, locale: Locale): string | null {
   if (site.ordering.enabled) return null;
   const t = ui(locale);
+  if (site.ordering.paused) return t.orderingPaused; // desligados pelo restaurante, não "fora de horas"
   const n = site.hours.next_opening;
   const when = n
     ? n.is_today

@@ -47,11 +47,18 @@ class StripeBillingWebhookController extends Controller
                 $r = $byCustomer();
                 $line = $o->lines->data[0] ?? null;
                 if ($r && ($o->amount_paid ?? 0) > 0 && $line) {
+                    // A fatura da QMenu certifica o que o Stripe cobrou (base e IVA desta fatura).
+                    $total = (int) ($o->total ?? $o->amount_paid);
+                    $net = isset($o->total_excluding_tax) ? (int) $o->total_excluding_tax : 0;
+                    $charged = $net > 0 && $net <= $total
+                        ? ['net' => $net, 'vat' => $total - $net, 'rate' => (int) round(($total - $net) * 100 / $net)]
+                        : null;
                     $paid->handle(
                         $r,
                         $o->id,
                         CarbonImmutable::createFromTimestamp($line->period->start),
                         CarbonImmutable::createFromTimestamp($line->period->end),
+                        $charged,
                     );
                 }
                 break;
@@ -67,7 +74,11 @@ class StripeBillingWebhookController extends Controller
 
             case 'customer.subscription.deleted':
                 // Fica ativo até ao fim do mês pago; o comando qmenu:mensalidades suspende depois.
-                $byCustomer()?->update(['subscription_status' => 'canceled']);
+                // Só a subscrição atual: apagar uma antiga não cancela a que está a ser paga.
+                $r = $byCustomer();
+                if ($r && ($r->stripe_subscription_id === null || $r->stripe_subscription_id === $o->id)) {
+                    $r->update(['subscription_status' => 'canceled']);
+                }
                 break;
         }
 

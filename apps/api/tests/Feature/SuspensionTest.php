@@ -66,8 +66,9 @@ class SuspensionTest extends TestCase
         $this->taberna->update(['suspended_at' => now()]);
         $owner = $this->owner();
 
-        $this->actingAs($owner)->get('/pedidos/sala')->assertRedirect('/mensalidade');
+        $this->actingAs($owner)->get('/pedidos/sala')->assertOk(); // a equipa acaba o serviço em curso
         $this->actingAs($owner)->get('/menu')->assertRedirect('/mensalidade');
+        $this->actingAs($owner)->get('/mesas')->assertRedirect('/mensalidade');
         $this->actingAs($owner)->get('/settings/profile')->assertOk();
     }
 

@@ -381,6 +381,8 @@ export interface components {
         Ordering: {
             /** @description Falso fora de horas ou com os pedidos desligados */
             enabled: boolean;
+            /** @description Pedidos desligados pelo restaurante ou pela mensalidade (não é "fora de horas") */
+            paused: boolean;
             payment_methods: ("mbway" | "card" | "wallet" | "waiter")[];
             /** @description Vazio quando o restaurante não sugere gorjeta */
             tip_percentages: number[];

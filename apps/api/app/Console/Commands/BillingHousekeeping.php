@@ -58,6 +58,13 @@ class BillingHousekeeping extends Command
             return;
         }
 
+        // Cartão registado mas a cobrança nunca chegou (subscrição incompleta, webhook em falta): pagamento em falta.
+        if ($status === 'active' && $r->paid_until && $r->paid_until->lt(now()->subDays(3))) {
+            $r->update(['subscription_status' => 'past_due', 'past_due_since' => $r->paid_until]);
+            $r->refresh();
+            $status = 'past_due';
+        }
+
         // Pagamento falhado sem resolução há 7 dias.
         if ($status === 'past_due' && $r->past_due_since && $r->past_due_since->lte(now()->subDays(7))) {
             $this->suspend($r, new RestaurantSuspended($r));

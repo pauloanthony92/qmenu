@@ -486,9 +486,10 @@ components:
 
     Ordering:
       type: object
-      required: [enabled, payment_methods, tip_percentages, split]
+      required: [enabled, paused, payment_methods, tip_percentages, split]
       properties:
         enabled: { type: boolean, description: Falso fora de horas ou com os pedidos desligados }
+        paused: { type: boolean, description: 'Pedidos desligados pelo restaurante ou pela mensalidade (não é "fora de horas")' }
         payment_methods:
           type: array
           items: { type: string, enum: [mbway, card, wallet, waiter] }

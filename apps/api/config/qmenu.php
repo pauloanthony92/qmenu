@@ -16,7 +16,7 @@ return [
     // Serviço Astro (rede privada no Railway) para limpar a cache de um restaurante quando o menu muda.
     // Mensalidade da QMenu: 'fake' (simulada, desenvolvimento e demo) ou 'stripe' (Stripe Billing da QMenu).
     'billing' => [
-        'driver' => env('QMENU_BILLING', 'fake'),
+        'driver' => env('QMENU_BILLING', 'stripe'),
         'price_cents' => 1900, // por mês, sem IVA
         'vat' => ['continente' => 23, 'madeira' => 22, 'acores' => 16],
         'stripe_price_id' => env('QMENU_BILLING_STRIPE_PRICE'), // preço mensal de 19 € (sem IVA)

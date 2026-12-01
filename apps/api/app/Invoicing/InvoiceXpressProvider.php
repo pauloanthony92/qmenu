@@ -30,7 +30,11 @@ class InvoiceXpressProvider implements InvoicingProvider
      * Emite numa conta qualquer (a do restaurante, ou a da própria QMenu para as mensalidades).
      * $document['client'] (opcional) substitui o cliente montado a partir do NIF e do email.
      */
-    public function issue(string $account, string $apiKey, array $document): array
+    /**
+     * @param  callable(string): void|null  $created  chamado logo depois de criar o documento (para guardar o id)
+     * @param  string|null  $existingId  documento já criado numa tentativa anterior: continua esse, não cria outro
+     */
+    public function issue(string $account, string $apiKey, array $document, ?callable $created = null, ?string $existingId = null): array
     {
         if ($account === '' || $apiKey === '') {
             throw new RuntimeException('A ligação ao InvoiceXpress não está configurada.');
@@ -51,28 +55,36 @@ class InvoiceXpressProvider implements InvoicingProvider
         }
         $client = array_filter($document['client'] ?? $client, fn ($v) => $v !== null && $v !== '');
 
-        $created = $http()->post('/invoice_receipts.json', [
-            'invoice_receipt' => [
-                'date' => $document['date'],
-                'due_date' => $document['date'],
-                'reference' => $document['reference'],
-                'client' => $client,
-                'items' => array_map(fn ($line) => [
-                    'name' => mb_substr($line['name'], 0, 100),
-                    'description' => $line['name'],
-                    // A API recebe o preço unitário sem IVA; o IVA vem da taxa indicada.
-                    'unit_price' => number_format($line['gross_cents'] / 100 / (1 + $line['vat_rate'] / 100), 6, '.', ''),
-                    'quantity' => (string) $line['quantity'],
-                    'tax' => ['name' => 'IVA'.$line['vat_rate']],
-                ], $document['lines']),
-            ],
-        ])->throw()->json('invoice_receipt');
+        $id = $existingId;
+        if ($id === null) {
+            $doc = $http()->post('/invoice_receipts.json', [
+                'invoice_receipt' => [
+                    'date' => $document['date'],
+                    'due_date' => $document['date'],
+                    'reference' => $document['reference'],
+                    'client' => $client,
+                    'items' => array_map(fn ($line) => [
+                        'name' => mb_substr($line['name'], 0, 100),
+                        'description' => $line['name'],
+                        // A API recebe o preço unitário sem IVA; o IVA vem da taxa indicada.
+                        'unit_price' => number_format($line['gross_cents'] / 100 / (1 + $line['vat_rate'] / 100), 6, '.', ''),
+                        'quantity' => (string) $line['quantity'],
+                        'tax' => ['name' => 'IVA'.$line['vat_rate']],
+                    ], $document['lines']),
+                ],
+            ])->throw()->json('invoice_receipt');
+            $id = (string) ($doc['id'] ?? throw new RuntimeException('O InvoiceXpress não devolveu o id do documento.'));
+            if ($created) {
+                $created($id);
+            }
+        }
 
-        $id = $created['id'] ?? throw new RuntimeException('O InvoiceXpress não devolveu o id do documento.');
-
-        $http()->put("/invoice_receipts/{$id}/change-state.json", [
+        $finalize = $http()->put("/invoice_receipts/{$id}/change-state.json", [
             'invoice_receipt' => ['state' => 'finalized'],
-        ])->throw();
+        ]);
+        if ($existingId === null) {
+            $finalize->throw(); // a retomar, o documento pode já estar finalizado: segue para a leitura
+        }
 
         $final = $http()->get("/invoice_receipts/{$id}.json")->throw()->json('invoice_receipt') ?? [];
 

@@ -18,7 +18,7 @@ type Billing = {
     simulated: boolean;
 };
 type Invoice = { id: number; period: string; status: 'pending' | 'issued' | 'failed'; number: string | null; url: string | null; total_cents: number };
-const props = defineProps<{ subscription: Billing; details: Record<string, string>; invoices: Invoice[] }>();
+const props = defineProps<{ can_manage: boolean; subscription: Billing; details: Record<string, string>; invoices: Invoice[] }>();
 const page = usePage<SharedData>();
 
 const date = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('pt-PT', { day: 'numeric', month: 'long' }) : '');
@@ -93,9 +93,10 @@ const pageErrors = computed(() => page.props.errors as Record<string, string>);
             >
                 <h2 id="h-estado" class="font-display text-[22px] font-bold">{{ status.title }}</h2>
                 <p>{{ status.text }}</p>
-                <div v-if="subscription.state !== 'exempt'" class="flex flex-wrap gap-3">
+                <p v-if="!can_manage" class="font-medium">Só o dono do restaurante pode tratar da mensalidade. Fale com ele. Entretanto, pode acabar o serviço em curso em Sala e Cozinha.</p>
+                <div v-else-if="subscription.state !== 'exempt'" class="flex flex-wrap gap-3">
                     <button
-                        v-if="!subscription.has_card || ['suspended', 'offline'].includes(subscription.state)"
+                        v-if="!subscription.has_card"
                         type="button"
                         class="rounded-md bg-primary px-4 py-2.5 font-semibold text-primary-foreground disabled:opacity-50"
                         :disabled="busy || !detailsComplete"
@@ -103,15 +104,21 @@ const pageErrors = computed(() => page.props.errors as Record<string, string>);
                     >
                         {{ busy ? 'A abrir…' : 'Adicionar cartão' }}
                     </button>
-                    <button v-if="subscription.has_card" type="button" class="rounded-md px-4 py-2.5 font-semibold ring-1 ring-inset ring-border hover:bg-secondary" @click="manage">
-                        Gerir cartão ou cancelar
+                    <button
+                        v-else
+                        type="button"
+                        class="rounded-md px-4 py-2.5 font-semibold ring-1 ring-inset"
+                        :class="['past_due', 'suspended', 'offline'].includes(subscription.state) ? 'bg-primary text-primary-foreground ring-primary' : 'ring-border hover:bg-secondary'"
+                        @click="manage"
+                    >
+                        {{ ['past_due', 'suspended', 'offline'].includes(subscription.state) ? 'Atualizar cartão' : 'Gerir cartão ou cancelar' }}
                     </button>
                 </div>
-                <p v-if="!detailsComplete && subscription.state !== 'exempt'" class="text-sm text-muted-foreground">Preencha primeiro os dados de faturação, abaixo.</p>
+                <p v-if="can_manage && !detailsComplete && subscription.state !== 'exempt'" class="text-sm text-muted-foreground">Preencha primeiro os dados de faturação, abaixo.</p>
                 <p v-if="pageErrors.legal_name && !form.errors.legal_name" class="text-sm font-medium text-qm-danger">{{ pageErrors.legal_name }}</p>
             </section>
 
-            <form v-if="subscription.state !== 'exempt'" class="grid gap-4 rounded-xl bg-card p-5 ring-1 ring-inset ring-border" @submit.prevent="saveDetails">
+            <form v-if="can_manage && subscription.state !== 'exempt'" class="grid gap-4 rounded-xl bg-card p-5 ring-1 ring-inset ring-border" @submit.prevent="saveDetails">
                 <div>
                     <h2 class="font-display text-[22px] font-bold">Dados de faturação</h2>
                     <p class="text-sm text-muted-foreground">Vão na fatura da mensalidade, emitida pela QMenu e enviada por email.</p>

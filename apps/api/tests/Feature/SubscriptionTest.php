@@ -117,6 +117,9 @@ class SubscriptionTest extends TestCase
         $staff = User::factory()->create();
         $staff->restaurants()->attach($this->r->id, ['role' => 'manager']);
 
-        $this->actingAs($staff)->get('/mensalidade')->assertForbidden();
+        // Vê o estado (o painel tra-lo aqui quando está suspenso), mas só o dono age.
+        $this->actingAs($staff)->get('/mensalidade')->assertOk()->assertInertia(fn (Assert $page) => $page->where('can_manage', false));
+        $this->actingAs($staff)->post('/mensalidade/cartao')->assertForbidden();
+        $this->actingAs($staff)->put('/mensalidade/dados', [])->assertForbidden();
     }
 }

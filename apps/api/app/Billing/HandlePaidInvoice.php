@@ -15,7 +15,10 @@ use Illuminate\Support\Facades\Mail;
 /** Mensalidade paga: ativa (ou reativa) o restaurante e emite a fatura da QMenu. Idempotente. */
 class HandlePaidInvoice
 {
-    public function handle(Restaurant $r, string $stripeInvoiceId, CarbonImmutable $periodStart, CarbonImmutable $periodEnd): void
+    /**
+     * @param  array{net: int, vat: int, rate: int}|null  $charged  o que o Stripe cobrou (a fatura certifica isto); null = preço da configuração
+     */
+    public function handle(Restaurant $r, string $stripeInvoiceId, CarbonImmutable $periodStart, CarbonImmutable $periodEnd, ?array $charged = null): void
     {
         if (SubscriptionInvoice::where('stripe_invoice_id', $stripeInvoiceId)->exists()) {
             return; // aviso repetido
@@ -23,16 +26,17 @@ class HandlePaidInvoice
 
         $wasBlocked = $r->suspended_at !== null || $r->offline_at !== null;
         $price = BillingStatus::price($r);
+        $charged ??= ['net' => $price['net'], 'vat' => $price['vat'], 'rate' => BillingStatus::vatRate($r)];
 
         try {
-            $invoice = DB::transaction(function () use ($r, $stripeInvoiceId, $periodStart, $periodEnd, $price) {
+            $invoice = DB::transaction(function () use ($r, $stripeInvoiceId, $periodStart, $periodEnd, $charged) {
                 $invoice = SubscriptionInvoice::create([
                     'restaurant_id' => $r->id,
                     'stripe_invoice_id' => $stripeInvoiceId,
                     'period_start' => $periodStart,
-                    'net_cents' => $price['net'],
-                    'vat_rate' => BillingStatus::vatRate($r),
-                    'vat_cents' => $price['vat'],
+                    'net_cents' => $charged['net'],
+                    'vat_rate' => $charged['rate'],
+                    'vat_cents' => $charged['vat'],
                 ]);
                 $r->update([
                     'subscription_status' => 'active',
@@ -49,7 +53,12 @@ class HandlePaidInvoice
             return; // dois avisos iguais ao mesmo tempo
         }
 
-        IssueSubscriptionInvoice::dispatch($invoice->id)->afterCommit();
+        // Mensalidade simulada com faturação real: nunca emitir uma fatura certificada de dinheiro que não entrou.
+        if (config('qmenu.billing.driver') === 'fake' && config('qmenu.invoicing') !== 'fake') {
+            $invoice->update(['status' => 'failed', 'error' => 'Mensalidade simulada: fatura não emitida.']);
+        } else {
+            IssueSubscriptionInvoice::dispatch($invoice->id)->afterCommit();
+        }
 
         if ($wasBlocked) {
             PurgeSiteCache::dispatch($r->id)->afterCommit(); // o site volta ao ar logo

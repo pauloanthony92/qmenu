@@ -25,23 +25,30 @@ class SubscriptionController extends Controller
     private function restaurant(): Restaurant
     {
         $restaurant = $this->current->get();
-        abort_unless($this->current->role()?->value === 'owner', 403, 'Só o dono gere a mensalidade.');
+        abort_unless($this->isOwner(), 403, 'Só o dono gere a mensalidade.');
 
         return $restaurant;
     }
 
+    private function isOwner(): bool
+    {
+        return $this->current->role()?->value === 'owner';
+    }
+
+    /** Todos na equipa veem o estado (quando está suspenso, é aqui que o painel os traz); só o dono age. */
     public function show(BillingGateway $gateway): Response
     {
-        $r = $this->restaurant();
+        $r = $this->current->get();
 
         return Inertia::render('restaurant/Subscription', [
+            'can_manage' => $this->isOwner(),
             'subscription' => [
                 'state' => BillingStatus::for($r)->value,
                 'trial_days_left' => BillingStatus::trialDaysLeft($r),
                 'trial_ends_at' => $r->trial_ends_at?->toIso8601String(),
                 'paid_until' => $r->paid_until?->toIso8601String(),
                 'canceled' => $r->subscription_status === 'canceled',
-                'has_card' => $r->stripe_subscription_id !== null || $r->subscription_status !== null,
+                'has_card' => $this->hasLiveSubscription($r),
                 'price' => BillingStatus::price($r),
                 'vat_rate' => BillingStatus::vatRate($r),
                 'simulated' => $gateway->simulated(),
@@ -94,8 +101,17 @@ class SubscriptionController extends Controller
             return back()->withErrors(['legal_name' => 'Preencha os dados de faturação antes de adicionar o cartão.']);
         }
 
-        // A primeira cobrança só acontece quando o período grátis acaba.
-        $trialEnd = $r->trial_ends_at && $r->trial_ends_at->isFuture() ? $r->trial_ends_at->getTimestamp() : null;
+        // Já há uma subscrição viva: trocar o cartão no Portal, nunca criar uma segunda (cobraria duas vezes).
+        if ($this->hasLiveSubscription($r)) {
+            return $this->manage($gateway);
+        }
+
+        // A primeira cobrança só acontece quando o período grátis acaba. O Stripe exige pelo menos 48 h:
+        // nas últimas horas do período grátis, o dono ganha um pouco mais de tempo (nunca é cobrado antes).
+        $trialEnd = null;
+        if ($r->trial_ends_at && $r->trial_ends_at->isFuture()) {
+            $trialEnd = max($r->trial_ends_at->getTimestamp(), now()->addHours(49)->getTimestamp());
+        }
 
         try {
             $url = $gateway->checkoutUrl($r, $trialEnd, url('/mensalidade/voltar'), url('/mensalidade'));
@@ -106,6 +122,12 @@ class SubscriptionController extends Controller
         }
 
         return $gateway->simulated() ? redirect($url) : Inertia::location($url);
+    }
+
+    private function hasLiveSubscription(Restaurant $r): bool
+    {
+        return in_array($r->subscription_status, ['active', 'past_due'], true)
+            && ($r->stripe_subscription_id !== null || config('qmenu.billing.driver') === 'fake');
     }
 
     public function manage(BillingGateway $gateway): RedirectResponse|HttpResponse
@@ -131,8 +153,9 @@ class SubscriptionController extends Controller
                 // Ainda no período grátis: o cartão fica registado; a primeira cobrança é no fim do período.
                 $r->update(['subscription_status' => 'active', 'paid_until' => $r->trial_ends_at]);
             } else {
-                // Cobrança simulada agora, pelo mesmo caminho que o webhook do Stripe (fatura simulada incluída).
-                app(HandlePaidInvoice::class)->handle($r, 'sim_'.$r->id.'_'.now()->format('YmdHis'), now()->toImmutable(), now()->toImmutable()->addMonth());
+                // Cobrança simulada agora, pelo mesmo caminho que o webhook do Stripe. Um id por mês: voltar a abrir não cobra outra vez.
+                $start = now()->toImmutable();
+                app(HandlePaidInvoice::class)->handle($r, 'sim_'.$r->id.'_'.$start->format('Ym'), $start, $start->addMonth());
             }
 
             return redirect('/mensalidade')->with('success', 'Modo de demonstração: mensalidade ativa (sem cobrança real).');

@@ -75,7 +75,13 @@ class IssueSubscriptionInvoice implements ShouldBeUnique, ShouldQueue
 
         $result = config('qmenu.invoicing') === 'fake'
             ? app(FakeInvoicingProvider::class)->issueInvoiceReceipt($r, $document)
-            : app(InvoiceXpressProvider::class)->issue((string) config('qmenu.billing.invoicexpress_account'), (string) config('qmenu.billing.invoicexpress_key'), $document);
+            : app(InvoiceXpressProvider::class)->issue(
+                (string) config('qmenu.billing.invoicexpress_account'),
+                (string) config('qmenu.billing.invoicexpress_key'),
+                $document,
+                fn (string $id) => $invoice->update(['provider_document_id' => $id]),
+                $invoice->provider_document_id,
+            );
 
         $invoice->update(['status' => 'issued', 'number' => $result['number'], 'atcud' => $result['atcud'], 'url' => $result['url'], 'error' => null]);
 
