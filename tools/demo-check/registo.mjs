@@ -65,7 +65,6 @@ await step('Criar conta (passo 1 de 3)', async () => {
   await p.type('#name', 'Ana Ensaio');
   await p.type('#email', email);
   await p.type('#password', 'palavra-passe-1');
-  await p.type('#password_confirmation', 'palavra-passe-1');
   await p.click('button[type=submit]');
   await until(() => p.url().includes('/registo/restaurante'), 'não passou ao passo 2');
 });

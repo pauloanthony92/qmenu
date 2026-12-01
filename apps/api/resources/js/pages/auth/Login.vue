@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import InputError from '@/components/InputError.vue';
+import PasswordInput from '@/components/PasswordInput.vue';
 import TextLink from '@/components/TextLink.vue';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AuthBase from '@/layouts/AuthLayout.vue';
@@ -17,7 +17,7 @@ defineProps<{
 const form = useForm({
     email: '',
     password: '',
-    remember: false,
+    remember: true,
 });
 
 const submit = () => {
@@ -28,64 +28,41 @@ const submit = () => {
 </script>
 
 <template>
-    <AuthBase title="Log in to your account" description="Enter your email and password below to log in">
-        <Head title="Log in" />
+    <AuthBase title="Entrar" description="Bem-vindo de volta. Entre para ver os pedidos e o menu do seu restaurante.">
+        <Head title="Entrar" />
 
-        <div v-if="status" class="mb-4 text-center text-sm font-medium text-green-600">
-            {{ status }}
-        </div>
+        <p v-if="status" role="status" class="rounded-md bg-qm-success-soft px-4 py-3 text-sm font-medium text-qm-success">{{ status }}</p>
 
-        <form @submit.prevent="submit" class="flex flex-col gap-6">
-            <div class="grid gap-6">
-                <div class="grid gap-2">
-                    <Label for="email">Email address</Label>
-                    <Input
-                        id="email"
-                        type="email"
-                        required
-                        autofocus
-                        tabindex="1"
-                        autocomplete="email"
-                        v-model="form.email"
-                        placeholder="email@example.com"
-                    />
-                    <InputError :message="form.errors.email" />
-                </div>
-
-                <div class="grid gap-2">
-                    <div class="flex items-center justify-between">
-                        <Label for="password">Password</Label>
-                        <TextLink v-if="canResetPassword" :href="route('password.request')" class="text-sm" :tabindex="5"> Forgot password? </TextLink>
-                    </div>
-                    <Input
-                        id="password"
-                        type="password"
-                        required
-                        tabindex="2"
-                        autocomplete="current-password"
-                        v-model="form.password"
-                        placeholder="Password"
-                    />
-                    <InputError :message="form.errors.password" />
-                </div>
-
-                <div class="flex items-center justify-between" tabindex="3">
-                    <Label for="remember" class="flex items-center space-x-3">
-                        <Checkbox id="remember" v-model:checked="form.remember" tabindex="4" />
-                        <span>Remember me</span>
-                    </Label>
-                </div>
-
-                <Button type="submit" class="mt-4 w-full" tabindex="4" :disabled="form.processing">
-                    <LoaderCircle v-if="form.processing" class="h-4 w-4 animate-spin" />
-                    Log in
-                </Button>
+        <form class="grid gap-5" @submit.prevent="submit">
+            <div class="grid gap-2">
+                <Label for="email">Email</Label>
+                <Input id="email" v-model="form.email" type="email" required autofocus autocomplete="email" placeholder="nome@restaurante.pt" />
+                <InputError :message="form.errors.email" />
             </div>
 
-            <div class="text-center text-sm text-muted-foreground">
-                Don't have an account?
-                <TextLink :href="route('register')" :tabindex="5">Sign up</TextLink>
+            <div class="grid gap-2">
+                <div class="flex items-baseline justify-between gap-2">
+                    <Label for="password">Palavra-passe</Label>
+                    <TextLink v-if="canResetPassword" :href="route('password.request')" class="text-sm">Esqueci-me da palavra-passe</TextLink>
+                </div>
+                <PasswordInput id="password" v-model="form.password" autocomplete="current-password" />
+                <InputError :message="form.errors.password" />
             </div>
+
+            <label class="flex items-center gap-2.5 text-sm">
+                <input v-model="form.remember" type="checkbox" class="size-4 accent-[hsl(var(--primary))]" />
+                Manter sessão iniciada neste dispositivo
+            </label>
+
+            <Button type="submit" class="min-h-11 w-full text-base" :disabled="form.processing">
+                <LoaderCircle v-if="form.processing" class="h-4 w-4 animate-spin" />
+                Entrar
+            </Button>
         </form>
+
+        <p class="rounded-md bg-card px-4 py-3 text-center text-sm ring-1 ring-inset ring-border">
+            Ainda não tem conta?
+            <TextLink :href="route('register')" class="font-semibold">Criar conta grátis</TextLink>
+        </p>
     </AuthBase>
 </template>

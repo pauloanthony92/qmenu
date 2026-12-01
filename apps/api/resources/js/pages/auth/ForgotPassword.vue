@@ -22,33 +22,27 @@ const submit = () => {
 </script>
 
 <template>
-    <AuthLayout title="Forgot password" description="Enter your email to receive a password reset link">
-        <Head title="Forgot password" />
+    <AuthLayout title="Esqueci-me da palavra-passe" description="Indique o seu email. Enviamos uma ligação para criar uma nova palavra-passe.">
+        <Head title="Recuperar palavra-passe" />
 
-        <div v-if="status" class="mb-4 text-center text-sm font-medium text-green-600">
-            {{ status }}
-        </div>
+        <p v-if="status" role="status" class="rounded-md bg-qm-success-soft px-4 py-3 text-sm font-medium text-qm-success">{{ status }}</p>
 
-        <div class="space-y-6">
-            <form @submit.prevent="submit">
-                <div class="grid gap-2">
-                    <Label for="email">Email address</Label>
-                    <Input id="email" type="email" name="email" autocomplete="off" v-model="form.email" autofocus placeholder="email@example.com" />
-                    <InputError :message="form.errors.email" />
-                </div>
-
-                <div class="my-6 flex items-center justify-start">
-                    <Button class="w-full" :disabled="form.processing">
-                        <LoaderCircle v-if="form.processing" class="h-4 w-4 animate-spin" />
-                        Email password reset link
-                    </Button>
-                </div>
-            </form>
-
-            <div class="space-x-1 text-center text-sm text-muted-foreground">
-                <span>Or, return to</span>
-                <TextLink :href="route('login')">log in</TextLink>
+        <form class="grid gap-5" @submit.prevent="submit">
+            <div class="grid gap-2">
+                <Label for="email">Email</Label>
+                <Input id="email" v-model="form.email" type="email" name="email" required autocomplete="email" autofocus placeholder="nome@restaurante.pt" />
+                <InputError :message="form.errors.email" />
             </div>
-        </div>
+
+            <Button type="submit" class="min-h-11 w-full text-base" :disabled="form.processing">
+                <LoaderCircle v-if="form.processing" class="h-4 w-4 animate-spin" />
+                Enviar ligação
+            </Button>
+        </form>
+
+        <p class="text-center text-sm text-muted-foreground">
+            Lembrou-se?
+            <TextLink :href="route('login')" class="font-semibold">Voltar a entrar</TextLink>
+        </p>
     </AuthLayout>
 </template>
