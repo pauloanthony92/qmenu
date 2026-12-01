@@ -19,6 +19,28 @@ class InvoiceXpressProvider implements InvoicingProvider
 {
     public function issueInvoiceReceipt(Restaurant $restaurant, array $document): array
     {
+        if (! $restaurant->invoicing_account || ! $restaurant->invoicing_api_key) {
+            throw new RuntimeException('A ligação ao InvoiceXpress não está configurada.');
+        }
+
+        return $this->issue($restaurant->invoicing_account, $restaurant->invoicing_api_key, $document);
+    }
+
+    /**
+     * Emite numa conta qualquer (a do restaurante, ou a da própria QMenu para as mensalidades).
+     * $document['client'] (opcional) substitui o cliente montado a partir do NIF e do email.
+     */
+    public function issue(string $account, string $apiKey, array $document): array
+    {
+        if ($account === '' || $apiKey === '') {
+            throw new RuntimeException('A ligação ao InvoiceXpress não está configurada.');
+        }
+        $http = fn () => Http::baseUrl("https://{$account}.app.invoicexpress.com")
+            ->withQueryParameters(['api_key' => $apiKey])
+            ->acceptJson()
+            ->asJson()
+            ->timeout(15);
+
         $client = ['name' => 'Consumidor final', 'code' => $document['nif'] ?: 'consumidor-final'];
         if ($document['nif']) {
             $client['fiscal_id'] = $document['nif'];
@@ -27,8 +49,9 @@ class InvoiceXpressProvider implements InvoicingProvider
         if ($document['email']) {
             $client['email'] = $document['email'];
         }
+        $client = array_filter($document['client'] ?? $client, fn ($v) => $v !== null && $v !== '');
 
-        $created = $this->http($restaurant)->post('/invoice_receipts.json', [
+        $created = $http()->post('/invoice_receipts.json', [
             'invoice_receipt' => [
                 'date' => $document['date'],
                 'due_date' => $document['date'],
@@ -47,11 +70,11 @@ class InvoiceXpressProvider implements InvoicingProvider
 
         $id = $created['id'] ?? throw new RuntimeException('O InvoiceXpress não devolveu o id do documento.');
 
-        $this->http($restaurant)->put("/invoice_receipts/{$id}/change-state.json", [
+        $http()->put("/invoice_receipts/{$id}/change-state.json", [
             'invoice_receipt' => ['state' => 'finalized'],
         ])->throw();
 
-        $final = $this->http($restaurant)->get("/invoice_receipts/{$id}.json")->throw()->json('invoice_receipt') ?? [];
+        $final = $http()->get("/invoice_receipts/{$id}.json")->throw()->json('invoice_receipt') ?? [];
 
         return [
             'number' => (string) ($final['inverted_sequence_number'] ?? $final['sequence_number'] ?? $id),

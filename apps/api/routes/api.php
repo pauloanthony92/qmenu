@@ -32,3 +32,4 @@ Route::prefix('public/v1')->middleware('throttle:public-orders')->group(function
 
 // Avisos do Stripe (contas ligadas). Assinatura verificada no controlador.
 Route::post('stripe/webhook', StripeWebhookController::class)->name('stripe.webhook');
+Route::post('stripe/billing-webhook', \App\Http\Controllers\StripeBillingWebhookController::class)->name('stripe.billing-webhook');

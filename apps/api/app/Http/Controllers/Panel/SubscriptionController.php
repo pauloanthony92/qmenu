@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Panel;
 
 use App\Billing\BillingGateway;
 use App\Billing\BillingStatus;
+use App\Billing\HandlePaidInvoice;
 use App\Http\Controllers\Controller;
 use App\Models\Restaurant;
 use App\Support\CurrentRestaurant;
@@ -53,12 +54,10 @@ class SubscriptionController extends Controller
                 'billing_city' => $r->billing_city ?? '',
                 'billing_region' => $r->billing_region ?? 'continente',
             ],
-            'invoices' => method_exists($r, 'subscriptionInvoices')
-                ? $r->subscriptionInvoices()->latest('id')->limit(24)->get()->map(fn ($i) => [
+            'invoices' => $r->subscriptionInvoices()->latest('id')->limit(24)->get()->map(fn ($i) => [
                     'id' => $i->id, 'period' => $i->period_start->locale('pt_PT')->translatedFormat('F Y'), 'status' => $i->status,
                     'number' => $i->number, 'url' => $i->url, 'total_cents' => $i->net_cents + $i->vat_cents,
-                ])->values()
-                : [],
+                ])->values(),
         ]);
     }
 
@@ -128,7 +127,13 @@ class SubscriptionController extends Controller
     {
         $r = $this->restaurant();
         if ($gateway->simulated() && $request->boolean('simulado')) {
-            $r->update(['subscription_status' => 'active', 'paid_until' => ($r->trial_ends_at && $r->trial_ends_at->isFuture() ? $r->trial_ends_at : now())->addMonth()]);
+            if ($r->trial_ends_at && $r->trial_ends_at->isFuture()) {
+                // Ainda no período grátis: o cartão fica registado; a primeira cobrança é no fim do período.
+                $r->update(['subscription_status' => 'active', 'paid_until' => $r->trial_ends_at]);
+            } else {
+                // Cobrança simulada agora, pelo mesmo caminho que o webhook do Stripe (fatura simulada incluída).
+                app(HandlePaidInvoice::class)->handle($r, 'sim_'.$r->id.'_'.now()->format('YmdHis'), now()->toImmutable(), now()->toImmutable()->addMonth());
+            }
 
             return redirect('/mensalidade')->with('success', 'Modo de demonstração: mensalidade ativa (sem cobrança real).');
         }

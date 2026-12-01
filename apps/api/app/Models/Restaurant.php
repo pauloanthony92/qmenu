@@ -59,6 +59,11 @@ class Restaurant extends Model
         return $this->belongsToMany(User::class)->withPivot('role')->withTimestamps();
     }
 
+    public function subscriptionInvoices(): HasMany
+    {
+        return $this->hasMany(SubscriptionInvoice::class);
+    }
+
     public function domains(): HasMany
     {
         return $this->hasMany(Domain::class);
