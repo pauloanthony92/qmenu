@@ -206,7 +206,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section class="fixed inset-0 z-30 overflow-y-auto bg-bg pb-24" aria-labelledby="conta-titulo">
+  <section class="fixed inset-0 z-30 overflow-y-auto bg-bg pb-44" aria-labelledby="conta-titulo">
     <div class="mx-auto max-w-[560px] px-4 pb-36">
       <div class="sticky top-0 z-10 -mx-4 flex items-center justify-between gap-2 border-b border-border bg-bg py-3 pr-2 pl-1">
         <h2 id="conta-titulo" class="display flex items-center gap-1 text-xl font-bold">
@@ -314,7 +314,7 @@ onBeforeUnmount(() => {
           <p v-if="errors.general || errors.session" class="mt-3 rounded-md bg-danger-soft px-4 py-3 font-medium text-danger" role="alert">{{ errors.general || errors.session }}</p>
           <p v-if="failure && form.method === 'waiter'" class="mt-3 rounded-md bg-accent-soft px-4 py-3" role="status">{{ failure }}</p>
 
-          <div class="fixed inset-x-4 bottom-[calc(20px+env(safe-area-inset-bottom))] mx-auto max-w-[528px]">
+          <div class="fixed inset-x-4 bottom-[calc(76px+env(safe-area-inset-bottom))] z-30 mx-auto max-w-[528px]">
             <button type="button" class="w-full rounded-md bg-accent px-5 py-4 font-semibold text-on-accent shadow-lg disabled:opacity-50" :disabled="busy || (form.method !== 'waiter' && base <= 0)" @click="start">
               {{ form.method === 'waiter' ? b.methods.waiter[0] : b.pay(fmt(base + tipCents)) }}
             </button>

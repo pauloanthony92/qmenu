@@ -80,6 +80,14 @@ await step('Pedido mostra o número de itens e abre o carrinho', async () => {
   await until(() => p.$eval('[data-nav="pedido"] [data-count]', (e) => e.textContent.trim() === '1').catch(() => false), 'o contador do Pedido não mostra 1');
   await (await navItem(p, 'pedido')).click();
   await until(() => p.$('#carrinho-titulo'), 'não abriu o carrinho');
+  // O botão de enviar o pedido não pode ficar por baixo do menu inferior.
+  const overlap = await p.evaluate(() => {
+    const send = [...document.querySelectorAll('button')].find((b) => /Enviar/.test(b.textContent));
+    const nav = document.querySelector('[data-bottom-nav]');
+    if (!send || !nav) return 'falta o botão ou a barra';
+    return send.getBoundingClientRect().bottom <= nav.getBoundingClientRect().top ? null : 'o botão Enviar fica tapado pelo menu inferior';
+  });
+  if (overlap) throw new Error(overlap);
   await (await navItem(p, 'menu')).click();
   await until(async () => !(await p.$('#carrinho-titulo')), 'Menu não voltou ao menu');
 });

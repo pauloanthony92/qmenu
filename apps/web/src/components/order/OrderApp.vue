@@ -325,7 +325,7 @@ watch(view, (v) => {
   </div>
 
   <!-- O seu pedido -->
-  <section v-if="view === 'cart'" class="fixed inset-0 z-30 overflow-y-auto bg-bg pb-24" aria-labelledby="carrinho-titulo">
+  <section v-if="view === 'cart'" class="fixed inset-0 z-30 overflow-y-auto bg-bg pb-44" aria-labelledby="carrinho-titulo">
     <div class="mx-auto max-w-[560px]">
       <div class="sticky top-0 flex items-center justify-between gap-2 border-b border-border bg-bg py-3 pr-2 pl-1">
         <h2 id="carrinho-titulo" class="display flex items-center gap-1 text-xl font-bold">
@@ -373,7 +373,7 @@ watch(view, (v) => {
           </ul>
         </template>
       </div>
-      <div v-if="cart.length" class="fixed inset-x-4 bottom-[calc(20px+env(safe-area-inset-bottom))] mx-auto max-w-[528px]">
+      <div v-if="cart.length" class="fixed inset-x-4 bottom-[calc(76px+env(safe-area-inset-bottom))] z-30 mx-auto max-w-[528px]">
         <button type="button" class="w-full rounded-md bg-primary px-5 py-4 font-semibold text-on-primary shadow-lg disabled:opacity-60" :disabled="sending" @click="send">
           {{ sending ? t.sending : `${mode === 'mesa' ? t.sendKitchen : t.sendCounter} · ${fmt(cartTotal)}` }}
         </button>
