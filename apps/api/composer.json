@@ -16,6 +16,7 @@
         "laravel/reverb": "^1.0",
         "laravel/tinker": "^2.10.1",
         "pragmarx/google2fa": "^9.1",
+        "resend/resend-php": "^1.19",
         "stripe/stripe-php": "^23.1",
         "tightenco/ziggy": "^2.4"
     },

@@ -21,7 +21,7 @@ class RestaurantsController extends Controller
 {
     /** O mesmo estado que AdminState::for, em SQL (para filtrar e contar na base de dados). */
     private const STATE_SQL = "CASE
-        WHEN restaurants.billing_exempt = 1 THEN 'exempt'
+        WHEN restaurants.billing_exempt THEN 'exempt'
         WHEN restaurants.admin_offline_at IS NOT NULL THEN 'admin_offline'
         WHEN restaurants.admin_suspended_at IS NOT NULL THEN 'admin_suspended'
         WHEN restaurants.offline_at IS NOT NULL THEN 'offline'

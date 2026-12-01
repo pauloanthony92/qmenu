@@ -15,6 +15,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // Na Railway, os pedidos chegam por um proxy (HTTPS termina lá).
+        $middleware->trustProxies(at: '*');
+
         $middleware->alias([
             'restaurant' => \App\Http\Middleware\EnsureRestaurantMember::class,
             'super-admin' => \App\Http\Middleware\EnsureSuperAdmin::class,
