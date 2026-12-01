@@ -33,6 +33,7 @@ class Restaurant extends Model
             'pay_at_waiter_chosen_at' => 'datetime',
             'published_at' => 'datetime',
             'billing_exempt' => 'boolean',
+            'whatsapp_optin' => 'boolean',
             'paid_until' => 'datetime',
             'past_due_since' => 'datetime',
             'suspended_at' => 'datetime',
@@ -94,6 +95,11 @@ class Restaurant extends Model
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
+    }
+
+    public function whatsappContacts(): HasMany
+    {
+        return $this->hasMany(WhatsappContact::class);
     }
 
     /** Sobe a versão sem disparar eventos e pede ao Astro para esquecer a cache deste restaurante. */

@@ -363,9 +363,15 @@ export interface components {
             phone: string | null;
             email: string | null;
             social: {
-                instagram?: string | null;
-                facebook?: string | null;
+                /** @description Nome de utilizador (sem @) */
+                instagram: string | null;
+                facebook: string | null;
+                tiktok: string | null;
             };
+            /** @description Link do restaurante no Google Maps (validado no painel; só https e domínios do Google). */
+            google_review_url: string | null;
+            /** @description O restaurante pede o WhatsApp aos clientes que leem o QR da mesa. */
+            whatsapp_optin: boolean;
             /**
              * @example [
              *       "pt",

@@ -40,6 +40,8 @@ Route::middleware(['auth', 'restaurant'])->group(function () {
     Route::post('publicar', [OnboardingController::class, 'publish'])->name('onboarding.publish');
     Route::post('despublicar', [OnboardingController::class, 'unpublish'])->name('onboarding.unpublish');
     Route::post('pagamentos/empregado', [OnboardingController::class, 'payAtWaiter'])->name('onboarding.pay-at-waiter');
+    Route::get('redes', [\App\Http\Controllers\Panel\SocialController::class, 'edit'])->name('social.edit');
+    Route::put('redes', [\App\Http\Controllers\Panel\SocialController::class, 'update'])->name('social.update');
     Route::get('aparencia', [AppearanceController::class, 'edit'])->name('appearance.edit');
     Route::put('aparencia', [AppearanceController::class, 'update'])->name('appearance.update');
     Route::post('aparencia/logotipo', [AppearanceController::class, 'logo'])->name('appearance.logo');

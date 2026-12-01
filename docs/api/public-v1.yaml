@@ -447,7 +447,7 @@ components:
 
     Restaurant:
       type: object
-      required: [id, slug, name, template, service, brand, cover, logo, tagline, address, phone, email, social, locales, default_locale, timezone]
+      required: [id, slug, name, template, service, brand, cover, logo, tagline, address, phone, email, social, google_review_url, whatsapp_optin, locales, default_locale, timezone]
       properties:
         id: { type: integer }
         slug: { type: string }
@@ -474,9 +474,17 @@ components:
         email: { type: ['string', 'null'] }
         social:
           type: object
+          required: [instagram, facebook, tiktok]
           properties:
-            instagram: { type: ['string', 'null'] }
+            instagram: { type: ['string', 'null'], description: Nome de utilizador (sem @) }
             facebook: { type: ['string', 'null'] }
+            tiktok: { type: ['string', 'null'] }
+        google_review_url:
+          type: ['string', 'null']
+          description: Link do restaurante no Google Maps (validado no painel; só https e domínios do Google).
+        whatsapp_optin:
+          type: boolean
+          description: O restaurante pede o WhatsApp aos clientes que leem o QR da mesa.
         locales:
           type: array
           items: { type: string }
