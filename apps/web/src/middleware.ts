@@ -8,7 +8,7 @@ import { isRootHost } from './lib/landing';
  * e escolhe o idioma. As páginas leem o resultado em Astro.locals.
  */
 export const onRequest = defineMiddleware(async (context, next) => {
-  if (context.url.pathname.startsWith('/api/') || context.url.pathname.startsWith('/_astro/') || context.url.pathname.startsWith('/_image')) {
+  if (context.url.pathname.startsWith('/api/') || context.url.pathname.startsWith('/_astro/')) {
     return next();
   }
 

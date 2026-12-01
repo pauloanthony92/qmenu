@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig, fontProviders } from 'astro/config';
+import { defineConfig } from 'astro/config';
 import node from '@astrojs/node';
 import vue from '@astrojs/vue';
 import tailwindcss from '@tailwindcss/vite';
@@ -21,27 +21,6 @@ export default defineConfig({
       { hostname: '127.0.0.1' },
     ],
   },
-  // Letras da página pública servidas pelo próprio site (sem pedidos ao Google a cada visita).
-  fonts: [
-    {
-      provider: fontProviders.google(),
-      name: 'Bricolage Grotesque',
-      cssVariable: '--font-landing-display',
-      weights: [700, 800],
-      styles: ['normal'],
-      subsets: ['latin'],
-      fallbacks: ['Arial Narrow', 'sans-serif'],
-    },
-    {
-      provider: fontProviders.google(),
-      name: 'Inter',
-      cssVariable: '--font-landing-sans',
-      weights: [400, 500, 600, 700],
-      styles: ['normal'],
-      subsets: ['latin'],
-      fallbacks: ['system-ui', 'sans-serif'],
-    },
-  ],
   vite: {
     plugins: [tailwindcss()],
     // Em desenvolvimento os restaurantes abrem em <slug>.localhost:4321.

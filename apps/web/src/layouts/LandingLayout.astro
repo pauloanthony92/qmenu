@@ -1,15 +1,12 @@
 ---
 // Moldura da página pública da QMenu (qmenu.pt): sem JavaScript, fontes da marca, partilhas.
-import { Font } from 'astro:assets';
 import '../styles/global.css';
 
 interface Props {
   title: string;
   description: string;
-  /** Dados estruturados schema.org para o Google (opcional). */
-  jsonLd?: Record<string, unknown>;
 }
-const { title, description, jsonLd } = Astro.props;
+const { title, description } = Astro.props;
 const canonical = new URL(Astro.url.pathname, `https://${Astro.locals.landingHost ?? 'qmenu.pt'}`).toString();
 const og = new URL('/landing/og.png', canonical).toString();
 ---
@@ -36,31 +33,25 @@ const og = new URL('/landing/og.png', canonical).toString();
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={og} />
-    <Font cssVariable="--font-landing-display" preload={[{ weight: '800', style: 'normal' }]} />
-    <Font cssVariable="--font-landing-sans" preload={[{ weight: '400', style: 'normal' }]} />
-    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap"
+    />
   </head>
-  <body class="landing-sans bg-[#F5EBDA] text-[#24231F] antialiased">
-    <a href="#como-funciona" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[#F5EBDA] focus:px-4 focus:py-3 focus:font-semibold focus:text-[#173F35]">Saltar para o conteúdo</a>
+  <body class="bg-[#F5EBDA] font-['Inter',system-ui,sans-serif] text-[#24231F] antialiased">
     <slot />
   </body>
 </html>
 
 <style is:global>
-  .landing-sans {
-    font-family: var(--font-landing-sans);
-  }
   .landing-display {
-    font-family: var(--font-landing-display);
+    font-family: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif;
     letter-spacing: -0.015em;
   }
   html {
     scroll-behavior: smooth;
-  }
-  /* Foco visível também sobre o verde e o carvão. */
-  .bg-\[\#173F35\] :focus-visible,
-  footer :focus-visible {
-    outline-color: #f5ebda;
   }
   @media (prefers-reduced-motion: reduce) {
     html {
