@@ -265,7 +265,9 @@ await step(6, 'Cliente paga metade com MB WAY e NIF', async () => {
 await step(7, 'Segundo cliente paga o resto com cartão', async () => {
   shotPage = b;
   await openMenu(b, urls.mesa7);
-  await click(b, 'A conta');
+  // Quem ainda não pediu neste telemóvel abre a conta da mesa pelo menu inferior.
+  await b.waitForSelector('[data-nav="conta"]:not([disabled])', { timeout: 10_000 });
+  await b.click('[data-nav="conta"]');
   await b.waitForSelector('#conta-titulo', { timeout: 10_000 });
   await wait(600);
   await b.evaluate(() => [...document.querySelectorAll('input[name=metodo]')].find((x) => x.value === 'card')?.click());

@@ -229,6 +229,46 @@ function onMenuClick(e: MouseEvent) {
   openDish(Number(trigger.dataset.open!.replace('prato-', '')));
 }
 
+// ---------- Chamar empregado (só à mesa). Espera 2 minutos entre chamadas, mesmo depois de recarregar.
+const waiterKey = `${props.storageKey}:waiter`;
+const waiterConfirm = ref(false);
+const waiterSending = ref(false);
+const nowTick = ref(Date.now());
+const waiterUntil = ref<number>(Number(load(waiterKey, 0)) || 0);
+const waiterWaiting = computed(() => nowTick.value < waiterUntil.value);
+setInterval(() => (nowTick.value = Date.now()), 5000);
+async function callWaiter() {
+  if (!props.table || waiterSending.value) return;
+  waiterSending.value = true;
+  try {
+    const res = await fetch('/api/tables/call', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ label: props.table.label, token: props.table.token }),
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(body?.message);
+    say(body?.already ? t.waiter.already : t.waiter.sent);
+    waiterUntil.value = Date.now() + 2 * 60_000;
+    nowTick.value = Date.now();
+    try {
+      localStorage.setItem(waiterKey, JSON.stringify(waiterUntil.value));
+    } catch {}
+  } catch {
+    say(t.waiter.error);
+  } finally {
+    waiterSending.value = false;
+    waiterConfirm.value = false;
+  }
+}
+function goMenu() {
+  view.value = 'menu';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function goOrder() {
+  view.value = cart.value.length || !orders.value.length ? 'cart' : 'status';
+}
+
 // Com um ecrã por cima (pedido, estado, conta), o menu por baixo não faz scroll.
 watch(view, (v) => {
   document.body.style.overflow = v === 'menu' ? '' : 'hidden';
@@ -236,25 +276,56 @@ watch(view, (v) => {
 </script>
 
 <template>
-  <!-- Barra fixa em baixo -->
-  <div v-if="view === 'menu' && enabled && (cart.length || orders.length || (mode === 'mesa' && sessionId))" class="fixed inset-x-4 bottom-[calc(20px+env(safe-area-inset-bottom))] z-20 mx-auto max-w-[560px]">
-    <button v-if="cart.length" type="button" class="flex w-full items-center justify-between gap-3 rounded-lg bg-accent p-4 font-semibold text-on-accent shadow-lg" @click="view = 'cart'">
+  <!-- Com itens no carrinho: atalho para o pedido, por cima do menu inferior -->
+  <div v-if="view === 'menu' && enabled && cart.length" class="fixed inset-x-4 bottom-[calc(76px+env(safe-area-inset-bottom))] z-20 mx-auto max-w-[560px]">
+    <button type="button" class="flex w-full items-center justify-between gap-3 rounded-lg bg-accent p-4 font-semibold text-on-accent shadow-lg" @click="view = 'cart'">
       <span class="flex items-center gap-2"><span class="tnum grid size-7 place-items-center rounded-full bg-on-accent text-sm text-accent">{{ cartCount }}</span>{{ t.viewOrder }}</span>
       <span class="tnum">{{ fmt(cartTotal) }}</span>
     </button>
-    <button v-else-if="orders.length" type="button" class="flex w-full items-center justify-between gap-3 rounded-lg bg-primary p-4 font-semibold text-on-primary shadow-lg" @click="view = 'status'">
-      <span>{{ t.orderSent }}</span>
-      <span class="tnum">{{ fmt(tableTotal) }}</span>
-    </button>
-    <!-- Alguém nesta mesa já pediu noutro telemóvel: também se pode pagar daqui. -->
-    <button v-else type="button" class="flex w-full items-center justify-between gap-3 rounded-lg bg-primary p-4 font-semibold text-on-primary shadow-lg" @click="view = 'bill'">
-      <span>{{ t.bill.title }} · {{ t.table }} {{ table?.label }}</span>
-      <span aria-hidden="true">›</span>
-    </button>
+  </div>
+
+  <!-- Menu inferior: Menu · Pedido · Conta · Empregado (ao balcão, só Menu e Pedido) -->
+  <nav
+    v-if="enabled"
+    data-bottom-nav
+    :aria-label="t.nav.label"
+    class="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
+  >
+    <div class="mx-auto grid max-w-[560px]" :class="mode === 'mesa' ? 'grid-cols-4' : 'grid-cols-2'">
+      <button type="button" data-nav="menu" class="flex min-h-14 flex-col items-center justify-center gap-0.5 text-[12px] font-semibold" :class="view === 'menu' ? 'text-text' : 'text-muted'" :aria-current="view === 'menu' ? 'page' : undefined" @click="goMenu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
+        {{ t.nav.menu }}
+      </button>
+      <button type="button" data-nav="pedido" class="relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-[12px] font-semibold" :class="view === 'cart' || view === 'status' ? 'text-text' : 'text-muted'" :aria-current="view === 'cart' || view === 'status' ? 'page' : undefined" @click="goOrder">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1 13H7z" /><path d="M9 7a3 3 0 0 1 6 0" /></svg>
+        {{ t.nav.order }}
+        <span v-if="cartCount" data-count class="tnum absolute top-1.5 left-1/2 ml-2 grid min-w-5 place-items-center rounded-full bg-accent px-1 text-[11px] leading-5 text-on-accent">{{ cartCount }}</span>
+      </button>
+      <template v-if="mode === 'mesa'">
+        <button type="button" data-nav="conta" class="flex min-h-14 flex-col items-center justify-center gap-0.5 text-[12px] font-semibold disabled:opacity-40" :class="view === 'bill' ? 'text-text' : 'text-muted'" :disabled="!sessionId" :aria-current="view === 'bill' ? 'page' : undefined" @click="view = 'bill'">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" /><path d="M9 8h6M9 12h6" /></svg>
+          {{ t.nav.bill }}
+        </button>
+        <button type="button" data-nav="empregado" class="flex min-h-14 flex-col items-center justify-center gap-0.5 text-[12px] font-semibold text-muted disabled:opacity-40" :disabled="waiterWaiting || waiterSending" @click="waiterConfirm = true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
+          {{ t.nav.waiter }}
+        </button>
+      </template>
+    </div>
+  </nav>
+
+  <!-- Confirmar a chamada ao empregado -->
+  <div v-if="waiterConfirm" class="fixed inset-0 z-50 grid items-end bg-black/40" @click.self="waiterConfirm = false">
+    <section role="dialog" aria-modal="true" aria-labelledby="empregado-titulo" class="mx-auto grid w-full max-w-[560px] gap-3 rounded-t-[20px] bg-surface p-5 pb-[max(20px,env(safe-area-inset-bottom))] ring-1 ring-border">
+      <h2 id="empregado-titulo" class="display text-[22px] font-bold">{{ t.waiter.confirmTitle(table?.label ?? '') }}</h2>
+      <p class="text-muted">{{ t.waiter.confirmText }}</p>
+      <button type="button" data-waiter-confirm class="min-h-12 rounded-md bg-accent px-5 font-semibold text-on-accent disabled:opacity-60" :disabled="waiterSending" @click="callWaiter">{{ t.waiter.confirm }}</button>
+      <button type="button" class="min-h-11 font-semibold text-muted" @click="waiterConfirm = false">{{ t.waiter.cancel }}</button>
+    </section>
   </div>
 
   <!-- O seu pedido -->
-  <section v-if="view === 'cart'" class="fixed inset-0 z-30 overflow-y-auto bg-bg" aria-labelledby="carrinho-titulo">
+  <section v-if="view === 'cart'" class="fixed inset-0 z-30 overflow-y-auto bg-bg pb-24" aria-labelledby="carrinho-titulo">
     <div class="mx-auto max-w-[560px]">
       <div class="sticky top-0 flex items-center justify-between gap-2 border-b border-border bg-bg py-3 pr-2 pl-1">
         <h2 id="carrinho-titulo" class="display flex items-center gap-1 text-xl font-bold">
@@ -311,7 +382,7 @@ watch(view, (v) => {
   </section>
 
   <!-- Estado do pedido -->
-  <section v-if="view === 'status' && latest" class="fixed inset-0 z-30 overflow-y-auto bg-bg" aria-labelledby="estado-titulo">
+  <section v-if="view === 'status' && latest" class="fixed inset-0 z-30 overflow-y-auto bg-bg pb-24" aria-labelledby="estado-titulo">
     <div class="mx-auto max-w-[560px] px-4 pb-16">
       <div class="sticky top-0 -mx-4 flex items-center justify-between gap-2 border-b border-border bg-bg py-3 pr-2 pl-1">
         <span class="display flex items-center gap-1 text-xl font-bold">
@@ -426,5 +497,5 @@ watch(view, (v) => {
     </form>
   </dialog>
 
-  <div v-if="toast" class="fixed inset-x-4 bottom-[calc(108px+env(safe-area-inset-bottom))] z-40 mx-auto max-w-[528px] rounded-md bg-text px-4 py-3.5 font-medium text-bg shadow-lg" role="status">{{ toast }}</div>
+  <div v-if="toast" class="fixed inset-x-4 bottom-[calc(140px+env(safe-area-inset-bottom))] z-50 mx-auto max-w-[528px] rounded-md bg-text px-4 py-3.5 font-medium text-bg shadow-lg" role="status">{{ toast }}</div>
 </template>
