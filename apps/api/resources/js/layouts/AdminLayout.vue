@@ -10,6 +10,7 @@ const links = [
     ['Resumo', '/admin'],
     ['Restaurantes', '/admin/restaurantes'],
     ['Registo de ações', '/admin/registo'],
+    ['Equipa QMenu', '/admin/equipa'],
 ] as const;
 const active = (href: string) => (href === '/admin' ? page.url === '/admin' || page.url.startsWith('/admin?') : page.url.startsWith(href));
 

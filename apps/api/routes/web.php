@@ -102,6 +102,9 @@ Route::middleware('super-admin')->prefix('admin')->name('admin.')->group(functio
     Route::get('restaurantes', [\App\Http\Controllers\Admin\RestaurantsController::class, 'index'])->name('restaurants');
     Route::get('restaurantes/{restaurant}', [\App\Http\Controllers\Admin\RestaurantsController::class, 'show'])->name('restaurant');
     Route::get('registo', [\App\Http\Controllers\Admin\RestaurantsController::class, 'log'])->name('log');
+    Route::get('equipa', [\App\Http\Controllers\Admin\TeamController::class, 'index'])->name('team');
+    Route::post('equipa', [\App\Http\Controllers\Admin\TeamController::class, 'grant'])->name('team.grant');
+    Route::post('equipa/{user}/remover', [\App\Http\Controllers\Admin\TeamController::class, 'revoke'])->name('team.revoke');
     Route::post('restaurantes/{restaurant}/suspender', [\App\Http\Controllers\Admin\ActionsController::class, 'suspend'])->name('restaurant.suspend');
     Route::post('restaurantes/{restaurant}/reativar', [\App\Http\Controllers\Admin\ActionsController::class, 'reactivate'])->name('restaurant.reactivate');
     Route::post('restaurantes/{restaurant}/tirar-do-ar', [\App\Http\Controllers\Admin\ActionsController::class, 'offline'])->name('restaurant.offline');

@@ -20,6 +20,8 @@ class AdminLog
         'invoice.manual' => 'Marcou fatura como emitida',
         'user.block' => 'Bloqueou',
         'user.unblock' => 'Desbloqueou',
+        'admin.grant' => 'Deu acesso ao admin a',
+        'admin.revoke' => 'Retirou o acesso ao admin a',
     ];
 
     public static function record(User $admin, string $action, ?Restaurant $restaurant = null, ?User $user = null, ?string $reason = null, array $data = []): AdminAction
