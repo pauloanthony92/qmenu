@@ -163,6 +163,7 @@ class MenuController extends Controller
                 'allergens' => array_values(array_unique($data['allergens'] ?? [])),
                 'sold_out' => (bool) ($data['sold_out'] ?? false),
                 'is_visible' => (bool) ($data['is_visible'] ?? true),
+                'is_sample' => false, // o dono já o fez seu
             ]);
 
             // Opções: atualiza as que existem, cria as novas e apaga as que saíram.
@@ -218,6 +219,15 @@ class MenuController extends Controller
         $dish->update(['photo_path' => null, 'photo_width' => null, 'photo_height' => null]);
 
         return back()->with('success', 'Foto removida.');
+    }
+
+    public function destroy(Dish $dish, DishPhoto $photos): RedirectResponse
+    {
+        $dish = $this->dishOf($this->restaurant(), $dish);
+        $photos->delete($dish->photo_path);
+        $dish->delete(); // os pedidos antigos guardam o nome e o preço; a ligação ao prato fica vazia
+
+        return back()->with('success', 'Prato apagado.');
     }
 
     // ---------- Categorias

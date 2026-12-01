@@ -25,7 +25,17 @@ export interface CurrentRestaurant {
     role: 'owner' | 'manager' | 'staff' | 'kitchen' | null;
 }
 
+export interface Onboarding {
+    steps: { key: string; title: string; done: boolean; href: string; optional: boolean }[];
+    done: number;
+    total: number;
+    can_publish: boolean;
+    blockers: string[];
+    published: boolean;
+}
+
 export interface SharedData {
+    onboarding: Onboarding | null;
     [key: string]: unknown;
     name: string;
     restaurant: CurrentRestaurant | null;

@@ -169,6 +169,14 @@ const now = Date.now();
                             {{ stripe.connected ? 'Terminar registo' : 'Ligar o Stripe' }}
                         </button>
                     </div>
+                    <button
+                        v-if="!stripe.charges_enabled && !stripe.simulated && page.props.onboarding && !page.props.onboarding.published"
+                        type="button"
+                        class="justify-self-start text-sm font-semibold underline"
+                        @click="router.post('/pagamentos/empregado', {}, { preserveScroll: true })"
+                    >
+                        Por agora, o cliente paga ao empregado
+                    </button>
 
                     <form class="grid gap-5" @submit.prevent="saveRules">
                         <div class="grid gap-2">

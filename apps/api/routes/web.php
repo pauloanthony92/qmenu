@@ -5,6 +5,7 @@ use App\Http\Controllers\Panel\AppearanceController;
 use App\Http\Controllers\Panel\HoursController;
 use App\Http\Controllers\Panel\LiveOrdersController;
 use App\Http\Controllers\Panel\MenuController;
+use App\Http\Controllers\Panel\OnboardingController;
 use App\Http\Controllers\Panel\PaymentSettingsController;
 use App\Http\Controllers\Panel\SwitchRestaurantController;
 use App\Http\Controllers\Panel\TablesController;
@@ -24,13 +25,15 @@ Route::middleware('auth')->prefix('registo')->group(function () {
     Route::get('endereco', [RegisterRestaurantController::class, 'checkAddress'])->name('onboarding.address');
     Route::post('restaurante', [RegisterRestaurantController::class, 'store'])->name('onboarding.restaurant.store');
 });
-// Até haver a página dos primeiros passos, leva à Sala.
-Route::redirect('primeiros-passos', '/pedidos/sala')->name('onboarding.first-steps');
 
 // Painel do restaurante
 Route::middleware(['auth', 'restaurant'])->group(function () {
     Route::get('horario', [HoursController::class, 'edit'])->name('hours.edit');
     Route::put('horario', [HoursController::class, 'update'])->name('hours.update');
+    Route::get('primeiros-passos', [OnboardingController::class, 'show'])->name('onboarding.first-steps');
+    Route::post('publicar', [OnboardingController::class, 'publish'])->name('onboarding.publish');
+    Route::post('despublicar', [OnboardingController::class, 'unpublish'])->name('onboarding.unpublish');
+    Route::post('pagamentos/empregado', [OnboardingController::class, 'payAtWaiter'])->name('onboarding.pay-at-waiter');
     Route::get('aparencia', [AppearanceController::class, 'edit'])->name('appearance.edit');
     Route::put('aparencia', [AppearanceController::class, 'update'])->name('appearance.update');
     Route::post('aparencia/logotipo', [AppearanceController::class, 'logo'])->name('appearance.logo');
@@ -55,6 +58,7 @@ Route::middleware(['auth', 'restaurant'])->prefix('menu')->name('menu.')->group(
     Route::put('categorias/{category}', [MenuController::class, 'updateCategory'])->name('categories.update');
     Route::delete('categorias/{category}', [MenuController::class, 'destroyCategory'])->name('categories.destroy');
     Route::put('pratos/{dish}', [MenuController::class, 'update'])->name('dishes.update');
+    Route::delete('pratos/{dish}', [MenuController::class, 'destroy'])->name('dishes.destroy');
     Route::post('pratos/{dish}/esgotado', [MenuController::class, 'soldOut'])->name('dishes.sold-out');
     Route::post('pratos/{dish}/foto', [MenuController::class, 'photo'])->name('dishes.photo');
     Route::delete('pratos/{dish}/foto', [MenuController::class, 'deletePhoto'])->name('dishes.photo.delete');

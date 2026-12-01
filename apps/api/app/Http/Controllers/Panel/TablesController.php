@@ -117,6 +117,9 @@ class TablesController extends Controller
         $r = $this->restaurant();
         $ids = array_filter(array_map('intval', explode(',', (string) $request->query('mesas', ''))));
         $tables = $r->tables()->where('is_active', true)->when($ids, fn ($q) => $q->whereIn('id', $ids))->get();
+        if ($r->qr_printed_at === null) {
+            $r->update(['qr_printed_at' => now()]); // primeiros passos: cartões abertos para imprimir
+        }
 
         return Inertia::render('tables/Print', [
             'venue' => ['name' => $r->name, 'primary' => $r->brand_primary, 'accent' => $r->brand_accent],

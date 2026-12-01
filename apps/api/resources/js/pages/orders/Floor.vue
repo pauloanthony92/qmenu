@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FirstStepsCard from '@/components/FirstStepsCard.vue';
 import LiveHeader from '@/components/orders/LiveHeader.vue';
 import { money, since, useLiveOrders } from '@/composables/useLiveOrders';
 import AppLayout from '@/layouts/AppLayout.vue';
@@ -45,6 +46,7 @@ function closeTable(t: FloorTable) {
     <Head title="Sala" />
     <AppLayout :breadcrumbs="[{ title: 'Pedidos ao vivo', href: '/pedidos/sala' }, { title: 'Sala', href: '/pedidos/sala' }]">
         <div class="flex flex-col gap-6 p-4 md:p-6">
+            <FirstStepsCard />
             <LiveHeader current="sala" />
 
             <section class="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Resumo de hoje">

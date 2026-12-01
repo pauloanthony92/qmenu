@@ -132,6 +132,9 @@ function upload(kind: 'logotipo' | 'capa', e: Event) {
                     <p v-if="uploadError" class="text-sm font-medium text-qm-danger">{{ uploadError }}</p>
 
                     <div class="flex items-center justify-end gap-3">
+                        <button v-if="appearance.published" type="button" class="mr-auto text-sm font-semibold text-muted-foreground hover:text-qm-danger" @click="router.post('/despublicar', {}, { preserveScroll: true })">
+                            Tirar o site do ar
+                        </button>
                         <span v-if="form.isDirty" class="text-sm text-muted-foreground">Alterações por guardar</span>
                         <button type="submit" class="rounded-md bg-primary px-4 py-2.5 font-semibold text-primary-foreground disabled:opacity-60" :disabled="form.processing">
                             {{ form.processing ? 'A guardar…' : 'Guardar aparência' }}

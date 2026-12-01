@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Support\CurrentRestaurant;
+use App\Support\OnboardingProgress;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -56,6 +57,15 @@ class HandleInertiaRequests extends Middleware
             ] : null,
             'restaurants' => fn () => $request->user()?->restaurants()->orderBy('restaurants.name')->get(['restaurants.id', 'restaurants.name'])
                 ->map(fn ($r) => ['id' => $r->id, 'name' => $r->name])->values() ?? [],
+            // Primeiros passos: só enquanto o menu não está publicado (e só para quem o pode publicar).
+            'onboarding' => function () use ($request) {
+                $current = app(CurrentRestaurant::class);
+                $r = $current->get();
+
+                return $r && ! $r->is_active && in_array($current->role()?->value, ['owner', 'manager'], true)
+                    ? OnboardingProgress::for($r, $request->user())
+                    : null;
+            },
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
