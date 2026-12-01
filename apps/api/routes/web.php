@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Onboarding\RegisterRestaurantController;
 use App\Http\Controllers\Panel\LiveOrdersController;
 use App\Http\Controllers\Panel\MenuController;
 use App\Http\Controllers\Panel\PaymentSettingsController;
@@ -13,6 +14,16 @@ Route::redirect('/', '/pedidos/sala')->name('home');
 
 // Depois de entrar, o painel abre nos pedidos ao vivo.
 Route::redirect('dashboard', '/pedidos/sala')->middleware(['auth'])->name('dashboard');
+
+// Registo: passo 1 é a conta (/register); passos 2 e 3 aqui.
+Route::redirect('registo', '/register');
+Route::middleware('auth')->prefix('registo')->group(function () {
+    Route::get('restaurante', [RegisterRestaurantController::class, 'create'])->name('onboarding.restaurant');
+    Route::get('endereco', [RegisterRestaurantController::class, 'checkAddress'])->name('onboarding.address');
+    Route::post('restaurante', [RegisterRestaurantController::class, 'store'])->name('onboarding.restaurant.store');
+});
+// Até haver a página dos primeiros passos, leva à Sala.
+Route::redirect('primeiros-passos', '/pedidos/sala')->name('onboarding.first-steps');
 
 // Painel do restaurante
 Route::post('restaurante/{restaurant}', SwitchRestaurantController::class)

@@ -47,6 +47,6 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
-        return to_route('dashboard');
+        return redirect('/registo/restaurante'); // passo 2 de 3: o restaurante
     }
 }
