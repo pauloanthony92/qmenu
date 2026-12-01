@@ -7,6 +7,7 @@ import CategoryTabs from '../components/CategoryTabs.astro';
 import DishDialog from '../components/DishDialog.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import Icon from '../components/Icon.astro';
+import SocialRow from '../components/SocialRow.astro';
 
 interface Props {
   site: Site;
@@ -31,6 +32,7 @@ const notice = closedNotice(site, locale) ?? Astro.props.notice ?? null;
     <h1 class="display text-[34px] leading-[1.05] font-bold">{r.name}</h1>
     <p class="text-[13px] text-muted">{[tr(r.tagline, locale), statusLine(site, locale)].filter(Boolean).join(' · ')}</p>
   </div>
+  <SocialRow site={site} locale={locale} />
   {
     notice && (
       <p class="mx-4 mt-2 grid grid-cols-[20px_1fr] gap-3 rounded-md bg-accent-soft px-4 py-3" role="status">

@@ -22,7 +22,6 @@ const langHref = (l: string) => {
   <p>{t.priceNote}</p>
   {r.address && <p>{r.address}</p>}
   {r.phone && <p class="tnum select-all">{r.phone}</p>}
-  {r.social.instagram && <a class="underline" href={`https://instagram.com/${r.social.instagram}`} rel="noopener" target="_blank">Instagram</a>}
   {
     r.locales.length > 1 && (
       <nav class="flex gap-3" aria-label={t.language}>

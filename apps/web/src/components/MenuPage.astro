@@ -6,6 +6,7 @@ import Moderno from '../templates/Moderno.astro';
 import Minimal from '../templates/Minimal.astro';
 import NotFound from './NotFound.astro';
 import OrderApp from './order/OrderApp.vue';
+import WhatsappPrompt from './WhatsappPrompt.vue';
 import { tr, ui } from '../lib/i18n';
 import { checkTable, requestHost } from '../lib/proxy';
 import { env } from '../lib/site';
@@ -72,7 +73,12 @@ const reverb = reverbKey
           enabled={canOrder}
           storageKey={`qmenu:${host}:${table?.label ?? 'balcao'}`}
           reverb={reverb}
+          googleReviewUrl={site.restaurant.google_review_url}
+          restaurantName={site.restaurant.name}
         />
+      )}
+      {table && site.restaurant.whatsapp_optin && !site.preview && (
+        <WhatsappPrompt client:idle restaurant={site.restaurant.name} table={table} locale={locale} storageKey={`qmenu:wa:${host}`} />
       )}
     </SiteLayout>
   ) : (

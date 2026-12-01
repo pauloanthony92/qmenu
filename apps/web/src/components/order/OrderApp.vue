@@ -19,6 +19,9 @@ const props = defineProps<{
   enabled: boolean;
   storageKey: string;
   reverb: { key: string; host: string; port: number; scheme: string } | null;
+  /** Link do restaurante no Google Maps: depois de pagar, pede uma avaliação. */
+  googleReviewUrl?: string | null;
+  restaurantName?: string;
 }>();
 
 const t = ui(props.locale);
@@ -367,7 +370,7 @@ watch(view, (v) => {
     </div>
   </section>
 
-  <BillView v-if="view === 'bill' && sessionId" :session-id="sessionId" :locale="locale" @close="view = orders.length ? 'status' : 'menu'" />
+  <BillView v-if="view === 'bill' && sessionId" :session-id="sessionId" :locale="locale" :google-review-url="googleReviewUrl ?? null" :restaurant-name="restaurantName ?? ''" @close="view = orders.length ? 'status' : 'menu'" />
 
   <!-- Folha interativa do prato -->
   <dialog ref="sheet" class="sheet" :aria-labelledby="current ? 'folha-titulo' : undefined" @click="(e) => e.target === sheet && sheet?.close()">

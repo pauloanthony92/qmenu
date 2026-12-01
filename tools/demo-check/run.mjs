@@ -184,6 +184,10 @@ await step(2, 'Cliente lê o QR da mesa 7 e troca de idioma', async () => {
   shotPage = a;
   await openMenu(a, urls.mesa7);
   check((await text(a)).includes('Mesa 7'), 'o menu não diz "Mesa 7"');
+  check(await a.$('[data-social] a[data-google]'), 'não aparece "Avalie-nos no Google" no topo');
+  // Ao ler o QR, o restaurante pede o WhatsApp (opcional): o cliente da demo diz "Agora não".
+  await until(() => a.$('[data-wa-prompt]'), 'não apareceu o pedido de WhatsApp');
+  await a.click('[data-wa-dismiss]');
   await click(a, 'English');
   await until(() => a.evaluate(() => document.documentElement.lang === 'en'), 'não mudou para inglês');
   await until(() => a.evaluate(() => document.body.dataset.ordering === 'on'), 'em inglês deixou de se poder pedir (perdeu a mesa?)');
@@ -269,6 +273,7 @@ await step(7, 'Segundo cliente paga o resto com cartão', async () => {
   await click(b, 'Pagar');
   await click(b, 'simular confirmação');
   await until(async () => (await text(b)).includes('A conta desta mesa está paga'), 'não apareceu "A conta desta mesa está paga"', 15_000);
+  check(await b.$('[data-review] a[href*="google.com/maps"]'), 'depois de pagar não pede a avaliação no Google');
   await panel.goto(`${PANEL}/pedidos/sala`, { waitUntil: 'load' });
   await until(async () => (await tableLabel('7')).includes('Livre'), `a mesa 7 não ficou livre na Sala ("${await tableLabel('7')}")`);
 });

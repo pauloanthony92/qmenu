@@ -16,7 +16,7 @@ type PaymentState = {
 };
 type Gateway = { provider: 'stripe'; publishable_key: string; account: string } | { provider: 'fake' };
 
-const props = defineProps<{ sessionId: string; locale: Locale }>();
+const props = defineProps<{ sessionId: string; locale: Locale; googleReviewUrl?: string | null; restaurantName?: string }>();
 const emit = defineEmits<{ close: [] }>();
 const t = ui(props.locale);
 const b = t.bill;
@@ -365,6 +365,14 @@ onBeforeUnmount(() => {
         <p class="rounded-md px-4 py-3" :class="payment.remaining_cents ? 'bg-accent-soft' : 'bg-success-soft text-success'" role="status">
           {{ payment.remaining_cents ? b.stillMissing(fmt(payment.remaining_cents)) : b.paidAll }}
         </p>
+        <div v-if="googleReviewUrl" data-review class="grid gap-2 rounded-lg bg-surface p-4 ring-1 ring-border ring-inset">
+          <div class="flex gap-1" aria-hidden="true">
+            <svg v-for="i in 5" :key="i" width="20" height="20" viewBox="0 0 24 24" fill="#E9B44C"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" /></svg>
+          </div>
+          <h4 class="text-[17px] font-bold">{{ b.reviewTitle }}</h4>
+          <p class="text-muted">{{ b.reviewText(restaurantName || '') }}</p>
+          <a :href="googleReviewUrl" target="_blank" rel="noopener" class="mt-1 grid min-h-12 place-items-center rounded-md bg-primary px-5 font-semibold text-on-primary">{{ b.reviewButton }}</a>
+        </div>
         <div class="grid gap-2 rounded-lg bg-surface p-4 ring-1 ring-border ring-inset">
           <span class="label text-accent-text">{{ b.receipt }}</span>
           <template v-if="payment.invoice.status === 'issued'">
