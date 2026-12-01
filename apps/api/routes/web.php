@@ -89,3 +89,14 @@ Route::middleware(['auth', 'restaurant'])->prefix('pagamentos')->name('settings.
 
 require __DIR__.'/settings.php';
 require __DIR__.'/auth.php';
+
+// Área do super admin da QMenu: 404 para todos os outros; depois do código do telemóvel nesta sessão.
+Route::middleware('super-admin:2fa')->prefix('admin/2fa')->group(function () {
+    Route::get('configurar', [\App\Http\Controllers\Admin\TwoFactorController::class, 'setup'])->name('admin.2fa.setup');
+    Route::post('configurar', [\App\Http\Controllers\Admin\TwoFactorController::class, 'confirm'])->middleware('throttle:6,1');
+    Route::get('/', [\App\Http\Controllers\Admin\TwoFactorController::class, 'challenge'])->name('admin.2fa');
+    Route::post('/', [\App\Http\Controllers\Admin\TwoFactorController::class, 'verify'])->middleware('throttle:6,1');
+});
+Route::middleware('super-admin')->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', fn () => \Inertia\Inertia::render('admin/Dashboard'))->name('dashboard');
+});

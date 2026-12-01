@@ -15,7 +15,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        $middleware->alias(['restaurant' => \App\Http\Middleware\EnsureRestaurantMember::class]);
+        $middleware->alias([
+            'restaurant' => \App\Http\Middleware\EnsureRestaurantMember::class,
+            'super-admin' => \App\Http\Middleware\EnsureSuperAdmin::class,
+        ]);
 
         $middleware->web(append: [
             HandleInertiaRequests::class,

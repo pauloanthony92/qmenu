@@ -47,6 +47,7 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
                 'email_verified' => (bool) $request->user()?->hasVerifiedEmail(),
+                'is_super_admin' => (bool) $request->user()?->is_super_admin,
             ],
             'restaurant' => fn () => ($r = app(CurrentRestaurant::class)->get()) ? [
                 'id' => $r->id,
@@ -85,6 +86,7 @@ class HandleInertiaRequests extends Middleware
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
                 'selected' => fn () => $request->session()->get('selected'),
+                'recovery_codes' => fn () => $request->session()->get('recovery_codes'),
             ],
         ]);
     }

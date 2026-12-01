@@ -3,6 +3,7 @@ import type { LucideIcon } from 'lucide-vue-next';
 export interface Auth {
     user: User;
     email_verified: boolean;
+    is_super_admin: boolean;
 }
 
 export interface BreadcrumbItem {
@@ -42,7 +43,7 @@ export interface SharedData {
     name: string;
     restaurant: CurrentRestaurant | null;
     restaurants: { id: number; name: string }[];
-    flash: { success: string | null; error: string | null; selected?: number | null };
+    flash: { success: string | null; error: string | null; selected?: number | null; recovery_codes?: string[] | null };
     quote: { message: string; author: string };
     auth: Auth;
     ziggy: {

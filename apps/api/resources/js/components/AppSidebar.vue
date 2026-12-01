@@ -6,7 +6,7 @@ import RestaurantSwitcher from '@/components/RestaurantSwitcher.vue';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader } from '@/components/ui/sidebar';
 import { type NavItem, type SharedData } from '@/types';
 import { usePage } from '@inertiajs/vue3';
-import { BookOpen, ChefHat, Clock, Palette, Receipt, CreditCard, ExternalLink, LayoutGrid, QrCode } from 'lucide-vue-next';
+import { BookOpen, ChefHat, Clock, Palette, Receipt, ShieldCheck, CreditCard, ExternalLink, LayoutGrid, QrCode } from 'lucide-vue-next';
 import { computed } from 'vue';
 
 const page = usePage<SharedData>();
@@ -22,9 +22,10 @@ const mainNavItems: NavItem[] = [
     { title: 'Mensalidade', href: '/mensalidade', icon: Receipt },
 ];
 
-const footerNavItems = computed<NavItem[]>(() =>
-    page.props.restaurant ? [{ title: 'Ver menu público', href: page.props.restaurant.site_url, icon: ExternalLink }] : [],
-);
+const footerNavItems = computed<NavItem[]>(() => [
+    ...(page.props.restaurant ? [{ title: 'Ver menu público', href: page.props.restaurant.site_url, icon: ExternalLink }] : []),
+    ...(page.props.auth?.is_super_admin ? [{ title: 'Admin QMenu', href: '/admin', icon: ShieldCheck }] : []),
+]);
 </script>
 
 <template>
