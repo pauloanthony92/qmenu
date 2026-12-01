@@ -40,6 +40,18 @@ export function purgeHosts(hosts: string[]): number {
   return n;
 }
 
+/** Pré-visualização de um site por publicar: pedido direto à API, nunca guardado na cache. */
+export async function getPreviewSite(rawHost: string, token: string): Promise<Site | null> {
+  const host = normalizeHost(rawHost);
+  const res = await fetch(`${API_URL}/api/public/v1/sites/${encodeURIComponent(host)}?preview=${encodeURIComponent(token)}`, {
+    headers: { Accept: 'application/json' },
+    signal: AbortSignal.timeout(5000),
+  });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`API respondeu ${res.status}`);
+  return (await res.json()) as Site;
+}
+
 export async function getSite(rawHost: string): Promise<Site | null> {
   const host = normalizeHost(rawHost);
   const hit = cache.get(host);

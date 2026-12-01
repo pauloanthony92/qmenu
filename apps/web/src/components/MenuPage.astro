@@ -55,6 +55,11 @@ const reverb = reverbKey
 {
   site ? (
     <SiteLayout site={site} locale={locale} title={title} description={description} noindex={!!mesa}>
+      {site.preview && (
+        <p role="status" class="sticky top-0 z-50 bg-accent px-4 py-2 text-center text-[13px] font-semibold text-on-accent">
+          {t.previewBanner}
+        </p>
+      )}
       <Template site={site} locale={locale} badge={badge} notice={notice} canOrder={canOrder} />
       {canOrder && (
         <OrderApp

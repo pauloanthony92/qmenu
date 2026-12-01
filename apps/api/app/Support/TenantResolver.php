@@ -9,7 +9,8 @@ use Illuminate\Support\Str;
 /** Encontra o restaurante a partir do domínio pedido pelo cliente. */
 class TenantResolver
 {
-    public function resolve(string $host): ?Restaurant
+    /** Só restaurantes publicados, exceto com $includeUnpublished (pré-visualização). */
+    public function resolve(string $host, bool $includeUnpublished = false): ?Restaurant
     {
         $host = $this->normalize($host);
         $root = Str::lower((string) config('qmenu.root_domain'));
@@ -20,13 +21,13 @@ class TenantResolver
 
             return str_contains($slug, '.')
                 ? null
-                : Restaurant::where('slug', $slug)->where('is_active', true)->first();
+                : Restaurant::where('slug', $slug)->when(! $includeUnpublished, fn ($q) => $q->where('is_active', true))->first();
         }
 
         // Domínio próprio do restaurante.
         return Domain::where('host', $host)
             ->first()?->restaurant()
-            ->where('is_active', true)
+            ->when(! $includeUnpublished, fn ($q) => $q->where('is_active', true))
             ->first();
     }
 

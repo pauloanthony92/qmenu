@@ -23,8 +23,10 @@ class SiteResource extends JsonResource
     {
         $r = $this->resource;
         $hours = app(OpeningStatus::class)->for($r);
+        $preview = (bool) $request->attributes->get('qmenu_preview', false);
 
         return [
+            'preview' => $preview,
             'restaurant' => [
                 'id' => $r->id,
                 'slug' => $r->slug,
@@ -45,7 +47,7 @@ class SiteResource extends JsonResource
             ],
             'hours' => $hours,
             'ordering' => [
-                'enabled' => $r->ordering_enabled && $hours['is_open'],
+                'enabled' => ! $preview && $r->ordering_enabled && $hours['is_open'],
                 'payment_methods' => array_values($r->payment_methods),
                 'tip_percentages' => array_values($r->tip_percentages),
                 'split' => ['equal' => $r->split_equal, 'items' => $r->split_items],

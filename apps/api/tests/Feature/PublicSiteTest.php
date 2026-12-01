@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Jobs\PurgeSiteCache;
 use App\Models\Dish;
 use App\Models\Restaurant;
+use App\Support\PreviewToken;
 use Carbon\CarbonImmutable;
 use Database\Seeders\DemoRestaurantsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -151,5 +152,41 @@ class PublicSiteTest extends TestCase
         Http::assertSent(fn ($request) => $request->url() === 'http://web.railway.internal:4321/api/internal/cache-purge'
             && $request->hasHeader('Authorization', 'Bearer segredo')
             && $request['hosts'] === ['taberna.qmenu.pt', 'tabernadolargo.pt']);
+    }
+
+    public function test_unpublished_site_is_not_found_without_preview(): void
+    {
+        Restaurant::where('slug', 'taberna')->update(['is_active' => false]);
+
+        $this->getJson('/api/public/v1/sites/taberna.qmenu.pt')->assertNotFound();
+    }
+
+    public function test_preview_token_shows_the_unpublished_site_without_ordering(): void
+    {
+        $taberna = Restaurant::where('slug', 'taberna')->first();
+        $taberna->update(['is_active' => false]);
+        $token = PreviewToken::for($taberna);
+
+        $this->getJson("/api/public/v1/sites/taberna.qmenu.pt?preview={$token}")
+            ->assertOk()
+            ->assertJsonPath('restaurant.name', 'Taberna do Largo')
+            ->assertJsonPath('preview', true)
+            ->assertJsonPath('ordering.enabled', false);
+        $this->assertStringEndsWith("?preview={$token}", $taberna->previewUrl());
+    }
+
+    public function test_wrong_preview_token_is_not_found(): void
+    {
+        Restaurant::where('slug', 'taberna')->update(['is_active' => false]);
+
+        $this->getJson('/api/public/v1/sites/taberna.qmenu.pt?preview=nada')->assertNotFound();
+    }
+
+    public function test_preview_token_of_one_restaurant_does_not_open_another(): void
+    {
+        Restaurant::where('slug', 'taberna')->update(['is_active' => false]);
+        $auroraToken = PreviewToken::for(Restaurant::where('slug', 'aurora')->first());
+
+        $this->getJson("/api/public/v1/sites/taberna.qmenu.pt?preview={$auroraToken}")->assertNotFound();
     }
 }

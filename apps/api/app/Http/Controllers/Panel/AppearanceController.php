@@ -43,7 +43,7 @@ class AppearanceController extends Controller
                 'logo_url' => $url($r->logo_path),
                 'cover_url' => $url($r->cover_path),
                 'site_url' => $r->siteUrl(),
-                'preview_url' => method_exists($r, 'previewUrl') ? $r->previewUrl() : $r->siteUrl(),
+                'preview_url' => $r->previewUrl(),
                 'published' => (bool) $r->is_active,
             ],
         ]);

@@ -505,8 +505,9 @@ components:
 
     Site:
       type: object
-      required: [restaurant, hours, ordering, menu, canonical_url]
+      required: [preview, restaurant, hours, ordering, menu, canonical_url]
       properties:
+        preview: { type: boolean, description: 'Pré-visualização de um site por publicar (sem pedidos)' }
         restaurant: { $ref: '#/components/schemas/Restaurant' }
         hours: { $ref: '#/components/schemas/Hours' }
         ordering: { $ref: '#/components/schemas/Ordering' }

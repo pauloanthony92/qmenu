@@ -1,5 +1,5 @@
 import { defineMiddleware } from 'astro:middleware';
-import { getSite } from './lib/site';
+import { getPreviewSite, getSite } from './lib/site';
 import { pickLocale } from './lib/i18n';
 
 /**
@@ -14,7 +14,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
   // O domínio vem do cabeçalho Host (o proxy da Railway mantém-no); context.url usa o endereço do servidor.
   const host =
     context.request.headers.get('x-forwarded-host')?.split(',')[0] ?? context.request.headers.get('host') ?? context.url.host;
-  const site = await getSite(host);
+  const preview = context.url.searchParams.get('preview');
+  const site = preview ? await getPreviewSite(host, preview) : await getSite(host);
 
   context.locals.site = site;
   context.locals.locale = site

@@ -5,6 +5,7 @@ export type Locale = 'pt' | 'en';
 const UI = {
   pt: {
     table: 'Mesa',
+    previewBanner: 'Pré-visualização · este menu ainda não está publicado',
     counter: 'Ao balcão',
     openUntil: (t: string) => `Aberto até às ${t}`,
     closedNow: 'Fechado agora',
@@ -138,6 +139,7 @@ const UI = {
   },
   en: {
     table: 'Table',
+    previewBanner: 'Preview · this menu is not published yet',
     counter: 'Counter',
     openUntil: (t: string) => `Open until ${t}`,
     closedNow: 'Closed now',

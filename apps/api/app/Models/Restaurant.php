@@ -99,6 +99,12 @@ class Restaurant extends Model
     }
 
     /** URL canónica: o domínio próprio principal, se existir. */
+    /** Endereço do site com o token de pré-visualização (funciona antes de publicar). */
+    public function previewUrl(): string
+    {
+        return rtrim($this->siteUrl(), '/').'/?preview='.\App\Support\PreviewToken::for($this);
+    }
+
     public function siteUrl(): string
     {
         $primary = $this->domains()->where('is_primary', true)->value('host');

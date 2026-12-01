@@ -390,6 +390,8 @@ export interface components {
             };
         };
         Site: {
+            /** @description Pré-visualização de um site por publicar (sem pedidos) */
+            preview: boolean;
             restaurant: components["schemas"]["Restaurant"];
             hours: components["schemas"]["Hours"];
             ordering: components["schemas"]["Ordering"];

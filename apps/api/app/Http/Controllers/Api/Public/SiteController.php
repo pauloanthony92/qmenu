@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Public;
 
+use App\Support\PreviewToken;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Public\SiteResource;
 use App\Support\TenantResolver;
@@ -13,7 +14,12 @@ class SiteController extends Controller
 {
     public function __invoke(Request $request, string $host, TenantResolver $resolver): JsonResponse|Response
     {
-        $restaurant = $resolver->resolve($host);
+        // Pré-visualização: um token válido abre o site ainda por publicar (sem pedidos e sem cache).
+        $preview = $request->query('preview');
+        $restaurant = $resolver->resolve($host, includeUnpublished: is_string($preview));
+        if ($restaurant && is_string($preview) && ! PreviewToken::valid($restaurant, $preview)) {
+            $restaurant = null;
+        }
 
         if (! $restaurant) {
             return response()->json(['message' => 'Não existe nenhum restaurante ativo neste endereço.'], 404);
@@ -24,6 +30,13 @@ class SiteController extends Controller
 
         if (in_array($etag, $request->getETags(), true)) {
             return response()->noContent(304)->setEtag(trim($etag, '"'));
+        }
+
+        if (is_string($preview)) {
+            $request->attributes->set('qmenu_preview', true);
+            $restaurant->load(['openingHours', 'domains', 'categories.dishes.optionGroups.options']);
+
+            return (new SiteResource($restaurant))->response()->header('Cache-Control', 'no-store');
         }
 
         $restaurant->load([
