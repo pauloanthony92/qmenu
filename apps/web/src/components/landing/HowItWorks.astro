@@ -1,52 +1,30 @@
 ---
-// Como funciona: três passos, ligados por setas no computador.
+// Como funciona: três passos em colunas, separados por linhas finas.
 const steps = [
-  {
-    title: 'O cliente lê o QR code',
-    text: 'Cada mesa tem o seu código. Abre o menu no telemóvel, sem instalar nada.',
-    icon: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/>',
-  },
-  {
-    title: 'Pede à mesa',
-    text: 'Escolhe os pratos com fotos e preços. O pedido chega à sala e à cozinha no momento.',
-    icon: '<path d="M3 11h18"/><path d="M5 11a7 7 0 0 1 14 0"/><path d="M12 4V3"/><path d="M4 15h16l-1 4H5z"/>',
-  },
-  {
-    title: 'Paga sem pedir a conta',
-    text: 'MB WAY ou cartão, direto no telemóvel. A fatura sai pelo seu programa certificado.',
-    icon: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/>',
-  },
+  { title: 'O cliente lê o QR code', text: 'Cada mesa tem o seu código. Abre o menu no telemóvel, sem instalar nada.' },
+  { title: 'Pede à mesa', text: 'Escolhe os pratos com fotos e preços. O pedido chega à sala e à cozinha no momento.' },
+  { title: 'Paga sem pedir a conta', text: 'MB WAY ou cartão, direto no telemóvel. A fatura sai pelo seu programa certificado.' },
 ];
 ---
 
-<section id="como-funciona" class="mx-auto max-w-[1200px] scroll-mt-4 px-4 pb-10 pt-20 sm:px-6 md:pt-28">
-  <div class="flex max-w-[640px] flex-col gap-3">
-    <span class="text-[13px] font-bold uppercase tracking-[0.06em] text-[#A9531C]">Como funciona</span>
-    <h2 class="landing-display m-0 text-balance text-[clamp(30px,3.6vw,44px)] font-bold leading-[1.08] text-[#173F35]">Do QR code à cozinha, sem esperar pelo empregado.</h2>
-  </div>
-  <ol class="m-0 mt-10 grid list-none gap-5 p-0 md:grid-cols-3 md:gap-8">
-    {
-      steps.map((s, i) => (
-        <li class="relative flex flex-col gap-4 rounded-[20px] bg-[#FAF4EA] p-7 ring-1 ring-inset ring-[#EADBC2]">
-          <div class="flex items-start justify-between">
-            <span class="grid h-14 w-14 place-items-center rounded-2xl bg-[#173F35] text-[#F5EBDA]">
-              <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" set:html={s.icon} />
+<section id="como-funciona" class="mx-auto max-w-[1200px] scroll-mt-4 px-4 pb-20 sm:px-6 lg:pb-28">
+  <div class="border-t border-[#D9CBB3] pt-12">
+    <h2 class="landing-display m-0 max-w-[16em] text-balance text-[clamp(30px,3.6vw,46px)] font-bold leading-[1.08] text-[#173F35]">
+      Do QR code à cozinha, sem esperar pelo empregado.
+    </h2>
+    <ol class="m-0 mt-12 grid list-none gap-10 p-0 md:grid-cols-3 md:gap-0">
+      {
+        steps.map((s, i) => (
+          <li class:list={['flex flex-col gap-3 md:px-8', i === 0 ? 'md:pl-0' : 'md:border-l md:border-[#D9CBB3]', i === steps.length - 1 && 'md:pr-0']}>
+            <span class="landing-display text-[56px] font-extrabold leading-none text-[#D97736]">
+              {i + 1}
+              <span class="sr-only">.</span>
             </span>
-            <span class="landing-display text-[44px] font-extrabold leading-none text-[#EADBC2]" aria-hidden="true">{i + 1}</span>
-          </div>
-          <h3 class="m-0 text-xl font-bold">
-            <span class="sr-only">Passo {i + 1}: </span>{s.title}
-          </h3>
-          <p class="m-0 text-pretty text-base leading-relaxed text-[#5E5A52]">{s.text}</p>
-          {
-            i < steps.length - 1 && (
-              <span aria-hidden="true" class="absolute -right-[26px] top-1/2 z-10 hidden h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-[#D97736] text-[#24231F] shadow-md md:grid">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-              </span>
-            )
-          }
-        </li>
-      ))
-    }
-  </ol>
+            <h3 class="m-0 pt-2 text-xl font-bold text-[#24231F]">{s.title}</h3>
+            <p class="m-0 text-pretty text-base leading-relaxed text-[#5E5A52]">{s.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
 </section>

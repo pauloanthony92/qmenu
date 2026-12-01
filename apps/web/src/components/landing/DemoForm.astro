@@ -9,47 +9,37 @@ interface Props {
   message?: string;
 }
 const { sent, values = {}, errors = {}, message } = Astro.props;
-const field = 'min-h-[46px] w-full rounded-[10px] border-[1.5px] bg-white px-3 text-base text-[#24231F]';
+const field = 'min-h-[46px] w-full rounded-lg border-[1.5px] bg-white px-3 text-base text-[#24231F]';
 const border = (k: string) => (errors[k] ? 'border-[#A3301F]' : 'border-[#D9CBB3]');
 const label = 'flex flex-col gap-1.5 text-sm font-semibold';
 const err = 'text-sm font-medium text-[#A3301F]';
 ---
 
 <section id="pedir" class="scroll-mt-0 bg-[#173F35] text-[#F5EBDA]">
-  <div class="mx-auto grid max-w-[1200px] items-start gap-14 px-4 py-[88px] sm:px-6 lg:grid-cols-2">
-    <div class="flex flex-col gap-[18px]">
-      <span class="text-[13px] font-bold uppercase tracking-[0.06em] text-[#E9A06F]">Pedir apresentação</span>
+  <div class="mx-auto grid max-w-[1200px] items-start gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20 lg:py-28">
+    <div class="flex flex-col gap-5">
       <h2 class="landing-display m-0 text-balance text-[clamp(32px,3.8vw,48px)] font-bold leading-[1.06]">Vamos ver se a QMenu faz sentido para o seu restaurante.</h2>
-      <p class="m-0 text-[17px] leading-relaxed text-[#E3D8C5]">Deixe os seus dados. Entramos em contacto para marcar uma apresentação e mostrar a QMenu com o seu menu.</p>
-      <ol class="m-0 mt-2 flex list-none flex-col gap-3.5 p-0 text-base">
-        {
-          ['Recebemos o seu pedido', 'Marcamos a apresentação consigo', 'Se fizer sentido, recebe o convite para entrar'].map((t, i) => (
-            <li class="flex items-center gap-3">
-              <span class="grid h-[30px] w-[30px] flex-none place-items-center rounded-full border-[1.5px] border-[#E9A06F] text-sm font-bold text-[#E9A06F]">{i + 1}</span>
-              {t}
-            </li>
-          ))
-        }
-      </ol>
+      <p class="m-0 max-w-[30em] text-pretty text-[17px] leading-relaxed text-[#E3D8C5]">Deixe os seus dados. Entramos em contacto para marcar uma apresentação e mostrar a QMenu com o seu menu.</p>
+      <p class="m-0 max-w-[30em] text-pretty text-[17px] leading-relaxed text-[#E3D8C5]">Se fizer sentido para os dois lados, recebe um convite por email para criar a conta e pôr o menu no ar.</p>
     </div>
 
-    <div class="rounded-[22px] bg-[#FAF4EA] p-6 text-[#24231F] shadow-[0_24px_50px_rgba(0,0,0,0.25)] sm:p-9">
+    <div class="rounded-xl bg-[#FAF4EA] p-6 text-[#24231F] sm:p-9">
       {
         sent ? (
           <div role="status" class="flex flex-col items-start gap-3.5 py-6">
-            <span aria-hidden="true" class="grid h-[52px] w-[52px] place-items-center rounded-full bg-[#DCE9E2] text-[#2F6B48]">
+            <span aria-hidden="true" class="grid h-11 w-11 place-items-center rounded-full bg-[#DCE9E2] text-[#2F6B48]">
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M20 6 9 17l-5-5" />
               </svg>
             </span>
             <h3 class="landing-display m-0 text-[28px] font-bold text-[#173F35]">Pedido recebido. Obrigado!</h3>
             <p class="m-0 text-base leading-relaxed text-[#5E5A52]">Vamos entrar em contacto nos próximos dias úteis para marcar a apresentação.</p>
-            <a href="/#pedir" class="inline-flex min-h-11 items-center rounded-[10px] border-[1.5px] border-[#D9CBB3] px-4 font-semibold text-[#24231F] no-underline hover:bg-white">Enviar outro pedido</a>
+            <a href="/#pedir" class="inline-flex min-h-11 items-center rounded-lg border-[1.5px] border-[#D9CBB3] px-4 font-semibold text-[#24231F] no-underline hover:bg-white">Enviar outro pedido</a>
           </div>
         ) : (
           <form method="post" action="/#pedir" class="grid gap-4 sm:grid-cols-2">
             {message && (
-              <p role="alert" class="m-0 rounded-[10px] bg-[#F2D4CE] px-4 py-3 text-sm font-medium text-[#A3301F] sm:col-span-2">{message}</p>
+              <p role="alert" class="m-0 rounded-lg bg-[#F2D4CE] px-4 py-3 text-sm font-medium text-[#A3301F] sm:col-span-2">{message}</p>
             )}
             <label class={label} for="pedir-nome">
               Nome
@@ -86,7 +76,7 @@ const err = 'text-sm font-medium text-[#A3301F]';
             </label>
             <label class:list={[label, 'sm:col-span-2']} for="pedir-mensagem">
               <span>Mensagem <span class="font-normal text-[#5E5A52]">(opcional)</span></span>
-              <textarea id="pedir-mensagem" name="message" rows="4" maxlength="2000" placeholder="Conte-nos um pouco sobre o seu restaurante" class:list={['w-full resize-y rounded-[10px] border-[1.5px] bg-white px-3 py-2.5 text-base text-[#24231F]', border('message')]}>{values.message}</textarea>
+              <textarea id="pedir-mensagem" name="message" rows="4" maxlength="2000" placeholder="Conte-nos um pouco sobre o seu restaurante" class:list={['w-full resize-y rounded-lg border-[1.5px] bg-white px-3 py-2.5 text-base text-[#24231F]', border('message')]}>{values.message}</textarea>
               {errors.message && <span class={err}>{errors.message}</span>}
             </label>
             <div class="absolute -left-[9999px]" aria-hidden="true">
@@ -94,7 +84,7 @@ const err = 'text-sm font-medium text-[#A3301F]';
               <input id="pedir-website" name="website" tabindex="-1" autocomplete="off" />
             </div>
             <div class="flex flex-col gap-2.5 pt-1 sm:col-span-2">
-              <button type="submit" class="min-h-[52px] rounded-xl border-0 bg-[#D97736] text-[17px] font-bold text-[#24231F] transition-colors hover:bg-[#E08A50]">Pedir apresentação</button>
+              <button type="submit" class="min-h-[52px] rounded-lg border-0 bg-[#D97736] text-[17px] font-bold text-[#24231F] transition-colors hover:bg-[#C96A2C]">Pedir apresentação</button>
               <p class="m-0 text-[13px] text-[#5E5A52]">
                 Usamos estes dados só para o contactar sobre a QMenu. <a href="/privacidade" class="text-[#173F35] underline">Privacidade</a>
               </p>
