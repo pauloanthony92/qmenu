@@ -153,4 +153,56 @@ class MenuEditorTest extends TestCase
         $this->actingAs($auroraOwner)->put("/menu/pratos/{$this->polvo->id}", $this->payload())->assertNotFound();
         $this->actingAs($auroraOwner)->post("/menu/pratos/{$this->polvo->id}/esgotado", ['sold_out' => true])->assertNotFound();
     }
+
+    public function test_creates_and_renames_a_category(): void
+    {
+        $owner = $this->member('owner');
+        $before = $this->taberna->fresh()->menu_version;
+
+        $this->actingAs($owner)->post('/menu/categorias', ['name' => ['pt' => 'Petiscos', 'en' => 'Small plates']])->assertSessionHas('success', 'Categoria criada.');
+        $cat = $this->taberna->categories()->where('name->pt', 'Petiscos')->first();
+        $this->assertNotNull($cat);
+        $this->assertSame($this->taberna->categories()->max('position'), $cat->position);
+
+        $this->actingAs($owner)->put("/menu/categorias/{$cat->id}", ['name' => ['pt' => 'Petiscos da casa', 'en' => null]])->assertSessionHas('success');
+        $this->assertSame(['pt' => 'Petiscos da casa'], $cat->fresh()->name);
+        $this->assertGreaterThan($before, $this->taberna->fresh()->menu_version);
+
+        $this->actingAs($owner)->post('/menu/categorias', ['name' => ['pt' => '']])->assertSessionHasErrors('name.pt');
+    }
+
+    public function test_reorders_categories(): void
+    {
+        $ids = $this->taberna->categories()->orderBy('position')->pluck('id')->reverse()->values()->all();
+
+        $this->actingAs($this->member('owner'))->post('/menu/categorias/ordem', ['ordem' => $ids])->assertSessionHasNoErrors();
+
+        $this->assertSame($ids, $this->taberna->categories()->orderBy('position')->pluck('id')->all());
+    }
+
+    public function test_cannot_delete_a_category_with_dishes(): void
+    {
+        $owner = $this->member('owner');
+        $full = $this->taberna->categories()->first();
+
+        $this->actingAs($owner)->delete("/menu/categorias/{$full->id}")
+            ->assertSessionHasErrors(['category' => 'Mova ou apague os pratos antes de apagar a categoria.']);
+        $this->assertNotNull($full->fresh());
+
+        $this->actingAs($owner)->post('/menu/categorias', ['name' => ['pt' => 'Vazia']]);
+        $empty = $this->taberna->categories()->where('name->pt', 'Vazia')->first();
+        $this->actingAs($owner)->delete("/menu/categorias/{$empty->id}")->assertSessionHas('success', 'Categoria apagada.');
+        $this->assertNull($empty->fresh());
+    }
+
+    public function test_cannot_touch_another_restaurants_category(): void
+    {
+        $aurora = Restaurant::where('slug', 'aurora')->first();
+        $other = $aurora->categories()->first();
+        $owner = $this->member('owner');
+
+        $this->actingAs($owner)->put("/menu/categorias/{$other->id}", ['name' => ['pt' => 'X']])->assertNotFound();
+        $this->actingAs($owner)->post('/menu/categorias/ordem', ['ordem' => [$other->id]])->assertSessionHasErrors('ordem.0');
+        $this->actingAs($this->member('staff'))->post('/menu/categorias', ['name' => ['pt' => 'X']])->assertForbidden();
+    }
 }

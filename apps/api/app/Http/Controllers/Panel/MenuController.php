@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Panel;
 use App\Enums\Allergen;
 use App\Enums\DishTag;
 use App\Http\Controllers\Controller;
+use App\Models\Category;
 use App\Models\Dish;
 use App\Models\Restaurant;
 use App\Support\CurrentRestaurant;
@@ -13,6 +14,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -216,5 +218,75 @@ class MenuController extends Controller
         $dish->update(['photo_path' => null, 'photo_width' => null, 'photo_height' => null]);
 
         return back()->with('success', 'Foto removida.');
+    }
+
+    // ---------- Categorias
+
+    private function categoryOf(Restaurant $restaurant, Category $category): Category
+    {
+        abort_unless($category->restaurant_id === $restaurant->id, 404);
+
+        return $category;
+    }
+
+    private function categoryName(Request $request): array
+    {
+        $data = $request->validate([
+            'name.pt' => ['required', 'string', 'max:40'],
+            'name.en' => ['nullable', 'string', 'max:40'],
+        ], ['name.pt.required' => 'Indique o nome da categoria.']);
+
+        return array_filter(['pt' => trim($data['name']['pt']), 'en' => trim((string) ($data['name']['en'] ?? ''))]);
+    }
+
+    public function storeCategory(Request $request): RedirectResponse
+    {
+        $r = $this->restaurant();
+        $name = $this->categoryName($request);
+        $base = Str::slug($name['pt']) ?: 'categoria';
+        $slug = $base;
+        for ($i = 2; $r->categories()->where('slug', $slug)->exists(); $i++) {
+            $slug = "{$base}-{$i}";
+        }
+        $r->categories()->create(['slug' => $slug, 'name' => $name, 'position' => (int) $r->categories()->max('position') + 1]);
+
+        return back()->with('success', 'Categoria criada.');
+    }
+
+    public function updateCategory(Request $request, Category $category): RedirectResponse
+    {
+        $category = $this->categoryOf($this->restaurant(), $category);
+        $category->update(['name' => $this->categoryName($request)]);
+
+        return back()->with('success', 'Categoria guardada.');
+    }
+
+    public function reorderCategories(Request $request): RedirectResponse
+    {
+        $r = $this->restaurant();
+        $ids = $request->validate([
+            'ordem' => ['required', 'array'],
+            'ordem.*' => ['integer', Rule::exists('categories', 'id')->where('restaurant_id', $r->id)],
+        ])['ordem'];
+
+        DB::transaction(function () use ($r, $ids) {
+            foreach (array_values($ids) as $position => $id) {
+                $r->categories()->whereKey($id)->update(['position' => $position]);
+            }
+            $r->bumpMenuVersion();
+        });
+
+        return back()->with('success', 'Ordem guardada.');
+    }
+
+    public function destroyCategory(Category $category): RedirectResponse
+    {
+        $category = $this->categoryOf($this->restaurant(), $category);
+        if ($category->dishes()->exists()) {
+            return back()->withErrors(['category' => 'Mova ou apague os pratos antes de apagar a categoria.']);
+        }
+        $category->delete();
+
+        return back()->with('success', 'Categoria apagada.');
     }
 }

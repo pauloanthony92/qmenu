@@ -103,6 +103,25 @@ function toggleSoldOut(d: Dish) {
 }
 
 // Novo prato
+// ---------- Categorias
+const editingCat = ref<number | null>(null);
+const catName = ref({ pt: '', en: '' });
+const newCat = ref<{ pt: string; en: string } | null>(null);
+const catError = ref<string | null>(null);
+const opts = { preserveScroll: true, onError: (e: Record<string, string>) => (catError.value = Object.values(e)[0] ?? null), onSuccess: () => (catError.value = null) };
+function renameCat(c: Category) {
+    editingCat.value = c.id;
+    catName.value = { pt: c.name.pt ?? '', en: c.name.en ?? '' };
+}
+const saveCat = (c: Category) => router.put(`/menu/categorias/${c.id}`, { name: catName.value }, { ...opts, onSuccess: () => ((editingCat.value = null), (catError.value = null)) });
+const createCat = () => newCat.value && router.post('/menu/categorias', { name: newCat.value }, { ...opts, onSuccess: () => ((newCat.value = null), (catError.value = null)) });
+function moveCat(i: number, delta: -1 | 1) {
+    const ids = props.categories.map((c) => c.id);
+    [ids[i], ids[i + delta]] = [ids[i + delta], ids[i]];
+    router.post('/menu/categorias/ordem', { ordem: ids }, opts);
+}
+const deleteCat = (c: Category) => router.delete(`/menu/categorias/${c.id}`, opts);
+
 const adding = ref<number | null>(null);
 const newName = ref('');
 function addDish(categoryId: number) {
@@ -162,8 +181,25 @@ const err = (k: string) => (form.errors as Record<string, string>)[k];
             <div class="grid items-start gap-6 lg:grid-cols-[260px_minmax(0,1fr)] 2xl:grid-cols-[260px_minmax(0,1fr)_320px]">
                 <!-- Lista de pratos com esgotados -->
                 <nav class="grid gap-4 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-auto" aria-label="Pratos">
-                    <div v-for="c in categories" :key="c.id" class="grid gap-0.5">
-                        <h2 class="mb-1 font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground">{{ c.name.pt }}</h2>
+                    <p v-if="catError" role="alert" class="rounded-md bg-qm-danger-soft px-3 py-2 text-sm font-medium text-qm-danger">{{ catError }}</p>
+                    <div v-for="(c, ci) in categories" :key="c.id" class="grid gap-0.5">
+                        <form v-if="editingCat === c.id" class="mb-1 grid gap-1.5 rounded-md bg-card p-2 ring-1 ring-inset ring-border" @submit.prevent="saveCat(c)">
+                            <input v-model="catName.pt" required maxlength="40" class="min-h-9 rounded-md border-[1.5px] border-input bg-background px-2 text-sm" aria-label="Nome da categoria em português" />
+                            <input v-if="locales.includes('en')" v-model="catName.en" maxlength="40" placeholder="Em inglês" class="min-h-9 rounded-md border-[1.5px] border-input bg-background px-2 text-sm" aria-label="Nome da categoria em inglês" />
+                            <div class="flex gap-2">
+                                <button type="submit" class="rounded-md bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground">Guardar</button>
+                                <button type="button" class="px-2 text-sm text-muted-foreground" @click="editingCat = null">Cancelar</button>
+                            </div>
+                        </form>
+                        <div v-else class="group mb-1 flex items-center gap-1">
+                            <h2 class="flex-1 font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground">{{ c.name.pt }}</h2>
+                            <template v-if="canEdit">
+                                <button type="button" class="rounded px-1 text-xs text-muted-foreground hover:text-foreground disabled:opacity-30" :disabled="ci === 0" :aria-label="`Subir ${c.name.pt}`" @click="moveCat(ci, -1)">↑</button>
+                                <button type="button" class="rounded px-1 text-xs text-muted-foreground hover:text-foreground disabled:opacity-30" :disabled="ci === categories.length - 1" :aria-label="`Descer ${c.name.pt}`" @click="moveCat(ci, 1)">↓</button>
+                                <button type="button" class="rounded px-1 text-xs text-muted-foreground hover:text-foreground" :aria-label="`Mudar o nome de ${c.name.pt}`" @click="renameCat(c)">Nome</button>
+                                <button v-if="!c.dishes.length" type="button" class="rounded px-1 text-xs text-muted-foreground hover:text-qm-danger" :aria-label="`Apagar ${c.name.pt}`" @click="deleteCat(c)">Apagar</button>
+                            </template>
+                        </div>
                         <div
                             v-for="d in c.dishes"
                             :key="d.id"
@@ -189,6 +225,17 @@ const err = (k: string) => (form.errors as Record<string, string>)[k];
                             <button v-else type="button" class="mt-1 justify-self-start px-3 text-sm font-semibold text-muted-foreground hover:text-foreground" @click="adding = c.id; newName = ''">+ Prato</button>
                         </template>
                     </div>
+                    <template v-if="canEdit">
+                        <form v-if="newCat" class="grid gap-1.5 rounded-md bg-card p-2 ring-1 ring-inset ring-border" @submit.prevent="createCat">
+                            <input v-model="newCat.pt" required maxlength="40" placeholder="Nome da categoria" class="min-h-9 rounded-md border-[1.5px] border-input bg-background px-2 text-sm" aria-label="Nova categoria em português" />
+                            <input v-if="locales.includes('en')" v-model="newCat.en" maxlength="40" placeholder="Em inglês" class="min-h-9 rounded-md border-[1.5px] border-input bg-background px-2 text-sm" aria-label="Nova categoria em inglês" />
+                            <div class="flex gap-2">
+                                <button type="submit" class="rounded-md bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground">Criar</button>
+                                <button type="button" class="px-2 text-sm text-muted-foreground" @click="newCat = null">Cancelar</button>
+                            </div>
+                        </form>
+                        <button v-else type="button" class="justify-self-start rounded-md px-3 py-1.5 text-sm font-semibold ring-1 ring-inset ring-border hover:bg-card" @click="newCat = { pt: '', en: '' }">+ Categoria</button>
+                    </template>
                     <p class="px-1 text-xs text-muted-foreground">O interruptor marca o prato como esgotado. Toda a equipa o pode usar durante o serviço.</p>
                 </nav>
 

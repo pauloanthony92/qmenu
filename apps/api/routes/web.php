@@ -45,6 +45,10 @@ Route::middleware(['auth', 'restaurant'])->prefix('pedidos')->name('orders.')->g
 Route::middleware(['auth', 'restaurant'])->prefix('menu')->name('menu.')->group(function () {
     Route::get('/', [MenuController::class, 'index'])->name('index');
     Route::post('pratos', [MenuController::class, 'store'])->name('dishes.store');
+    Route::post('categorias', [MenuController::class, 'storeCategory'])->name('categories.store');
+    Route::post('categorias/ordem', [MenuController::class, 'reorderCategories'])->name('categories.reorder');
+    Route::put('categorias/{category}', [MenuController::class, 'updateCategory'])->name('categories.update');
+    Route::delete('categorias/{category}', [MenuController::class, 'destroyCategory'])->name('categories.destroy');
     Route::put('pratos/{dish}', [MenuController::class, 'update'])->name('dishes.update');
     Route::post('pratos/{dish}/esgotado', [MenuController::class, 'soldOut'])->name('dishes.sold-out');
     Route::post('pratos/{dish}/foto', [MenuController::class, 'photo'])->name('dishes.photo');
