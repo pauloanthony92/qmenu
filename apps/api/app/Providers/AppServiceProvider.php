@@ -34,13 +34,16 @@ class AppServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('public-orders', function (Request $request) {
-            // O IP do cliente só é aceite quando o pedido vem do Astro com o segredo interno.
-            $secret = (string) config('qmenu.internal_secret');
-            $fromWeb = $secret !== '' && hash_equals($secret, (string) $request->header('X-QMenu-Internal'));
-            $client = $fromWeb && $request->header('X-QMenu-Client-IP') ? $request->header('X-QMenu-Client-IP') : $request->ip();
+            $client = \App\Support\ClientIp::from($request);
 
             return Limit::perMinute(20)->by('orders:'.$client)
                 ->response(fn () => response()->json(['message' => 'Muitos pedidos seguidos. Espere um minuto e tente outra vez.'], 429));
+        });
+
+        // Formulário da página pública: poucos pedidos por pessoa.
+        RateLimiter::for('demo-requests', function (Request $request) {
+            return Limit::perHour(5)->by('demo:'.\App\Support\ClientIp::from($request))
+                ->response(fn () => response()->json(['message' => 'Muitos pedidos seguidos. Tente outra vez mais tarde.'], 429));
         });
     }
 }

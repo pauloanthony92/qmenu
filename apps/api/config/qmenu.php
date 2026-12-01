@@ -36,6 +36,9 @@ return [
     'admin_two_factor' => (bool) env('QMENU_ADMIN_2FA', false),
 
     // Contacto mostrado a quem foi suspenso ou bloqueado pela QMenu.
+    // Página pública da QMenu (o formulário "Pedir apresentação").
+    'public_url' => rtrim((string) env('QMENU_PUBLIC_URL', 'https://qmenu.pt'), '/'),
+
     'support_email' => env('QMENU_SUPPORT_EMAIL', 'ajuda@qmenu.pt'),
 
     'web_internal_url' => env('QMENU_WEB_INTERNAL_URL'),

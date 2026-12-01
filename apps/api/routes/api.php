@@ -33,3 +33,8 @@ Route::prefix('public/v1')->middleware('throttle:public-orders')->group(function
 // Avisos do Stripe (contas ligadas). Assinatura verificada no controlador.
 Route::post('stripe/webhook', StripeWebhookController::class)->name('stripe.webhook');
 Route::post('stripe/billing-webhook', \App\Http\Controllers\StripeBillingWebhookController::class)->name('stripe.billing-webhook');
+
+// Página pública (qmenu.pt): "Pedir apresentação".
+Route::post('public/v1/demo-requests', [\App\Http\Controllers\Api\Public\DemoRequestController::class, 'store'])
+    ->middleware('throttle:demo-requests')
+    ->name('public.demo-requests.store');
