@@ -40,9 +40,9 @@ class AppServiceProvider extends ServiceProvider
                 ->response(fn () => response()->json(['message' => 'Muitos pedidos seguidos. Espere um minuto e tente outra vez.'], 429));
         });
 
-        // Formulário da página pública: poucos pedidos por pessoa.
+        // Formulário da página pública: poucos pedidos por pessoa (os envios com erros também contam).
         RateLimiter::for('demo-requests', function (Request $request) {
-            return Limit::perHour(5)->by('demo:'.\App\Support\ClientIp::from($request))
+            return Limit::perHour(10)->by('demo:'.\App\Support\ClientIp::from($request))
                 ->response(fn () => response()->json(['message' => 'Muitos pedidos seguidos. Tente outra vez mais tarde.'], 429));
         });
     }

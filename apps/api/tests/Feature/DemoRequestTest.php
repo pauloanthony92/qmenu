@@ -67,7 +67,7 @@ class DemoRequestTest extends TestCase
         config(['qmenu.internal_secret' => 'segredo']);
         $headers = fn (string $ip) => ['X-QMenu-Internal' => 'segredo', 'X-QMenu-Client-IP' => $ip];
 
-        for ($i = 0; $i < 5; $i++) {
+        for ($i = 0; $i < 10; $i++) {
             $this->postJson('/api/public/v1/demo-requests', $this->payload(), $headers('1.2.3.4'))->assertCreated();
         }
         $this->postJson('/api/public/v1/demo-requests', $this->payload(), $headers('1.2.3.4'))
