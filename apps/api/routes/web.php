@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Onboarding\RegisterRestaurantController;
+use App\Http\Controllers\Panel\AppearanceController;
 use App\Http\Controllers\Panel\HoursController;
 use App\Http\Controllers\Panel\LiveOrdersController;
 use App\Http\Controllers\Panel\MenuController;
@@ -30,6 +31,10 @@ Route::redirect('primeiros-passos', '/pedidos/sala')->name('onboarding.first-ste
 Route::middleware(['auth', 'restaurant'])->group(function () {
     Route::get('horario', [HoursController::class, 'edit'])->name('hours.edit');
     Route::put('horario', [HoursController::class, 'update'])->name('hours.update');
+    Route::get('aparencia', [AppearanceController::class, 'edit'])->name('appearance.edit');
+    Route::put('aparencia', [AppearanceController::class, 'update'])->name('appearance.update');
+    Route::post('aparencia/logotipo', [AppearanceController::class, 'logo'])->name('appearance.logo');
+    Route::post('aparencia/capa', [AppearanceController::class, 'cover'])->name('appearance.cover');
 });
 Route::post('restaurante/{restaurant}', SwitchRestaurantController::class)
     ->middleware(['auth'])->whereNumber('restaurant')->name('panel.switch-restaurant');
