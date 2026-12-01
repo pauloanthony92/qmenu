@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
+import { bellOn, setBell } from '@/composables/useBell';
+import { Bell, BellOff } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 
 defineProps<{ current: 'sala' | 'cozinha' }>();
@@ -42,6 +44,16 @@ const restaurant = computed(() => page.props.restaurant);
                     >Cozinha</Link
                 >
             </nav>
+            <button
+                type="button"
+                class="inline-flex min-h-11 items-center gap-2 rounded-full px-4 font-semibold ring-[1.5px] ring-inset ring-border"
+                :aria-pressed="bellOn"
+                :title="bellOn ? 'Desligar o som dos avisos' : 'Ligar o som dos avisos'"
+                @click="setBell(!bellOn)"
+            >
+                <component :is="bellOn ? Bell : BellOff" class="size-4" aria-hidden="true" />
+                {{ bellOn ? 'Som ligado' : 'Som desligado' }}
+            </button>
             <span class="inline-flex items-center gap-1.5 text-sm font-medium text-qm-success"><span class="size-2 rounded-full bg-current"></span>Ao vivo</span>
         </div>
         <slot />

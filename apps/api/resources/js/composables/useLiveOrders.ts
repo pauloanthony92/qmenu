@@ -1,41 +1,28 @@
-import type { SharedData } from '@/types';
-import { useEcho } from '@laravel/echo-vue';
-import { router, usePage } from '@inertiajs/vue3';
+import { router } from '@inertiajs/vue3';
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 
 /**
  * Mantém a Sala e a Cozinha atualizadas: ouve o canal privado do restaurante (Reverb)
  * e recarrega só os dados da página. Se o WebSocket falhar, recarrega a cada 20 segundos.
  */
-export function useLiveOrders(onNewOrder?: () => void, onWaiterCall?: () => void) {
-    const page = usePage<SharedData>();
+export function useLiveOrders(onNewOrder?: () => void) {
     const now = ref(Date.now());
     let clock: ReturnType<typeof setInterval> | undefined;
     let fallback: ReturnType<typeof setInterval> | undefined;
 
-    const reload = () => router.reload({ preserveUrl: true });
-
-    const restaurantId = page.props.restaurant?.id;
-    if (restaurantId) {
-        useEcho<{ order?: unknown; call?: { table?: string } }>(
-            `restaurants.${restaurantId}.orders`,
-            ['.order.placed', '.order.status', '.table.closed', '.waiter.called', '.waiter.answered'],
-            (payload) => {
-                reload();
-                // Só o evento de pedido novo traz o pedido completo; só a chamada nova traz a mesa.
-                if (payload?.order) onNewOrder?.();
-                if (payload?.call?.table) onWaiterCall?.();
-            },
-        );
-    }
+    // Os avisos em tempo real chegam pelo LiveEvents (no layout): aqui só se reage ao pedido novo.
+    const placed = () => onNewOrder?.();
 
     onMounted(() => {
         clock = setInterval(() => (now.value = Date.now()), 30_000);
-        fallback = setInterval(reload, 20_000);
+        // Se o WebSocket falhar, recarrega a cada 20 segundos.
+        fallback = setInterval(() => router.reload({ preserveUrl: true }), 20_000);
+        window.addEventListener('qmenu:order-placed', placed);
     });
     onBeforeUnmount(() => {
         clearInterval(clock);
         clearInterval(fallback);
+        window.removeEventListener('qmenu:order-placed', placed);
     });
 
     return { now };

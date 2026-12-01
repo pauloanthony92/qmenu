@@ -76,6 +76,9 @@ async function phone(browser) {
 async function openMenu(page, url) {
   await page.goto(url, { waitUntil: 'load', timeout: 20_000 });
   await until(() => page.evaluate(() => document.body.dataset.ordering === 'on'), 'o menu não ficou pronto para pedir');
+  // O pedido de WhatsApp aparece por cima da barra inferior: os clientes da demo dizem "Agora não".
+  await wait(1000);
+  await page.evaluate(() => document.querySelector('[data-wa-dismiss]')?.click());
 }
 
 async function addDish(page, name, { option, extra = 0, note } = {}) {
@@ -124,12 +127,20 @@ async function readQr(page, selector) {
 fs.mkdirSync(shots, { recursive: true });
 for (const f of fs.readdirSync(shots)) fs.unlinkSync(path.join(shots, f));
 
+// Em local (SQLite) a base de dados pode estar ocupada pela fila por uns segundos: tenta até 3 vezes.
 let out;
-try {
-  out = execFileSync('php', ['artisan', 'qmenu:demo'], { cwd: apiDir, encoding: 'utf8' });
-} catch (e) {
-  console.error('✗ php artisan qmenu:demo falhou:\n' + (e.stdout ?? '') + (e.stderr ?? e.message));
-  process.exit(1);
+for (let attempt = 1; !out; attempt++) {
+  try {
+    out = execFileSync('php', ['artisan', 'qmenu:demo'], { cwd: apiDir, encoding: 'utf8' });
+  } catch (e) {
+    const msg = (e.stdout ?? '') + (e.stderr ?? e.message);
+    if (attempt < 3 && /database is locked/.test(msg)) {
+      await new Promise((r) => setTimeout(r, 3000));
+      continue;
+    }
+    console.error('✗ php artisan qmenu:demo falhou:\n' + msg);
+    process.exit(1);
+  }
 }
 const line = (label) => out.match(new RegExp(`^${label}: (\\S+)`, 'm'))?.[1];
 const urls = { mesa7: line('Mesa 7'), aurora: line('Aurora') };
@@ -186,8 +197,7 @@ await step(2, 'Cliente lê o QR da mesa 7 e troca de idioma', async () => {
   check((await text(a)).includes('Mesa 7'), 'o menu não diz "Mesa 7"');
   check(await a.$('[data-social] a[data-google]'), 'não aparece "Avalie-nos no Google" no topo');
   // Ao ler o QR, o restaurante pede o WhatsApp (opcional): o cliente da demo diz "Agora não".
-  await until(() => a.$('[data-wa-prompt]'), 'não apareceu o pedido de WhatsApp');
-  await a.click('[data-wa-dismiss]');
+  check(await a.evaluate(() => localStorage.getItem(Object.keys(localStorage).find((k) => k.startsWith('qmenu:wa:')) ?? '')) === 'dismissed', 'o pedido de WhatsApp não apareceu (ou não foi recusado)');
   await click(a, 'English');
   await until(() => a.evaluate(() => document.documentElement.lang === 'en'), 'não mudou para inglês');
   await until(() => a.evaluate(() => document.body.dataset.ordering === 'on'), 'em inglês deixou de se poder pedir (perdeu a mesa?)');

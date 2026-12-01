@@ -102,6 +102,33 @@ await step('A Sala mostra "Mesa 7 chama o empregado" e marca Atendido', async ()
   await until(async () => !(await text(panel)).includes('chama o empregado'), 'a chamada não saiu depois de Atendido');
 });
 
+await step('O sino toca no painel quando chega uma chamada (mesmo noutra página)', async () => {
+  // Contar as badaladas: cada sino cria osciladores no AudioContext do painel.
+  await panel.evaluateOnNewDocument(() => {
+    window.__bells = 0;
+    const orig = AudioContext.prototype.createOscillator;
+    AudioContext.prototype.createOscillator = function (...a) {
+      window.__bells++;
+      return orig.apply(this, a);
+    };
+  });
+  await panel.goto(`${PANEL}/menu`, { waitUntil: 'networkidle0' });
+  await panel.mouse.click(5, 300); // o primeiro toque desbloqueia o som
+  await wait(1500); // a ligação ao Reverb
+  // Novo cliente na mesa 7 chama outra vez.
+  const cctx = await browser.createBrowserContext();
+  const c = await cctx.newPage();
+  await c.setViewport({ width: 390, height: 844 });
+  await c.evaluateOnNewDocument(() => localStorage.setItem('qmenu:wa:taberna.localhost', 'dismissed'));
+  await c.goto(MESA, { waitUntil: 'networkidle0' });
+  await c.click('[data-nav="empregado"]');
+  await c.waitForSelector('[data-waiter-confirm]');
+  await c.click('[data-waiter-confirm]');
+  await until(() => panel.evaluate(() => window.__bells > 0), 'o sino não tocou no painel', 10_000);
+  await until(async () => (await panel.$('[aria-label="Navegação rápida"] [aria-label*="chamada"]')) !== null, 'o contador da Sala não atualizou noutra página', 10_000);
+  await cctx.close();
+});
+
 await step('Menu inferior do painel no telemóvel: Sala · Cozinha · Menu · Mais', async () => {
   const labels = await panel.$$eval('[aria-label="Navegação rápida"] a, [aria-label="Navegação rápida"] button', (els) => els.map((e) => e.textContent.trim()));
   for (const l of ['Sala', 'Cozinha', 'Menu', 'Mais']) if (!labels.some((x) => x.startsWith(l))) throw new Error(`falta ${l}`);

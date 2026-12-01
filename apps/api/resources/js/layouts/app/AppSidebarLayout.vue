@@ -5,6 +5,7 @@ import AppSidebar from '@/components/AppSidebar.vue';
 import AppSidebarHeader from '@/components/AppSidebarHeader.vue';
 import BillingBanner from '@/components/BillingBanner.vue';
 import EmailBanner from '@/components/EmailBanner.vue';
+import LiveEvents from '@/components/LiveEvents.vue';
 import MobileBottomNav from '@/components/MobileBottomNav.vue';
 import type { BreadcrumbItemType } from '@/types';
 
@@ -28,6 +29,7 @@ withDefaults(defineProps<Props>(), {
             <!-- Espaço para o menu inferior no telemóvel -->
             <div class="h-20 md:hidden" aria-hidden="true"></div>
             <MobileBottomNav />
+            <LiveEvents />
         </AppContent>
     </AppShell>
 </template>
