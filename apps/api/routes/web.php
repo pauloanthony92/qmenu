@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Onboarding\RegisterRestaurantController;
+use App\Http\Controllers\Panel\HoursController;
 use App\Http\Controllers\Panel\LiveOrdersController;
 use App\Http\Controllers\Panel\MenuController;
 use App\Http\Controllers\Panel\PaymentSettingsController;
@@ -26,6 +27,10 @@ Route::middleware('auth')->prefix('registo')->group(function () {
 Route::redirect('primeiros-passos', '/pedidos/sala')->name('onboarding.first-steps');
 
 // Painel do restaurante
+Route::middleware(['auth', 'restaurant'])->group(function () {
+    Route::get('horario', [HoursController::class, 'edit'])->name('hours.edit');
+    Route::put('horario', [HoursController::class, 'update'])->name('hours.update');
+});
 Route::post('restaurante/{restaurant}', SwitchRestaurantController::class)
     ->middleware(['auth'])->whereNumber('restaurant')->name('panel.switch-restaurant');
 

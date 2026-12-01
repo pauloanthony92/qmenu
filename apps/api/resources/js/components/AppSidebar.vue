@@ -6,7 +6,7 @@ import RestaurantSwitcher from '@/components/RestaurantSwitcher.vue';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader } from '@/components/ui/sidebar';
 import { type NavItem, type SharedData } from '@/types';
 import { usePage } from '@inertiajs/vue3';
-import { BookOpen, ChefHat, CreditCard, ExternalLink, LayoutGrid, QrCode } from 'lucide-vue-next';
+import { BookOpen, ChefHat, Clock, CreditCard, ExternalLink, LayoutGrid, QrCode } from 'lucide-vue-next';
 import { computed } from 'vue';
 
 const page = usePage<SharedData>();
@@ -16,6 +16,7 @@ const mainNavItems: NavItem[] = [
     { title: 'Cozinha', href: '/pedidos/cozinha', icon: ChefHat },
     { title: 'Menu', href: '/menu', icon: BookOpen },
     { title: 'Mesas e QR', href: '/mesas', icon: QrCode },
+    { title: 'Horário', href: '/horario', icon: Clock },
     { title: 'Pagamentos e faturação', href: '/pagamentos', icon: CreditCard },
 ];
 
