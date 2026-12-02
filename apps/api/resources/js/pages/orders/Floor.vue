@@ -29,6 +29,44 @@ const STATE = {
     served: { label: 'Servida', pill: 'bg-secondary text-foreground', bar: 'bg-muted-foreground/40' },
 } as const;
 
+// "Pago fora da app": dinheiro, terminal ou MB WAY direto (a fatura sai da caixa do restaurante).
+const METHODS = [
+    ['cash', 'Dinheiro'],
+    ['terminal', 'Multibanco / terminal'],
+    ['mbway_direct', 'MB WAY direto'],
+    ['other', 'Outro'],
+] as const;
+const paying = ref<FloorTable | null>(null);
+const payForm = ref<{ method: string; part: boolean; euros: string; error: string; sending: boolean }>({ method: 'cash', part: false, euros: '', error: '', sending: false });
+function openPay(t: FloorTable) {
+    paying.value = t;
+    payForm.value = { method: 'cash', part: false, euros: '', error: '', sending: false };
+}
+function submitPay() {
+    const t = paying.value;
+    if (!t) return;
+    const f = payForm.value;
+    let amount_cents: number | undefined;
+    if (f.part) {
+        amount_cents = Math.round(Number(f.euros.replace(',', '.')) * 100);
+        if (!amount_cents || amount_cents < 1 || amount_cents > t.remaining_cents) {
+            f.error = `Indique um valor até ${money(t.remaining_cents)}.`;
+            return;
+        }
+    }
+    f.sending = true;
+    router.post(
+        `/pedidos/contas/${t.session_id}/pago-fora`,
+        { method: f.method, amount_cents },
+        {
+            preserveScroll: true,
+            onError: (e) => (f.error = e.amount_cents ?? e.method ?? 'Não foi possível registar.'),
+            onSuccess: () => (paying.value = null),
+            onFinish: () => (f.sending = false),
+        },
+    );
+}
+
 const busy = ref<string | null>(null);
 function serve(o: LiveOrder) {
     busy.value = o.id;
@@ -117,7 +155,18 @@ function closeTable(t: FloorTable) {
                             }}</span>
                             <span v-if="t.last_order_at" class="text-[13px] text-muted-foreground">Último pedido {{ since(t.last_order_at, now) }}</span>
                             <div v-if="t.session_id" class="mt-auto flex flex-wrap items-center justify-between gap-2">
-                                <b class="tabular-nums">{{ money(t.total_cents) }}</b>
+                                <span class="grid">
+                                    <b class="tabular-nums">{{ money(t.total_cents) }}</b>
+                                    <small v-if="t.remaining_cents < t.total_cents" class="tabular-nums text-muted-foreground">Falta {{ money(t.remaining_cents) }}</small>
+                                </span>
+                                <button
+                                    v-if="t.remaining_cents > 0"
+                                    type="button"
+                                    class="whitespace-nowrap rounded-md bg-primary px-2.5 py-1.5 text-[13px] font-semibold text-primary-foreground"
+                                    @click="openPay(t)"
+                                >
+                                    Pago fora da app
+                                </button>
                                 <button
                                     type="button"
                                     class="whitespace-nowrap rounded-md px-2.5 py-1.5 text-[13px] font-semibold ring-1 ring-inset"
@@ -154,10 +203,52 @@ function closeTable(t: FloorTable) {
                         </div>
                     </section>
                     <p class="px-1 text-[13px] text-muted-foreground">
-                        Fechar conta liberta a mesa. Enquanto o pagamento pela QMenu não estiver ligado, use-o depois de receber no terminal.
+                        "Pago fora da app" regista um pagamento em dinheiro ou no terminal e liberta a mesa quando a conta fica paga. "Fechar conta" liberta a mesa sem registar pagamento.
                     </p>
                 </aside>
             </div>
+        </div>
+        <!-- Pago fora da app -->
+        <div v-if="paying" class="fixed inset-0 z-50 grid place-items-end bg-black/40 sm:place-items-center" @click.self="paying = null">
+            <form role="dialog" aria-modal="true" aria-labelledby="pago-fora-titulo" class="grid w-full max-w-md gap-4 rounded-t-2xl bg-card p-5 shadow-xl sm:rounded-2xl" @submit.prevent="submitPay">
+                <header class="grid gap-1">
+                    <h2 id="pago-fora-titulo" class="font-display text-2xl font-bold">Mesa {{ paying.label }} · pago fora da app</h2>
+                    <p class="text-muted-foreground">Falta pagar <b class="tabular-nums text-foreground">{{ money(paying.remaining_cents) }}</b>. A fatura sai da sua caixa.</p>
+                </header>
+                <fieldset class="grid gap-2">
+                    <legend class="mb-1 font-semibold">Como foi pago?</legend>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label
+                            v-for="[value, label] in METHODS"
+                            :key="value"
+                            class="flex min-h-11 cursor-pointer items-center gap-2 rounded-md px-3 ring-1 ring-inset ring-border has-[:checked]:ring-2 has-[:checked]:ring-primary"
+                        >
+                            <input v-model="payForm.method" type="radio" name="metodo" :value="value" class="accent-[hsl(var(--primary))]" />
+                            {{ label }}
+                        </label>
+                    </div>
+                </fieldset>
+                <fieldset class="grid gap-2">
+                    <legend class="mb-1 font-semibold">Quanto?</legend>
+                    <label class="flex min-h-11 cursor-pointer items-center gap-2"
+                        ><input v-model="payForm.part" type="radio" :value="false" class="accent-[hsl(var(--primary))]" /> Tudo ({{ money(paying.remaining_cents) }})</label
+                    >
+                    <label class="flex min-h-11 cursor-pointer items-center gap-2"><input v-model="payForm.part" type="radio" :value="true" class="accent-[hsl(var(--primary))]" /> Uma parte</label>
+                    <input
+                        v-if="payForm.part"
+                        v-model="payForm.euros"
+                        inputmode="decimal"
+                        aria-label="Valor pago, em euros"
+                        placeholder="0,00 €"
+                        class="min-h-11 rounded-md border-[1.5px] border-input bg-background px-3 tabular-nums"
+                    />
+                </fieldset>
+                <p v-if="payForm.error" role="alert" class="text-sm font-medium text-qm-danger">{{ payForm.error }}</p>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" class="min-h-11 rounded-md font-semibold ring-1 ring-inset ring-border" @click="paying = null">Cancelar</button>
+                    <button type="submit" class="min-h-11 rounded-md bg-primary font-semibold text-primary-foreground disabled:opacity-60" :disabled="payForm.sending">Registar</button>
+                </div>
+            </form>
         </div>
     </AppLayout>
 </template>

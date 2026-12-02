@@ -46,7 +46,7 @@ class LiveOrders
 
     public function floor(Restaurant $restaurant): array
     {
-        $sessions = TableSession::with(['orders.items', 'orders.table'])
+        $sessions = TableSession::with(['orders.items', 'orders.table', 'payments'])
             ->where('restaurant_id', $restaurant->id)
             ->whereNull('closed_at')
             ->get()
@@ -64,6 +64,7 @@ class LiveOrders
                 'session_id' => $session?->public_id,
                 'state' => $this->tableState($all),
                 'total_cents' => $orders->sum('total_cents'),
+                'remaining_cents' => max(0, (int) $orders->sum('total_cents') - (int) ($session?->payments->where('status', 'succeeded')->sum('amount_cents') ?? 0)),
                 'last_order_at' => $orders->max('placed_at')?->toIso8601String(),
                 'opened_at' => $session?->opened_at?->toIso8601String(),
             ];

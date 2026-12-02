@@ -87,6 +87,7 @@ export interface FloorTable {
     session_id: string | null;
     state: 'free' | 'in_progress' | 'ready' | 'served';
     total_cents: number;
+    remaining_cents: number;
     last_order_at: string | null;
     opened_at: string | null;
 }

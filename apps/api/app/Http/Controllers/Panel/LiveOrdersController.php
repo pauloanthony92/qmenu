@@ -124,4 +124,29 @@ class LiveOrdersController extends Controller
             throw new \Illuminate\Http\Exceptions\HttpResponseException(back()->with('error', "O pedido #{$order->number} já foi tratado. A lista foi atualizada."));
         }
     }
+
+    /** "Pago fora da app": dinheiro, terminal ou MB WAY direto. Tudo o que falta ou uma parte. */
+    public function payOutside(Request $request, TableSession $session, \App\Actions\RecordOutsidePayment $record): RedirectResponse
+    {
+        $restaurant = $this->current->get();
+        abort_unless($session->restaurant_id === $restaurant->id, 404);
+        abort_if($this->current->role()?->value === 'kitchen', 403, 'A cozinha não regista pagamentos.');
+        if ($session->closed_at !== null) {
+            return back()->with('error', "A conta da mesa {$session->table->label} já está fechada.");
+        }
+
+        $data = $request->validate([
+            'method' => ['required', Rule::in(array_keys(\App\Actions\RecordOutsidePayment::METHODS))],
+            'amount_cents' => ['nullable', 'integer', 'min:1'],
+        ], [
+            'method.required' => 'Escolha como foi pago.',
+            'method.in' => 'Escolha como foi pago.',
+            'amount_cents.*' => 'Indique um valor válido.',
+        ]);
+
+        [$payment, $settled] = $record->handle($session, $request->user(), $data['method'], $data['amount_cents'] ?? null);
+        $amount = number_format($payment->amount_cents / 100, 2, ',', ' ');
+
+        return back()->with('success', "Mesa {$session->table->label}: pagamento de {$amount} € registado.".($settled ? ' Conta paga.' : ''));
+    }
 }

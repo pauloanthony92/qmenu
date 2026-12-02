@@ -64,6 +64,7 @@ Route::middleware(['auth', 'restaurant'])->prefix('pedidos')->name('orders.')->g
     Route::post('{order}/recusar', [LiveOrdersController::class, 'reject'])->name('reject');
     Route::post('{order}/estado', [LiveOrdersController::class, 'move'])->name('move');
     Route::post('contas/{session}/fechar', [LiveOrdersController::class, 'closeTable'])->name('close-table');
+    Route::post('contas/{session}/pago-fora', [LiveOrdersController::class, 'payOutside'])->name('pay-outside');
     Route::post('chamadas/{call}/atendido', [LiveOrdersController::class, 'answerCall'])->whereNumber('call')->name('answer-call');
 });
 
