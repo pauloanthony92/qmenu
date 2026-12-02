@@ -81,5 +81,5 @@ const notice = closedNotice(site, locale) ?? Astro.props.notice ?? null;
   }
 </main>
 
-<SiteFooter site={site} locale={locale} />
+<SiteFooter site={site} locale={locale} withNav={canOrder} />
 {site.menu.categories.flatMap((c) => c.dishes).map((d) => <DishDialog dish={d} locale={locale} />)}

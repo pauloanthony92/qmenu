@@ -126,4 +126,14 @@ html {
     body {
         @apply bg-background text-foreground;
     }
+
+    /* Superfícies do browser com as cores da marca. */
+    ::selection {
+        background: var(--qm-accent-soft);
+        color: var(--qm-accent-text);
+    }
+    input,
+    textarea {
+        caret-color: var(--qm-accent);
+    }
 }

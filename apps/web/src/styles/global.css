@@ -18,6 +18,19 @@
   button {
     cursor: pointer;
   }
+  /* Superfícies do browser com as cores da marca. */
+  ::selection {
+    background: var(--qm-accent-soft);
+    color: var(--qm-accent-text);
+  }
+  input,
+  textarea {
+    caret-color: var(--qm-accent);
+  }
+  input[type='checkbox'],
+  input[type='radio'] {
+    accent-color: var(--qm-primary);
+  }
 }
 
 @utility tnum {

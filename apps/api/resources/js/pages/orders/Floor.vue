@@ -23,11 +23,13 @@ function answer(id: number) {
     router.post(`/pedidos/chamadas/${id}/atendido`, {}, { preserveScroll: true, onFinish: () => (answering.value = null) });
 }
 
+const count = (o: { items: { quantity: number }[] }) => o.items.reduce((a, i) => a + i.quantity, 0);
+
 const STATE = {
-    free: { label: 'Livre', pill: 'bg-secondary text-foreground', bar: 'bg-transparent' },
-    in_progress: { label: 'Em curso', pill: 'bg-primary text-primary-foreground', bar: 'bg-primary' },
-    ready: { label: 'Pronto a servir', pill: 'bg-qm-success-soft text-qm-success', bar: 'bg-qm-success' },
-    served: { label: 'Servida', pill: 'bg-secondary text-foreground', bar: 'bg-muted-foreground/40' },
+    free: { label: 'Livre', pill: 'bg-secondary text-foreground', ring: 'ring-border' },
+    in_progress: { label: 'Em curso', pill: 'bg-primary text-primary-foreground', ring: 'ring-2 ring-primary' },
+    ready: { label: 'Pronto a servir', pill: 'bg-qm-success-soft text-qm-success', ring: 'ring-2 ring-qm-success' },
+    served: { label: 'Servida', pill: 'bg-secondary text-foreground', ring: 'ring-border' },
 } as const;
 
 // "Pago fora da app": dinheiro, terminal ou MB WAY direto (a fatura sai da caixa do restaurante).
@@ -177,15 +179,14 @@ function closeTable(t: FloorTable) {
                     <p v-if="!tables.length" class="rounded-xl border-[1.5px] border-dashed border-border p-6 text-center text-sm text-muted-foreground">
                         Ainda não há mesas. As mesas e os QR configuram-se em Mesas e QR.
                     </p>
-                    <div class="grid grid-cols-[repeat(auto-fill,minmax(176px,1fr))] gap-3">
+                    <div class="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] items-start gap-3 sm:items-stretch">
                         <article
                             v-for="t in tables"
                             :key="t.id"
-                            class="relative grid min-h-[132px] content-start gap-2 overflow-hidden rounded-xl p-3.5 ring-1 ring-inset ring-border"
-                            :class="t.state === 'free' ? 'bg-transparent' : 'bg-card'"
+                            class="grid content-start gap-2 rounded-xl p-3.5 ring-1 ring-inset"
+                            :class="[STATE[t.state].ring, t.state === 'free' ? 'bg-transparent' : 'min-h-[132px] bg-card']"
                             :aria-label="`Mesa ${t.label}, ${STATE[t.state].label}`"
                         >
-                            <span class="absolute inset-y-0 left-0 w-1" :class="STATE[t.state].bar"></span>
                             <span class="font-display text-[22px] font-bold leading-none">Mesa {{ t.label }}</span>
                             <span class="justify-self-start rounded-full px-2 py-1 font-mono text-[11px] font-medium uppercase tracking-wider" :class="STATE[t.state].pill">{{
                                 STATE[t.state].label
@@ -217,7 +218,7 @@ function closeTable(t: FloorTable) {
                     </div>
                 </section>
 
-                <aside class="grid gap-4 xl:sticky xl:top-4">
+                <aside class="grid gap-4 xl:sticky xl:top-4" :class="ready.length ? 'order-first xl:order-none' : ''">
                     <section class="grid gap-3 rounded-xl bg-card p-4 ring-1 ring-inset ring-border" aria-labelledby="h-pr">
                         <h2 id="h-pr" class="flex items-center justify-between font-display text-lg font-bold">
                             Prontos a servir
@@ -227,7 +228,7 @@ function closeTable(t: FloorTable) {
                         </h2>
                         <p v-if="!ready.length" class="text-[13px] text-muted-foreground">Nada à espera de ser servido.</p>
                         <div v-for="o in ready" :key="o.id" class="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 border-t border-border pt-3 first-of-type:border-t-0 first-of-type:pt-0">
-                            <b>{{ o.table ? `Mesa ${o.table}` : `Nº ${o.number}` }} · {{ o.items.reduce((a, i) => a + i.quantity, 0) }} itens</b>
+                            <b>{{ o.table ? `Mesa ${o.table}` : `Nº ${o.number}` }} · {{ count(o) }} {{ count(o) === 1 ? 'item' : 'itens' }}</b>
                             <button
                                 type="button"
                                 class="row-span-2 rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-60"

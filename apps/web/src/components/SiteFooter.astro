@@ -6,8 +6,10 @@ import { ui, WEEKDAYS, type Locale } from '../lib/i18n';
 interface Props {
   site: Site;
   locale: Locale;
+  /** Há barra inferior (pedido à mesa): deixa espaço para ela. */
+  withNav?: boolean;
 }
-const { site, locale } = Astro.props;
+const { site, locale, withNav = false } = Astro.props;
 const r = site.restaurant;
 const t = ui(locale);
 const names: Record<string, string> = { pt: 'Português', en: 'English' };
@@ -37,7 +39,7 @@ const tel = r.phone ? r.phone.replace(/[^\d+]/g, '') : null;
 const sectionTitle = 'display text-[20px] font-bold';
 ---
 
-<footer class="mt-6 grid gap-8 border-t border-border px-4 pt-8 pb-32 text-[14px]">
+<footer class:list={['mt-6 grid gap-8 border-t border-border px-4 pt-8 text-[14px]', withNav ? 'pb-32' : 'pb-10']}>
   {
     (r.address || r.phone) && (
       <section class="grid gap-3" aria-labelledby="rodape-visite">

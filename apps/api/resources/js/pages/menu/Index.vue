@@ -280,12 +280,12 @@ const err = (k: string) => (form.errors as Record<string, string>)[k];
                         <section class="grid gap-3">
                             <h3 class="font-display text-[17px] font-bold">Texto · {{ LANG[lang] ?? lang }}</h3>
                             <div class="grid gap-1.5">
-                                <label for="f-nome" class="flex justify-between font-semibold">Nome <small class="font-normal text-muted-foreground">{{ lang === 'pt' ? 'Obrigatório' : 'Opcional' }}</small></label>
+                                <label for="f-nome" class="flex flex-wrap items-baseline justify-between gap-x-3 font-semibold">Nome <small class="font-normal text-muted-foreground">{{ lang === 'pt' ? 'Obrigatório' : 'Opcional' }}</small></label>
                                 <input id="f-nome" v-model="form.name[lang]" maxlength="60" :placeholder="lang !== 'pt' ? form.name.pt : ''" :aria-invalid="!!err(`name.${lang}`)" class="min-h-11 rounded-md border-[1.5px] border-input bg-background px-3 aria-[invalid=true]:border-qm-danger" />
                                 <p v-if="err(`name.${lang}`)" class="text-sm font-medium text-qm-danger">{{ err(`name.${lang}`) }}</p>
                             </div>
                             <div class="grid gap-1.5">
-                                <label for="f-desc" class="flex justify-between font-semibold">Descrição <small class="font-normal tabular-nums text-muted-foreground">{{ (form.description[lang] ?? '').length }}/140</small></label>
+                                <label for="f-desc" class="flex flex-wrap items-baseline justify-between gap-x-3 font-semibold">Descrição <small class="font-normal tabular-nums text-muted-foreground">{{ (form.description[lang] ?? '').length }}/140</small></label>
                                 <textarea id="f-desc" v-model="form.description[lang]" maxlength="140" rows="2" :placeholder="lang !== 'pt' ? form.description.pt : ''" class="rounded-md border-[1.5px] border-input bg-background p-3"></textarea>
                             </div>
                         </section>
@@ -294,7 +294,7 @@ const err = (k: string) => (form.errors as Record<string, string>)[k];
                             <h3 class="font-display text-[17px] font-bold">Preço e categoria</h3>
                             <div class="grid gap-3 sm:grid-cols-3">
                                 <div class="grid gap-1.5">
-                                    <label for="f-preco" class="flex justify-between font-semibold">Preço <small class="font-normal text-muted-foreground">IVA incluído</small></label>
+                                    <label for="f-preco" class="flex flex-wrap items-baseline justify-between gap-x-3 font-semibold">Preço <small class="font-normal text-muted-foreground">IVA incluído</small></label>
                                     <div class="relative">
                                         <input id="f-preco" v-model="form.price" inputmode="decimal" :aria-invalid="!!err('price')" class="min-h-11 w-full rounded-md border-[1.5px] border-input bg-background pl-3 pr-8 text-right tabular-nums aria-[invalid=true]:border-qm-danger" />
                                         <span class="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">€</span>
@@ -351,12 +351,12 @@ const err = (k: string) => (form.errors as Record<string, string>)[k];
                             <p v-if="!form.option_groups.length" class="text-sm text-muted-foreground">Sem opções. Use para acompanhamentos, ponto da carne ou tamanhos.</p>
                             <div v-for="(g, gi) in form.option_groups" :key="gi" class="grid gap-2 rounded-md bg-background p-3 ring-1 ring-inset ring-border">
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <input v-model="g.name[lang]" maxlength="40" :placeholder="lang !== 'pt' ? g.name.pt : 'Nome do grupo'" :aria-label="`Nome do grupo ${gi + 1}`" class="min-h-10 min-w-0 flex-1 rounded-md border-[1.5px] border-input bg-card px-3 font-semibold" />
+                                    <input v-model="g.name[lang]" maxlength="40" :placeholder="lang !== 'pt' ? g.name.pt : 'Nome do grupo'" :aria-label="`Nome do grupo ${gi + 1}`" class="min-h-10 min-w-0 flex-1 basis-full rounded-md border-[1.5px] border-input bg-card px-3 font-semibold sm:basis-0" />
                                     <label class="flex items-center gap-1.5 text-sm"><input v-model="g.required" type="checkbox" class="size-4 accent-[hsl(var(--primary))]" />Obrigatório</label>
                                     <button type="button" class="rounded-md px-2 py-1 text-sm text-muted-foreground hover:bg-secondary" @click="form.option_groups.splice(gi, 1)">Remover grupo</button>
                                 </div>
                                 <p v-if="err(`option_groups.${gi}.name.pt`)" class="text-sm font-medium text-qm-danger">{{ err(`option_groups.${gi}.name.pt`) }}</p>
-                                <div v-for="(o, oi) in g.options" :key="oi" class="grid grid-cols-[minmax(0,1fr)_104px_40px] items-center gap-2">
+                                <div v-for="(o, oi) in g.options" :key="oi" class="grid grid-cols-[minmax(0,1fr)_88px_40px] items-center gap-2">
                                     <input v-model="o.name[lang]" maxlength="40" :placeholder="lang !== 'pt' ? o.name.pt : 'Opção'" :aria-label="`Opção ${oi + 1}`" class="min-h-10 rounded-md border-[1.5px] border-input bg-card px-3" />
                                     <div class="relative">
                                         <input v-model="o.extra" inputmode="decimal" placeholder="0,00" :aria-label="`Preço extra da opção ${oi + 1}`" class="min-h-10 w-full rounded-md border-[1.5px] border-input bg-card pl-2 pr-6 text-right tabular-nums" />

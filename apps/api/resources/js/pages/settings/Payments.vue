@@ -96,12 +96,12 @@ const now = Date.now();
                             </label>
                         </fieldset>
                         <div class="grid gap-1.5">
-                            <label for="ix-conta" class="flex justify-between font-semibold">Nome da conta <small class="font-normal text-muted-foreground">o que aparece antes de .app.invoicexpress.com</small></label>
+                            <label for="ix-conta" class="flex flex-wrap items-baseline justify-between gap-x-3 font-semibold">Nome da conta <small class="font-normal text-muted-foreground">o que aparece antes de .app.invoicexpress.com</small></label>
                             <input id="ix-conta" v-model.trim="invoicingForm.account" autocomplete="off" class="min-h-11 rounded-md border-[1.5px] border-input bg-background px-3" :aria-invalid="!!invoicingForm.errors.account" />
                             <p v-if="invoicingForm.errors.account" class="text-sm font-medium text-qm-danger">{{ invoicingForm.errors.account }}</p>
                         </div>
                         <div class="grid gap-1.5">
-                            <label for="ix-chave" class="flex justify-between font-semibold">Chave da API <small class="font-normal text-muted-foreground">em Definições › API do InvoiceXpress</small></label>
+                            <label for="ix-chave" class="flex flex-wrap items-baseline justify-between gap-x-3 font-semibold">Chave da API <small class="font-normal text-muted-foreground">em Definições › API do InvoiceXpress</small></label>
                             <input id="ix-chave" v-model="invoicingForm.api_key" type="password" autocomplete="off" :placeholder="invoicing.has_key ? 'Guardada. Escreva só para trocar.' : ''" class="min-h-11 rounded-md border-[1.5px] border-input bg-background px-3" :aria-invalid="!!invoicingForm.errors.api_key" />
                             <p v-if="invoicingForm.errors.api_key || invoicingForm.errors.provider" class="text-sm font-medium text-qm-danger">{{ invoicingForm.errors.api_key || invoicingForm.errors.provider }}</p>
                             <p class="text-xs text-muted-foreground">A chave fica guardada cifrada e só serve para emitir faturas.</p>
