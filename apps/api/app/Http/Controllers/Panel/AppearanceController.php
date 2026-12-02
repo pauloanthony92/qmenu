@@ -96,8 +96,10 @@ class AppearanceController extends Controller
             $img = $images->store($request->file('image'), $r->id, $kind);
         } catch (ImageRejected $e) {
             return back()->withErrors(['image' => $e->getMessage()]);
-        } catch (Throwable) {
-            return back()->withErrors(['image' => 'Não foi possível ler esta imagem. Experimente outra.']);
+        } catch (Throwable $e) {
+            report($e); // nos registos fica a causa real (ex.: pasta das fotos sem permissão de escrita)
+
+            return back()->withErrors(['image' => 'Não foi possível guardar esta imagem. Experimente outra ou tente mais tarde.']);
         }
 
         $old = $r->{"{$kind}_path"};
