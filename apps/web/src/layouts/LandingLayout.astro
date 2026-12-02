@@ -38,9 +38,21 @@ const og = new URL('/landing/og.png', canonical).toString();
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
   <body class="bg-white font-['Inter',system-ui,sans-serif] text-[#222222] antialiased">
     <slot />
+    <script is:inline>
+      // Secções que aparecem ao chegar ao ecrã, uma só vez. Sem JavaScript, ficam visíveis.
+      (function () {
+        var items = document.querySelectorAll('[data-reveal]');
+        if (!('IntersectionObserver' in window)) { items.forEach(function (el) { el.setAttribute('data-visible', ''); }); return; }
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) { if (e.isIntersecting) { e.target.setAttribute('data-visible', ''); io.unobserve(e.target); } });
+        }, { rootMargin: '0px 0px -80px 0px' });
+        items.forEach(function (el) { io.observe(el); });
+      })();
+    </script>
   </body>
 </html>
 
@@ -59,9 +71,80 @@ const og = new URL('/landing/og.png', canonical).toString();
   html {
     scroll-behavior: smooth;
   }
+
+  /* ---------- Movimento (marketing: entrada do topo e secções ao fazer scroll, uma vez) */
+  :root {
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  /* Feedback de toque nos botões e na pílula. */
+  [data-press] {
+    transition: transform 160ms var(--ease-out), background-color 160ms ease;
+  }
+  [data-press]:active {
+    transform: scale(0.97);
+  }
+  /* Topo: texto em cascata, depois a fotografia, o telemóvel e, por fim, o aviso de pedido novo. */
+  .js [data-hero] {
+    animation: lp-rise 600ms var(--ease-out) both;
+    animation-delay: var(--d, 0ms);
+  }
+  .js [data-hero-pop] {
+    animation: lp-pop 500ms var(--ease-out) both;
+    animation-delay: var(--d, 0ms);
+  }
+  @keyframes lp-rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+  @keyframes lp-pop {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.96);
+    }
+  }
+  /* Secções: aparecem ao chegar ao ecrã, com um pequeno atraso por cartão. */
+  .js [data-reveal] {
+    opacity: 0;
+    transform: translateY(16px);
+    transition:
+      opacity 600ms var(--ease-out),
+      transform 600ms var(--ease-out);
+    transition-delay: calc(var(--i, 0) * 70ms);
+  }
+  .js [data-reveal][data-visible] {
+    opacity: 1;
+    transform: none;
+  }
+  /* Fotografias dos passos: aproximam-se um pouco ao passar o rato (só com rato). */
+  @media (hover: hover) and (pointer: fine) {
+    .lp-zoom img {
+      transition: transform 400ms var(--ease-out);
+    }
+    .lp-zoom:hover img {
+      transform: scale(1.03);
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
+    }
+    /* Menos movimento: só a opacidade, sem deslocações nem escala. */
+    .js [data-hero],
+    .js [data-hero-pop] {
+      animation-name: lp-fade;
+    }
+    .js [data-reveal] {
+      transform: none;
+    }
+    [data-press]:active {
+      transform: none;
+    }
+  }
+  @keyframes lp-fade {
+    from {
+      opacity: 0;
     }
   }
 </style>

@@ -120,7 +120,7 @@ onBeforeUnmount(() => clearInterval(poll));
 </script>
 
 <template>
-  <section class="fixed inset-0 z-30 overflow-y-auto bg-bg pb-44" aria-labelledby="pagar-titulo">
+  <section class="screen-in fixed inset-0 z-30 overflow-y-auto bg-bg pb-44" aria-labelledby="pagar-titulo">
     <div class="mx-auto max-w-[560px] px-4">
       <div class="sticky top-0 -mx-4 flex items-center gap-1 border-b border-border bg-bg py-3 pr-2 pl-1">
         <button type="button" class="grid size-11 place-items-center" :aria-label="t.back" @click="emit('close')">

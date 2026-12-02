@@ -76,6 +76,7 @@ await step('Pedido mostra o número de itens e abre o carrinho', async () => {
   // Adicionar o Bacalhau à Brás pela folha do prato.
   await p.evaluate(() => [...document.querySelectorAll('[data-open]')].find((e) => (e.getAttribute('aria-label') ?? '').startsWith('Bacalhau à Brás'))?.click());
   await p.waitForSelector('dialog.sheet[open] form', { timeout: 5000 });
+  await p.waitForFunction(() => !document.getAnimations().some((a) => a.playState === 'running' && a.animationName?.startsWith('sheet')), { timeout: 5000 }); // a folha acabou de subir
   await p.click('dialog.sheet[open] button[type=submit]');
   await until(() => p.$eval('[data-nav="pedido"] [data-count]', (e) => e.textContent.trim() === '1').catch(() => false), 'o contador do Pedido não mostra 1');
   await (await navItem(p, 'pedido')).click();

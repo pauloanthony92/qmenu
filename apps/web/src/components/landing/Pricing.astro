@@ -12,7 +12,7 @@ const included = [
 
 <section id="preco" class="border-t border-[#ebebeb]">
   <div class="mx-auto grid max-w-[1080px] scroll-mt-24 items-start gap-10 px-4 py-16 sm:px-6 md:grid-cols-[1fr_380px] lg:gap-16">
-    <div class="grid gap-6">
+    <div data-reveal class="grid gap-6">
       <h2 class="landing-display m-0 text-[clamp(26px,3vw,34px)] font-semibold leading-[1.15]">Um preço simples, por restaurante.</h2>
       <ul class="m-0 grid list-none gap-0 p-0">
         {
@@ -28,12 +28,12 @@ const included = [
       </ul>
     </div>
 
-    <aside class="lp-lift grid gap-5 rounded-[14px] border border-[#dddddd] bg-white p-6 md:sticky md:top-28" aria-label="Preço">
+    <aside data-reveal style="--i:2" class="lp-lift grid gap-5 rounded-[14px] border border-[#dddddd] bg-white p-6 md:sticky md:top-28" aria-label="Preço">
       <p class="m-0 flex items-baseline gap-2">
         <span class="text-[64px] font-bold leading-[1.1] tracking-[-1px]">19 €</span>
         <span class="text-base text-[#6a6a6a]">+ IVA / mês</span>
       </p>
-      <a href="#pedir" class="inline-flex min-h-12 items-center justify-center rounded-[8px] bg-[#173F35] px-6 text-base font-medium text-white no-underline hover:bg-[#0F2C25]">Pedir apresentação</a>
+      <a href="#pedir" data-press class="inline-flex min-h-12 items-center justify-center rounded-[8px] bg-[#173F35] px-6 text-base font-medium text-white no-underline hover:bg-[#0F2C25]">Pedir apresentação</a>
       <p class="m-0 text-center text-sm text-[#6a6a6a]">14 dias grátis depois de ativarmos a sua conta. Sem cartão para começar.</p>
     </aside>
   </div>

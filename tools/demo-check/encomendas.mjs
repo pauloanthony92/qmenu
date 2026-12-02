@@ -85,6 +85,7 @@ async function takeawayOrder(p) {
   await until(() => p.evaluate(() => document.body.dataset.ordering === 'on'), 'a página de encomenda não ficou pronta');
   await p.evaluate(() => [...document.querySelectorAll('[data-open]')].find((e) => (e.getAttribute('aria-label') ?? '').startsWith('Bacalhau'))?.click());
   await p.waitForSelector('dialog.sheet[open] form', { timeout: 5000 });
+  await p.waitForFunction(() => !document.getAnimations().some((a) => a.playState === 'running' && a.animationName?.startsWith('sheet')), { timeout: 5000 }); // a folha acabou de subir
   await p.click('dialog.sheet[open] button[type=submit]');
   await wait(400);
   await clickText(p, /Ver pedido/);

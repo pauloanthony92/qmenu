@@ -18,7 +18,7 @@ const err = 'text-sm font-medium text-[#c13515]';
 
 <section id="pedir" class="scroll-mt-20 border-t border-[#ebebeb]">
   <div class="mx-auto grid max-w-[1080px] items-start gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[1fr_1.15fr]">
-    <div class="flex flex-col gap-5">
+    <div data-reveal class="flex flex-col gap-5">
       <h2 class="landing-display m-0 text-[clamp(26px,3vw,34px)] font-semibold leading-[1.15]">Vamos ver se a QMenu faz sentido para o seu restaurante.</h2>
       <p class="m-0 text-base leading-relaxed text-[#3f3f3f]">Deixe os seus dados. Entramos em contacto para marcar uma apresentação e mostrar a QMenu com o seu menu.</p>
       <ol class="m-0 mt-2 flex list-none flex-col gap-3.5 p-0 text-base">
@@ -33,7 +33,7 @@ const err = 'text-sm font-medium text-[#c13515]';
       </ol>
     </div>
 
-    <div class="lp-lift rounded-[14px] border border-[#dddddd] bg-white p-6 sm:p-8">
+    <div data-reveal style="--i:2" class="lp-lift rounded-[14px] border border-[#dddddd] bg-white p-6 sm:p-8">
       {
         sent ? (
           <div role="status" class="flex flex-col items-start gap-3.5 py-6">
@@ -94,7 +94,7 @@ const err = 'text-sm font-medium text-[#c13515]';
               <input id="pedir-website" name="website" tabindex="-1" autocomplete="off" />
             </div>
             <div class="flex flex-col gap-2.5 pt-1 sm:col-span-2">
-              <button type="submit" class="min-h-12 rounded-[8px] border-0 bg-[#173F35] text-base font-medium text-white hover:bg-[#0F2C25]">Pedir apresentação</button>
+              <button type="submit" data-press class="min-h-12 rounded-[8px] border-0 bg-[#173F35] text-base font-medium text-white hover:bg-[#0F2C25]">Pedir apresentação</button>
               <p class="m-0 text-[13px] text-[#6a6a6a]">
                 Usamos estes dados só para o contactar sobre a QMenu. <a href="/privacidade" class="text-[#222222] underline">Privacidade</a>
               </p>

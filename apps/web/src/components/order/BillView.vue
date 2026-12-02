@@ -244,7 +244,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section class="fixed inset-0 z-30 overflow-y-auto bg-bg pb-44" aria-labelledby="conta-titulo">
+  <section class="screen-in fixed inset-0 z-30 overflow-y-auto bg-bg pb-44" aria-labelledby="conta-titulo">
     <div class="mx-auto max-w-[560px] px-4 pb-36">
       <div class="sticky top-0 z-10 -mx-4 flex items-center justify-between gap-2 border-b border-border bg-bg py-3 pr-2 pl-1">
         <h2 id="conta-titulo" class="display flex items-center gap-1 text-xl font-semibold">

@@ -82,7 +82,7 @@ onBeforeUnmount(() => {
     data-install
     role="dialog"
     aria-labelledby="instalar-titulo"
-    class="fixed inset-x-4 bottom-[calc(76px+env(safe-area-inset-bottom))] z-[45] mx-auto grid max-w-[528px] gap-3 rounded-lg bg-surface p-4 shadow-lg ring-1 ring-border"
+    class="float-in fixed inset-x-4 bottom-[calc(76px+env(safe-area-inset-bottom))] z-[45] mx-auto grid max-w-[528px] gap-3 rounded-lg bg-surface p-4 shadow-lg ring-1 ring-border"
   >
     <div class="grid grid-cols-[40px_1fr] items-start gap-3">
       <img src="/icon-192.png" alt="" width="40" height="40" class="size-10 rounded-[10px]" />

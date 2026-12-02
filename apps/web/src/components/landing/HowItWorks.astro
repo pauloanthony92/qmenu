@@ -23,12 +23,12 @@ const steps = [
 ---
 
 <section id="como-funciona" class="mx-auto max-w-[1280px] scroll-mt-24 px-4 pt-20 pb-16 sm:px-6 lg:px-10">
-  <h2 class="landing-display m-0 max-w-[22ch] text-[clamp(26px,3vw,34px)] font-semibold leading-[1.15]">Do QR code à cozinha, sem esperar pelo empregado.</h2>
+  <h2 data-reveal class="landing-display m-0 max-w-[22ch] text-[clamp(26px,3vw,34px)] font-semibold leading-[1.15]">Do QR code à cozinha, sem esperar pelo empregado.</h2>
   <ol class="m-0 mt-8 grid list-none gap-x-4 gap-y-8 p-0 sm:grid-cols-2 lg:grid-cols-3">
     {
       steps.map((s, i) => (
-        <li class="grid gap-3">
-          <div class="relative">
+        <li data-reveal style={`--i:${i + 1}`} class="lp-zoom grid gap-3">
+          <div class="relative overflow-hidden rounded-[14px]">
             <img src={s.img} alt={s.alt} width="400" height="400" loading="lazy" class="block aspect-[4/3] w-full rounded-[14px] object-cover" />
             <span class="lp-lift absolute top-3 left-3 rounded-full bg-white px-3 py-1 text-[11px] font-semibold">Passo {i + 1}</span>
           </div>

@@ -79,7 +79,7 @@ async function send() {
     role="dialog"
     aria-modal="false"
     aria-labelledby="wa-titulo"
-    class="fixed inset-x-0 bottom-0 z-[60] mx-auto grid max-w-[480px] gap-3.5 rounded-t-[20px] bg-surface px-5 pt-5 pb-[max(20px,env(safe-area-inset-bottom))] text-text shadow-[0_-10px_30px_rgba(0,0,0,0.3)] ring-1 ring-border"
+    class="float-in fixed inset-x-0 bottom-0 z-[60] mx-auto grid max-w-[480px] gap-3.5 rounded-t-[20px] bg-surface px-5 pt-5 pb-[max(20px,env(safe-area-inset-bottom))] text-text shadow-[0_-10px_30px_rgba(0,0,0,0.3)] ring-1 ring-border"
   >
     <template v-if="!done">
       <div class="grid gap-1">

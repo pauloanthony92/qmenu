@@ -114,14 +114,108 @@ dialog.sheet::backdrop {
     border-radius: var(--radius-xl);
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  dialog.sheet[open] {
-    animation: sheet-up 0.22s ease-out;
-  }
+/* ---------- Movimento (Emil Kowalski): só transform/opacity, curvas fortes, menos movimento quando pedido. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Feedback de toque: o botão "afunda" um pouco. */
+button,
+[data-open],
+[data-press] {
+  transition: transform 160ms var(--ease-out);
+}
+button:not(:disabled):active,
+[data-open]:active,
+[data-press]:active {
+  transform: scale(0.97);
+}
+[data-open]:active {
+  transform: scale(0.985); /* cartões grandes: menos */
+}
+
+/* Folha do prato: sobe do fundo como uma gaveta; no computador aparece ao centro. */
+dialog.sheet[open] {
+  animation: sheet-up 420ms var(--ease-drawer);
 }
 @keyframes sheet-up {
   from {
-    transform: translateY(24px);
-    opacity: 0.6;
+    transform: translateY(100%);
+  }
+}
+@media (min-width: 640px) {
+  dialog.sheet[open] {
+    animation: sheet-pop 220ms var(--ease-out);
+  }
+}
+@keyframes sheet-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+dialog.sheet[open]::backdrop {
+  animation: fade 220ms var(--ease-out);
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Ecrãs por cima do menu (pedido, estado, conta, pagar): entram a subir um pouco. */
+.screen-in {
+  transition:
+    opacity 240ms var(--ease-out),
+    transform 240ms var(--ease-out);
+}
+@starting-style {
+  .screen-in {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+/* Barras flutuantes (ver pedido, convite para instalar, avisos): sobem do fundo. */
+.float-in {
+  transition:
+    opacity 300ms var(--ease-out),
+    transform 300ms var(--ease-out);
+}
+@starting-style {
+  .float-in {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+.toast-in {
+  transition:
+    opacity 400ms ease,
+    transform 400ms ease;
+}
+@starting-style {
+  .toast-in {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button:not(:disabled):active,
+  [data-open]:active,
+  [data-press]:active {
+    transform: none;
+  }
+  dialog.sheet[open] {
+    animation: fade 200ms ease;
+  }
+  @starting-style {
+    .screen-in,
+    .float-in,
+    .toast-in {
+      transform: none;
+    }
   }
 }

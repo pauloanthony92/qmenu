@@ -338,7 +338,7 @@ watch(view, (v) => {
 
 <template>
   <!-- Com itens no carrinho: atalho para o pedido, por cima do menu inferior -->
-  <div v-if="view === 'menu' && enabled && cart.length" class="fixed inset-x-4 bottom-[calc(76px+env(safe-area-inset-bottom))] z-20 mx-auto max-w-[560px]">
+  <div v-if="view === 'menu' && enabled && cart.length" class="float-in fixed inset-x-4 bottom-[calc(76px+env(safe-area-inset-bottom))] z-20 mx-auto max-w-[560px]">
     <button type="button" class="flex w-full items-center justify-between gap-3 rounded-lg bg-accent p-4 font-semibold text-on-accent shadow-lg" @click="view = 'cart'">
       <span class="flex items-center gap-2"><span class="tnum grid size-7 place-items-center rounded-full bg-on-accent text-sm text-accent">{{ cartCount }}</span>{{ t.viewOrder }}</span>
       <span class="tnum">{{ fmt(cartTotal) }}</span>
@@ -377,7 +377,7 @@ watch(view, (v) => {
 
   <!-- Confirmar a chamada ao empregado -->
   <div v-if="waiterConfirm" class="fixed inset-0 z-50 grid items-end bg-black/40" @click.self="waiterConfirm = false">
-    <section role="dialog" aria-modal="true" aria-labelledby="empregado-titulo" class="mx-auto grid w-full max-w-[560px] gap-3 rounded-t-[20px] bg-surface p-5 pb-[max(20px,env(safe-area-inset-bottom))] ring-1 ring-border">
+    <section role="dialog" aria-modal="true" aria-labelledby="empregado-titulo" class="float-in mx-auto grid w-full max-w-[560px] gap-3 rounded-t-[20px] bg-surface p-5 pb-[max(20px,env(safe-area-inset-bottom))] ring-1 ring-border">
       <h2 id="empregado-titulo" class="display text-[22px] font-semibold">{{ t.waiter.confirmTitle(table?.label ?? '') }}</h2>
       <p class="text-muted">{{ t.waiter.confirmText }}</p>
       <button type="button" data-waiter-confirm class="min-h-12 rounded-md bg-accent px-5 font-semibold text-on-accent disabled:opacity-60" :disabled="waiterSending" @click="callWaiter">{{ t.waiter.confirm }}</button>
@@ -386,7 +386,7 @@ watch(view, (v) => {
   </div>
 
   <!-- O seu pedido -->
-  <section v-if="view === 'cart'" class="fixed inset-0 z-30 overflow-y-auto bg-bg pb-44" aria-labelledby="carrinho-titulo">
+  <section v-if="view === 'cart'" class="screen-in fixed inset-0 z-30 overflow-y-auto bg-bg pb-44" aria-labelledby="carrinho-titulo">
     <div class="mx-auto max-w-[560px]">
       <div class="sticky top-0 flex items-center justify-between gap-2 border-b border-border bg-bg py-3 pr-2 pl-1">
         <h2 id="carrinho-titulo" class="display flex items-center gap-1 text-xl font-semibold">
@@ -461,7 +461,7 @@ watch(view, (v) => {
   </section>
 
   <!-- Estado do pedido -->
-  <section v-if="view === 'status' && latest" class="fixed inset-0 z-30 overflow-y-auto bg-bg pb-24" aria-labelledby="estado-titulo">
+  <section v-if="view === 'status' && latest" class="screen-in fixed inset-0 z-30 overflow-y-auto bg-bg pb-24" aria-labelledby="estado-titulo">
     <div class="mx-auto max-w-[560px] px-4 pb-16">
       <div class="sticky top-0 -mx-4 flex items-center justify-between gap-2 border-b border-border bg-bg py-3 pr-2 pl-1">
         <span class="display flex items-center gap-1 text-xl font-semibold">
@@ -584,5 +584,5 @@ watch(view, (v) => {
     </form>
   </dialog>
 
-  <div v-if="toast" class="fixed inset-x-4 bottom-[calc(140px+env(safe-area-inset-bottom))] z-50 mx-auto max-w-[528px] rounded-md bg-text px-4 py-3.5 font-medium text-bg shadow-lg" role="status">{{ toast }}</div>
+  <div v-if="toast" class="toast-in fixed inset-x-4 bottom-[calc(140px+env(safe-area-inset-bottom))] z-50 mx-auto max-w-[528px] rounded-md bg-text px-4 py-3.5 font-medium text-bg shadow-lg" role="status">{{ toast }}</div>
 </template>

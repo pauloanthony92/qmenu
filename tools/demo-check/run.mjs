@@ -89,6 +89,7 @@ async function addDish(page, name, { option, extra = 0, note } = {}) {
   }, name);
   check(opened, `não encontrei o prato "${name}" no menu`);
   await page.waitForSelector('dialog.sheet[open] form', { timeout: 5000 });
+  await page.waitForFunction(() => !document.getAnimations().some((a) => a.playState === 'running' && a.animationName?.startsWith('sheet')), { timeout: 5000 }); // a folha acabou de subir
   if (option) {
     const picked = await page.evaluate((option) => {
       const l = [...document.querySelectorAll('dialog.sheet[open] label')].find((e) => e.innerText.includes(option));
