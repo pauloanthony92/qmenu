@@ -13,29 +13,53 @@ const { categories, locale, variant } = Astro.props;
 <nav
   class:list={[
     'tabs-fade no-scrollbar sticky top-0 z-10 flex overflow-x-auto border-b border-border bg-bg px-4',
-    variant === 'pill' ? 'mt-2 gap-2 py-3' : 'mt-3 gap-6',
+    variant === 'pill' ? 'mt-2 py-3' : 'mt-3',
   ]}
   aria-label={ui(locale).categories}
   data-tabs
+  data-variant={variant}
 >
-  {
-    categories.map((c, i) => (
-      <a
-        href={`#${c.slug}`}
-        data-tab={c.slug}
-        aria-current={i === 0 ? 'true' : 'false'}
-        class:list={[
-          'flex-none font-semibold whitespace-nowrap',
-          variant === 'pill'
-            ? 'rounded-full px-4 py-2.5 text-[14px] ring-1 ring-border ring-inset aria-[current=true]:bg-primary aria-[current=true]:text-on-primary aria-[current=true]:ring-primary'
-            : 'border-b-2 border-transparent pt-3.5 pb-3 text-muted aria-[current=true]:border-primary aria-[current=true]:text-text',
-        ]}
-      >
-        {tr(c.name, locale)}
-      </a>
-    ))
-  }
+  <div class:list={['relative flex w-max', variant === 'pill' ? 'gap-2' : 'gap-6']} data-track>
+    <!-- Indicador: uma camada da cor da marca, recortada à categoria ativa; desliza ao mudar. -->
+    <span
+      data-indicator
+      aria-hidden="true"
+      class:list={['pointer-events-none absolute bg-primary', variant === 'pill' ? 'inset-0' : 'inset-x-0 bottom-0 h-0.5']}
+      style="clip-path: inset(0 100% 0 0)"
+    ></span>
+    {
+      categories.map((c, i) => (
+        <a
+          href={`#${c.slug}`}
+          data-tab={c.slug}
+          aria-current={i === 0 ? 'true' : 'false'}
+          class:list={[
+            'tab relative flex-none font-semibold whitespace-nowrap',
+            variant === 'pill'
+              ? 'rounded-full px-4 py-2.5 text-[14px] ring-1 ring-border ring-inset aria-[current=true]:text-on-primary aria-[current=true]:ring-transparent'
+              : 'pt-3.5 pb-3 text-muted aria-[current=true]:text-text',
+          ]}
+        >
+          {tr(c.name, locale)}
+        </a>
+      ))
+    }
+  </div>
 </nav>
+
+<style>
+  .tab {
+    transition: color 200ms ease;
+  }
+  [data-indicator].is-ready {
+    transition: clip-path 250ms var(--ease-in-out);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-indicator].is-ready {
+      transition: none;
+    }
+  }
+</style>
 
 <script>
   // Marca a categoria visível enquanto o cliente faz scroll.
@@ -43,16 +67,44 @@ const { categories, locale, variant } = Astro.props;
   if (nav) {
     const tabs = [...nav.querySelectorAll<HTMLAnchorElement>('[data-tab]')];
     const sections = tabs.map((t) => document.getElementById(t.dataset.tab!)).filter(Boolean) as HTMLElement[];
+    const track = nav.querySelector<HTMLElement>('[data-track]')!;
+    const indicator = nav.querySelector<HTMLElement>('[data-indicator]')!;
+    const pill = nav.dataset.variant === 'pill';
+    // Recorta a camada colorida à categoria ativa (posição relativa à faixa das categorias).
+    const place = (tab: HTMLElement) => {
+      const left = tab.offsetLeft;
+      const right = track.offsetWidth - left - tab.offsetWidth;
+      indicator.style.clipPath = `inset(0 ${right}px 0 ${left}px${pill ? ' round 999px' : ''})`;
+    };
     const setCurrent = (slug: string) =>
       tabs.forEach((t) => {
         const on = t.dataset.tab === slug;
         t.setAttribute('aria-current', String(on));
-        if (on) t.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        if (on) {
+          place(t);
+          t.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        }
       });
+    // Primeira posição sem animação; só depois as mudanças deslizam.
+    const first = tabs.find((t) => t.getAttribute('aria-current') === 'true') ?? tabs[0];
+    if (first) place(first);
+    requestAnimationFrame(() => requestAnimationFrame(() => indicator.classList.add('is-ready')));
+    document.fonts?.ready.then(() => {
+      const cur = tabs.find((t) => t.getAttribute('aria-current') === 'true');
+      if (cur) place(cur);
+    });
+    // Tocar numa categoria move o indicador logo, sem esperar pelo scroll.
+    let lockedUntil = 0;
+    tabs.forEach((t) =>
+      t.addEventListener('click', () => {
+        lockedUntil = Date.now() + 900; // enquanto a página desliza até à secção, o scroll não mexe no indicador
+        setCurrent(t.dataset.tab!);
+      }),
+    );
     const observer = new IntersectionObserver(
       (entries) => {
         const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-        if (visible) setCurrent(visible.target.id);
+        if (visible && Date.now() > lockedUntil) setCurrent(visible.target.id);
       },
       { rootMargin: '-80px 0px -60% 0px' },
     );
