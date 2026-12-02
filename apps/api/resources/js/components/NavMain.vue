@@ -19,6 +19,12 @@ const page = usePage<SharedData>();
                     <Link :href="item.href">
                         <component :is="item.icon" />
                         <span>{{ item.title }}</span>
+                        <span
+                            v-if="item.badge && Number(page.props[item.badge]) > 0"
+                            class="ml-auto grid min-w-5 place-items-center rounded-full bg-primary px-1.5 text-[11px] font-semibold leading-5 text-primary-foreground tabular-nums"
+                            :aria-label="`${page.props[item.badge]} por responder`"
+                            >{{ page.props[item.badge] }}</span
+                        >
                     </Link>
                 </SidebarMenuButton>
             </SidebarMenuItem>

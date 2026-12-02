@@ -80,7 +80,7 @@ function toggle(enabled: boolean) {
                     :class="minutesSince(o.placed_at, now) >= 2 ? 'ring-2 ring-qm-accent' : 'ring-1 ring-border'"
                 >
                     <header class="flex items-baseline justify-between gap-3">
-                        <b class="font-display text-[26px] leading-none">{{ o.table ? `Mesa ${o.table}` : `#${o.number}` }}</b>
+                        <b class="font-display text-[26px] leading-none">{{ o.pickup ? `Encomenda ${o.pickup.time}` : o.table ? `Mesa ${o.table}` : `#${o.number}` }}</b>
                         <span class="text-sm" :class="minutesSince(o.placed_at, now) >= 2 ? 'font-semibold text-qm-accent-text' : 'text-muted-foreground'">
                             #{{ o.number }} · {{ since(o.placed_at, now) }}
                         </span>

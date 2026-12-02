@@ -16,6 +16,8 @@ export interface NavItem {
     href: string;
     icon?: LucideIcon;
     isActive?: boolean;
+    /** Nome da prop partilhada com um contador (ex.: reservas por responder). */
+    badge?: 'pending_reservations';
 }
 
 export interface CurrentRestaurant {
@@ -68,13 +70,15 @@ export interface User {
 
 export type BreadcrumbItemType = BreadcrumbItem;
 
-export type OrderStatus = 'pending' | 'received' | 'preparing' | 'ready' | 'served' | 'cancelled';
+export type OrderStatus = 'awaiting_payment' | 'pending' | 'received' | 'preparing' | 'ready' | 'served' | 'cancelled';
 
 export interface LiveOrder {
     id: string;
     number: number;
     status: OrderStatus;
     table: string | null;
+    /** Encomenda para levantar: hora e nome. */
+    pickup?: { time: string | null; name: string | null } | null;
     total_cents: number;
     placed_at: string;
     status_changed_at: string;

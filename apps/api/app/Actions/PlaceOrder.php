@@ -10,7 +10,10 @@ use App\Models\Order;
 use App\Models\Restaurant;
 use App\Models\Table;
 use App\Support\OpeningStatus;
+use App\Support\PhoneNumber;
+use App\Support\Slots;
 use App\Support\TableToken;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -20,13 +23,17 @@ use Illuminate\Validation\ValidationException;
  */
 class PlaceOrder
 {
-    public function __construct(private OpeningStatus $hours) {}
+    public function __construct(private OpeningStatus $hours, private Slots $slots) {}
 
     /**
      * @param  array{table?: array{label: string, token: string}|null, items: array<int, array{dish_id: int, quantity: int, option_ids?: int[], note?: string|null}>, locale?: string}  $input
      */
     public function handle(Restaurant $restaurant, array $input): Order
     {
+        if (! empty($input['pickup'])) {
+            return $this->takeaway($restaurant, $input);
+        }
+
         if (! $restaurant->ordering_enabled || ! $restaurant->acceptsOrders() || ! $this->hours->for($restaurant->loadMissing('openingHours'))['is_open']) {
             throw ValidationException::withMessages(['ordering' => 'Os pedidos estão fechados neste momento.']);
         }
@@ -58,6 +65,62 @@ class PlaceOrder
             $order->items()->createMany($lines);
 
             OrderPlaced::dispatch($order);
+
+            return $order;
+        });
+    }
+
+    /** Encomenda para levantar: sem mesa, com nome, telemóvel e hora. Pode ser feita antes de abrir. */
+    private function takeaway(Restaurant $restaurant, array $input): Order
+    {
+        if (! $restaurant->takeaway_enabled || ! $restaurant->acceptsOrders()) {
+            throw ValidationException::withMessages(['ordering' => 'Este restaurante não está a aceitar encomendas.']);
+        }
+
+        $pickup = $input['pickup'];
+        $phone = PhoneNumber::e164('351', (string) ($pickup['phone'] ?? ''));
+        if (! $phone) {
+            throw ValidationException::withMessages(['pickup.phone' => 'Escreva um número de telemóvel válido, para o restaurante o poder contactar.']);
+        }
+        try {
+            $at = CarbonImmutable::parse((string) ($pickup['at'] ?? ''));
+        } catch (\Throwable) {
+            $at = null;
+        }
+        if (! $at || ! $this->slots->contains($this->slots->pickup($restaurant), $at)) {
+            throw ValidationException::withMessages(['pickup.at' => 'Esta hora já não está disponível. Escolha outra.']);
+        }
+
+        $lines = $this->lines($restaurant, $input['items']);
+        $locale = in_array($input['locale'] ?? 'pt', $restaurant->locales, true) ? ($input['locale'] ?? 'pt') : 'pt';
+        $online = $restaurant->takeawayPaysOnline();
+
+        return DB::transaction(function () use ($restaurant, $lines, $locale, $pickup, $phone, $at, $online) {
+            Restaurant::whereKey($restaurant->id)->lockForUpdate()->first();
+            $day = $at->setTimezone($restaurant->timezone)->toDateString();
+            $number = (int) Order::where('restaurant_id', $restaurant->id)->whereDate('service_date', $day)->max('number') + 1;
+
+            $order = Order::create([
+                'restaurant_id' => $restaurant->id,
+                'kind' => 'takeaway',
+                'customer_name' => trim((string) $pickup['name']),
+                'customer_phone' => $phone,
+                'pickup_at' => $at,
+                'pay_online' => $online,
+                'service_date' => $day,
+                'number' => $number,
+                'status' => $online ? OrderStatus::AwaitingPayment : ($restaurant->confirm_orders ? OrderStatus::Pending : OrderStatus::Received),
+                'locale' => $locale,
+                'total_cents' => array_sum(array_column($lines, 'line_total_cents')),
+                'placed_at' => now(),
+                'status_changed_at' => now(),
+            ]);
+            $order->items()->createMany($lines);
+
+            // Com pagamento online, a cozinha só a vê depois de paga.
+            if (! $online) {
+                OrderPlaced::dispatch($order);
+            }
 
             return $order;
         });

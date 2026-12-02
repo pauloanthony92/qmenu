@@ -22,6 +22,13 @@ class OrderResource extends JsonResource
             'rejection_reason' => $o->rejection_reason,
             'table' => $o->table?->label,
             'session_id' => $o->session?->public_id,
+            'kind' => $o->kind,
+            'pickup' => $o->isTakeaway() ? [
+                'at' => $o->pickup_at?->toIso8601String(),
+                'name' => $o->customer_name,
+                'pay_online' => $o->pay_online,
+                'paid' => $o->pay_online && $o->status !== \App\Enums\OrderStatus::AwaitingPayment && $o->status !== \App\Enums\OrderStatus::Cancelled,
+            ] : null,
             'total_cents' => $o->total_cents,
             'placed_at' => $o->placed_at->toIso8601String(),
             'status_changed_at' => $o->status_changed_at->toIso8601String(),

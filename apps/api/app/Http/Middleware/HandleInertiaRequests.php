@@ -51,6 +51,7 @@ class HandleInertiaRequests extends Middleware
                 'is_super_admin' => (bool) $request->user()?->is_super_admin,
             ],
             'pending_orders' => fn () => ($r = app(CurrentRestaurant::class)->get()) && $r->confirm_orders ? \App\Models\Order::where('restaurant_id', $r->id)->where('status', \App\Enums\OrderStatus::Pending)->count() : 0,
+            'pending_reservations' => fn () => ($r = app(CurrentRestaurant::class)->get()) && $r->reservations_enabled ? \App\Models\Reservation::where('restaurant_id', $r->id)->where('status', 'pending')->count() : 0,
             'waiter_calls' => fn () => ($r = app(CurrentRestaurant::class)->get()) ? \App\Models\WaiterCall::open()->where('restaurant_id', $r->id)->count() : 0,
             'restaurant' => fn () => ($r = app(CurrentRestaurant::class)->get()) ? [
                 'id' => $r->id,

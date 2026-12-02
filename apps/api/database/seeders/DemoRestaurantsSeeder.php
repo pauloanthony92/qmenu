@@ -46,6 +46,12 @@ class DemoRestaurantsSeeder extends Seeder
             'default_locale' => 'pt',
             'payment_methods' => ['mbway', 'card', 'wallet', 'waiter'],
             'tip_percentages' => [5, 10],
+            // Encomendas (pagas ao levantar) e reservas ligadas, para se poderem mostrar na demo.
+            'takeaway_enabled' => true,
+            'takeaway_payment' => 'pickup',
+            'takeaway_lead_minutes' => 20,
+            'reservations_enabled' => true,
+            'reservation_max_party' => 8,
             ...$this->image('capa.webp', 'cover'),
         ]);
         $this->resetMenu($r);

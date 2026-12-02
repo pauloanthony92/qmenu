@@ -7,16 +7,19 @@ import Minimal from '../templates/Minimal.astro';
 import NotFound from './NotFound.astro';
 import OrderApp from './order/OrderApp.vue';
 import WhatsappPrompt from './WhatsappPrompt.vue';
+import InstallPrompt from './InstallPrompt.vue';
 import { tr, ui } from '../lib/i18n';
 import { checkTable, requestHost } from '../lib/proxy';
 import { env } from '../lib/site';
 
 interface Props {
   mesa?: string | null;
+  /** Página "Encomendar para levantar". */
+  encomenda?: boolean;
 }
 
 const { site, locale } = Astro.locals;
-const { mesa = null } = Astro.props;
+const { mesa = null, encomenda = false } = Astro.props;
 const t = ui(locale);
 
 if (!site) Astro.response.status = Astro.locals.gone ? 410 : 404;
@@ -37,12 +40,16 @@ if (site && service === 'mesa' && mesa) {
   }
   else notice = `${t.invalidQrTitle}. ${t.invalidQrText}`;
 }
-const canOrder = !!site && site.ordering.enabled && (service === 'balcao' || !!table);
-if (site && service === 'mesa' && !mesa && site.ordering.enabled) notice = t.scanToOrder;
+const canOrder = encomenda
+  ? !!site?.takeaway?.enabled
+  : !!site && site.ordering.enabled && (service === 'balcao' || !!table);
+if (site && service === 'mesa' && !mesa && !encomenda && site.ordering.enabled) notice = t.scanToOrder;
+if (site && encomenda && !canOrder) notice = t.takeaway.closed;
 
-const badge = site ? (service === 'mesa' ? (table ? `${t.table} ${table.label}` : null) : t.counter) : null;
+const badge = site ? (encomenda ? t.takeaway.badge : service === 'mesa' ? (table ? `${t.table} ${table.label}` : null) : t.counter) : null;
+const mode = encomenda ? 'encomenda' : service === 'balcao' ? 'balcao' : 'mesa';
 const Template = site?.restaurant.template === 'minimal' ? Minimal : Moderno;
-const title = site ? `${site.restaurant.name} · Menu` : t.notFoundTitle;
+const title = site ? `${site.restaurant.name} · ${encomenda ? t.takeaway.title : 'Menu'}` : t.notFoundTitle;
 const description = site
   ? [tr(site.restaurant.tagline, locale), site.restaurant.address, site.menu.categories.map((c) => tr(c.name, locale)).join(', ')].filter(Boolean).join(' · ')
   : t.notFoundText;
@@ -61,22 +68,25 @@ const reverb = reverbKey
           {t.previewBanner}
         </p>
       )}
-      <Template site={site} locale={locale} badge={badge} notice={notice} canOrder={canOrder} />
+      <Template site={site} locale={locale} badge={badge} notice={notice} canOrder={canOrder} links={!table && !encomenda} ignoreClosed={encomenda} />
       {canOrder && (
         <OrderApp
           client:load
           dishes={site.menu.categories.flatMap((c) => c.dishes)}
           locale={locale}
-          mode={service === 'balcao' ? 'balcao' : 'mesa'}
+          mode={mode}
+          payOnline={!!site.takeaway?.pay_online}
+          paymentMethods={site.ordering.payment_methods}
           table={table}
           tableSessionId={tableSessionId}
           enabled={canOrder}
-          storageKey={`qmenu:${host}:${table?.label ?? 'balcao'}`}
+          storageKey={`qmenu:${host}:${encomenda ? 'encomenda' : (table?.label ?? 'balcao')}`}
           reverb={reverb}
           googleReviewUrl={site.restaurant.google_review_url}
           restaurantName={site.restaurant.name}
         />
       )}
+      {!site.preview && <InstallPrompt client:idle restaurant={site.restaurant.name} locale={locale} />}
       {table && site.restaurant.whatsapp_optin && !site.preview && (
         <WhatsappPrompt client:idle restaurant={site.restaurant.name} table={table} locale={locale} storageKey={`qmenu:wa:${host}`} />
       )}

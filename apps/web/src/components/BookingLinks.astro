@@ -1,0 +1,37 @@
+---
+// Atalhos no topo do menu: encomendar para levantar e reservar mesa (quando o restaurante os ligou).
+import type { Site } from '../lib/site';
+import { ui, type Locale } from '../lib/i18n';
+import Icon from './Icon.astro';
+
+interface Props {
+  site: Site;
+  locale: Locale;
+}
+const { site, locale } = Astro.props;
+const t = ui(locale);
+const q = Astro.url.searchParams.get('lang') ? `?lang=${locale}` : '';
+const links = [
+  site.takeaway?.enabled && { href: `/encomendar${q}`, title: t.takeaway.cta, text: t.takeaway.ctaText, icon: 'bag' as const },
+  site.reservations?.enabled && { href: `/reservar${q}`, title: t.booking.cta, text: t.booking.ctaText, icon: 'calendar' as const },
+].filter(Boolean) as { href: string; title: string; text: string; icon: 'bag' | 'calendar' }[];
+---
+
+{
+  links.length > 0 && (
+    <nav class:list={['mx-4 mt-3 grid gap-2', links.length > 1 && 'sm:grid-cols-2']} aria-label={`${t.takeaway.cta} · ${t.booking.cta}`}>
+      {links.map((l) => (
+        <a href={l.href} class="grid grid-cols-[36px_1fr_auto] items-center gap-3 rounded-lg bg-surface p-3 ring-1 ring-border ring-inset">
+          <span class="grid size-9 place-items-center rounded-full bg-accent-soft text-accent-text">
+            <Icon name={l.icon} />
+          </span>
+          <span class="grid min-w-0">
+            <b class="font-semibold">{l.title}</b>
+            <span class="text-[13px] text-muted">{l.text}</span>
+          </span>
+          <span class="text-muted" aria-hidden="true">›</span>
+        </a>
+      ))}
+    </nav>
+  )
+}

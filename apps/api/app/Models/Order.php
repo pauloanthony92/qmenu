@@ -23,6 +23,8 @@ class Order extends Model
             'service_date' => 'date',
             'placed_at' => 'datetime',
             'status_changed_at' => 'datetime',
+            'pickup_at' => 'datetime',
+            'pay_online' => 'boolean',
         ];
     }
 
@@ -49,6 +51,16 @@ class Order extends Model
     public function session(): BelongsTo
     {
         return $this->belongsTo(TableSession::class, 'table_session_id');
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
+    }
+
+    public function isTakeaway(): bool
+    {
+        return $this->kind === 'takeaway';
     }
 
     public function items(): HasMany

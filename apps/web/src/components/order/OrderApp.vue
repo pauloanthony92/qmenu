@@ -4,15 +4,20 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import type { Dish } from '../../lib/site';
 import { ALLERGENS, money, TAGS, tr, ui, type Locale } from '../../lib/i18n';
 import BillView from './BillView.vue';
+import OrderPay from './OrderPay.vue';
+import { markExperienced } from '../../lib/experience';
 
-type Status = 'pending' | 'received' | 'preparing' | 'ready' | 'served' | 'cancelled';
+type Status = 'awaiting_payment' | 'pending' | 'received' | 'preparing' | 'ready' | 'served' | 'cancelled';
 type Line = { key: string; dishId: number; optionIds: number[]; note: string; quantity: number };
-type PlacedOrder = { id: string; number: number; status: Status; rejection_reason?: string | null; total_cents: number; session_id: string | null; placed_at?: string; items: { name: Record<string, string>; quantity: number; line_total_cents: number }[] };
+type PlacedOrder = { id: string; number: number; status: Status; rejection_reason?: string | null; total_cents: number; session_id: string | null; placed_at?: string; pickup?: { at: string | null; name: string | null; pay_online: boolean; paid: boolean } | null; items: { name: Record<string, string>; quantity: number; line_total_cents: number }[] };
 
 const props = defineProps<{
   dishes: Dish[];
   locale: Locale;
-  mode: 'mesa' | 'balcao';
+  mode: 'mesa' | 'balcao' | 'encomenda';
+  /** Encomendas: pagamento online ao encomendar e métodos aceites. */
+  payOnline?: boolean;
+  paymentMethods?: string[];
   table: { label: string; token: string } | null;
   /** Conta aberta da mesa (de quem já pediu noutro telemóvel). */
   tableSessionId?: string | null;
@@ -79,7 +84,22 @@ const optionNames = (l: Line) => {
 };
 
 // ---------- Vistas
-const view = ref<'menu' | 'cart' | 'status' | 'bill'>('menu');
+const view = ref<'menu' | 'cart' | 'status' | 'bill' | 'pay'>('menu');
+const takeaway = props.mode === 'encomenda';
+
+// ---------- Encomenda: nome, telemóvel (lembrados neste telemóvel) e hora para levantar hoje
+const pickup = reactive(load('qmenu:pickup-contact', { name: '', phone: '' }) as { name: string; phone: string; at?: string });
+pickup.at = '';
+watch(() => [pickup.name, pickup.phone], () => save('qmenu:pickup-contact', { name: pickup.name, phone: pickup.phone }));
+const slots = ref<string[] | null>(null);
+const timeOf = (iso: string | null | undefined) =>
+  iso ? new Intl.DateTimeFormat('pt-PT', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Lisbon' }).format(new Date(iso)) : '';
+async function loadSlots() {
+  const res = await fetch('/api/slots').catch(() => null);
+  slots.value = res?.ok ? ((await res.json()).slots as string[]) : [];
+  if (pickup.at && !slots.value.includes(pickup.at)) pickup.at = '';
+  if (!pickup.at && slots.value.length) pickup.at = slots.value[0];
+}
 const toast = ref('');
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
 const say = (msg: string) => {
@@ -126,8 +146,14 @@ const sending = ref(false);
 const errors = ref<string[]>([]);
 async function send() {
   if (sending.value || !cart.value.length) return;
-  sending.value = true;
   errors.value = [];
+  if (takeaway) {
+    if (pickup.name.trim().length < 2) errors.value.push(t.takeaway.name + ': ' + t.takeaway.namePlaceholder.toLowerCase());
+    if (pickup.phone.replace(/\D/g, '').length < 9) errors.value.push(t.takeaway.phone + ': ' + t.takeaway.phoneHint.toLowerCase());
+    if (!pickup.at) errors.value.push(t.takeaway.time);
+    if (errors.value.length) return;
+  }
+  sending.value = true;
   try {
     const res = await fetch('/api/orders', {
       method: 'POST',
@@ -135,6 +161,7 @@ async function send() {
       body: JSON.stringify({
         table: props.table,
         locale: props.locale,
+        pickup: takeaway ? { name: pickup.name.trim(), phone: pickup.phone.trim(), at: pickup.at } : undefined,
         items: cart.value.map((l) => ({ dish_id: l.dishId, quantity: l.quantity, option_ids: l.optionIds, note: l.note || null })),
       }),
     });
@@ -142,11 +169,17 @@ async function send() {
     if (res.status === 201) {
       orders.value = [...orders.value, data as PlacedOrder];
       cart.value = [];
-      view.value = 'status';
       subscribe(data.id);
-      say(props.mode === 'mesa' ? t.sent : t.sentCounter(data.number));
+      if (takeaway && data.status === 'awaiting_payment') {
+        view.value = 'pay';
+      } else {
+        view.value = 'status';
+        if (takeaway) markExperienced();
+        say(props.mode === 'mesa' ? t.sent : takeaway ? t.takeaway.sent(data.number, timeOf(data.pickup?.at)) : t.sentCounter(data.number));
+      }
     } else if (res.status === 422 && data.errors) {
       errors.value = Object.values(data.errors as Record<string, string[]>).flat();
+      if (takeaway && data.errors['pickup.at']) loadSlots();
     } else {
       errors.value = [data.message ?? t.sendError];
     }
@@ -161,7 +194,9 @@ async function send() {
 const latest = computed(() => orders.value[orders.value.length - 1] ?? null);
 const active = computed(() => orders.value.filter((o) => o.status !== 'served' && o.status !== 'cancelled'));
 const steps = computed(() =>
-  props.mode === 'mesa'
+  takeaway
+    ? (['received', 'preparing', 'ready', 'served'] as const).map((s) => [s, s === 'ready' ? t.takeaway.ready : s === 'served' ? t.takeaway.served : t.status[s]] as const)
+    : props.mode === 'mesa'
     ? (['pending', 'received', 'preparing', 'ready', 'served'] as const).filter((s) => s !== 'pending' || orders.value.some((o) => o.status === 'pending') || latest.value?.status === 'pending').map((s) => [s, t.status[s]] as const)
     : (['received', 'preparing', 'ready'] as const).map((s) => [s, s === 'ready' ? t.status.readyCounter : t.status[s]] as const),
 );
@@ -176,6 +211,8 @@ function setStatus(id: string, status: Status, reason?: string | null) {
   if (!o) return;
   o.status = status;
   if (reason !== undefined) o.rejection_reason = reason;
+  // Primeira experiência completa: pedido servido ou levantado. A partir daqui pode convidar a instalar.
+  if (status === 'served' || (status === 'ready' && props.mode !== 'mesa')) markExperienced();
   // Recusado pelo balcão: o motivo vem na consulta do pedido.
   if (status === 'cancelled' && reason === undefined) fetchOne(id);
 }
@@ -183,6 +220,8 @@ async function fetchOne(id: string) {
   const res = await fetch(`/api/orders/${id}`).catch(() => null);
   if (res?.ok) {
     const data = (await res.json()) as PlacedOrder;
+    const o = orders.value.find((x) => x.id === id);
+    if (o && data.pickup) o.pickup = data.pickup;
     setStatus(id, data.status, data.rejection_reason ?? null);
   }
 }
@@ -226,6 +265,7 @@ onMounted(async () => {
       echo = null;
     }
   }
+  if (takeaway) loadSlots();
   refresh();
   poll = setInterval(() => active.value.length && refresh(), echo ? 60_000 : 15_000);
 });
@@ -274,6 +314,13 @@ async function callWaiter() {
     waiterSending.value = false;
     waiterConfirm.value = false;
   }
+}
+async function onPaid() {
+  const o = latest.value;
+  if (o) await fetchOne(o.id);
+  view.value = 'status';
+  markExperienced();
+  if (o) say(t.takeaway.sent(o.number, timeOf(o.pickup?.at)));
 }
 function goMenu() {
   view.value = 'menu';
@@ -348,7 +395,7 @@ watch(view, (v) => {
           </button>
           {{ t.yourOrder }}
         </h2>
-        <span class="label rounded-full bg-accent px-3 py-2 text-on-accent">{{ table ? `${t.table} ${table.label}` : t.counter }}</span>
+        <span class="label rounded-full bg-accent px-3 py-2 text-on-accent">{{ table ? `${t.table} ${table.label}` : takeaway ? t.takeaway.badge : t.counter }}</span>
       </div>
       <div class="px-4 pb-32">
         <div v-if="!cart.length" class="grid justify-items-center gap-3 px-4 py-16 text-center">
@@ -378,9 +425,27 @@ watch(view, (v) => {
             </li>
           </ul>
           <button type="button" class="py-3 font-semibold" @click="view = 'menu'">+ {{ t.addMore }}</button>
+          <fieldset v-if="takeaway" class="grid gap-4 border-t border-border pt-5">
+            <legend class="display mb-1 text-xl font-bold">{{ t.takeaway.pickupTitle }}</legend>
+            <div class="grid gap-1.5">
+              <label for="lev-hora" class="font-semibold">{{ t.takeaway.time }} · {{ t.takeaway.today }}</label>
+              <select v-if="slots?.length" id="lev-hora" v-model="pickup.at" class="min-h-12 rounded-md border-[1.5px] border-border bg-surface px-3 tnum">
+                <option v-for="s in slots" :key="s" :value="s">{{ timeOf(s) }}</option>
+              </select>
+              <p v-else-if="slots" class="rounded-md bg-accent-soft px-4 py-3 text-accent-text" role="status">{{ t.takeaway.noSlots }}</p>
+            </div>
+            <div class="grid gap-1.5">
+              <label for="lev-nome" class="font-semibold">{{ t.takeaway.name }}</label>
+              <input id="lev-nome" v-model="pickup.name" autocomplete="name" maxlength="80" :placeholder="t.takeaway.namePlaceholder" class="min-h-12 rounded-md border-[1.5px] border-border bg-surface px-3 placeholder:text-muted" />
+            </div>
+            <div class="grid gap-1.5">
+              <label for="lev-tel" class="flex flex-wrap items-baseline justify-between gap-x-3 font-semibold">{{ t.takeaway.phone }} <span class="text-[13px] font-normal text-muted">{{ t.takeaway.phoneHint }}</span></label>
+              <input id="lev-tel" v-model="pickup.phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="912 345 678" class="min-h-12 rounded-md border-[1.5px] border-border bg-surface px-3 tnum placeholder:text-muted" />
+            </div>
+          </fieldset>
           <div class="grid gap-2 py-5">
             <div class="flex justify-between text-[17px] font-semibold"><span>{{ t.total }}</span><span class="tnum">{{ fmt(cartTotal) }}</span></div>
-            <p class="text-[13px] text-muted">{{ mode === 'mesa' ? t.payLater : t.payCounter }}</p>
+            <p class="text-[13px] text-muted">{{ mode === 'mesa' ? t.payLater : takeaway ? (payOnline ? t.takeaway.payOnline : t.takeaway.payPickup) : t.payCounter }}</p>
           </div>
           <ul v-if="errors.length" class="grid gap-1 rounded-md bg-danger-soft px-4 py-3 font-medium text-danger" role="alert">
             <li v-for="e in errors" :key="e">{{ e }}</li>
@@ -388,8 +453,8 @@ watch(view, (v) => {
         </template>
       </div>
       <div v-if="cart.length" class="fixed inset-x-4 bottom-[calc(76px+env(safe-area-inset-bottom))] z-30 mx-auto max-w-[528px]">
-        <button type="button" class="w-full rounded-md bg-primary px-5 py-4 font-semibold text-on-primary shadow-lg disabled:opacity-60" :disabled="sending" @click="send">
-          {{ sending ? t.sending : `${mode === 'mesa' ? t.sendKitchen : t.sendCounter} · ${fmt(cartTotal)}` }}
+        <button type="button" data-send class="w-full rounded-md bg-primary px-5 py-4 font-semibold text-on-primary shadow-lg disabled:opacity-60" :disabled="sending || (takeaway && slots !== null && !slots.length)" @click="send">
+          {{ sending ? t.sending : `${mode === 'mesa' ? t.sendKitchen : takeaway ? (payOnline ? t.takeaway.sendPay : t.takeaway.send) : t.sendCounter} · ${fmt(cartTotal)}` }}
         </button>
       </div>
     </div>
@@ -405,23 +470,27 @@ watch(view, (v) => {
           </button>
           {{ t.orderStatus }}
         </span>
-        <span class="label rounded-full bg-accent px-3 py-2 text-on-accent">{{ table ? `${t.table} ${table.label}` : t.counter }}</span>
+        <span class="label rounded-full bg-accent px-3 py-2 text-on-accent">{{ table ? `${t.table} ${table.label}` : takeaway ? t.takeaway.badge : t.counter }}</span>
       </div>
 
-      <div v-if="mode === 'balcao'" class="mt-5 grid justify-items-center gap-1 rounded-lg bg-primary p-5 text-on-primary">
+      <div v-if="mode !== 'mesa'" class="mt-5 grid justify-items-center gap-1 rounded-lg bg-primary p-5 text-on-primary">
         <span class="label">{{ t.orderNumber }}</span>
         <span class="display tnum text-[64px] leading-none font-bold" style="font-variation-settings: 'wdth' 85">{{ latest.number }}</span>
-        <span class="label">{{ t.showAtCounter }}</span>
+        <span class="label">{{ takeaway && latest.pickup?.at ? t.takeaway.at(timeOf(latest.pickup.at)) : t.showAtCounter }}</span>
       </div>
 
       <div class="grid gap-1.5 pt-6 pb-2">
         <span class="label text-accent-text">{{ t.orderStatus }} · {{ t.live }}</span>
         <h2 id="estado-titulo" class="display text-[34px] leading-[1.05] font-bold" aria-live="polite">
-          {{ latest.status === 'cancelled' ? t.status.cancelled[0] : steps[Math.max(0, stepIndex(latest.status))][1][0] }}
+          {{ latest.status === 'cancelled' ? t.status.cancelled[0] : latest.status === 'awaiting_payment' ? t.takeaway.awaiting[0] : steps[Math.max(0, stepIndex(latest.status))][1][0] }}
         </h2>
       </div>
 
-      <ol v-if="latest.status !== 'cancelled'" class="grid py-4">
+      <div v-if="latest.status === 'awaiting_payment'" class="grid gap-3 py-4">
+        <p class="text-muted">{{ t.takeaway.awaiting[1] }}</p>
+        <button type="button" class="w-full rounded-md bg-accent px-5 py-4 font-semibold text-on-accent" @click="view = 'pay'">{{ t.bill.pay(fmt(latest.total_cents)) }}</button>
+      </div>
+      <ol v-else-if="latest.status !== 'cancelled'" class="grid py-4">
         <li v-for="([key, label], i) in steps" :key="key" class="relative grid grid-cols-[28px_1fr] gap-3 pb-5">
           <span v-if="i < steps.length - 1" class="absolute top-[30px] bottom-0.5 left-[13px] w-0.5" :class="i < stepIndex(latest.status) ? 'bg-success' : 'bg-border'"></span>
           <span
@@ -442,20 +511,22 @@ watch(view, (v) => {
       </p>
 
       <div class="grid gap-2.5 rounded-lg bg-surface p-4 ring-1 ring-border ring-inset">
-        <template v-for="o in orders" :key="o.id">
+        <template v-for="o in takeaway ? [latest] : orders" :key="o.id">
           <div v-for="(it, i) in o.items" :key="`${o.id}-${i}`" class="flex justify-between gap-3" :class="o.status === 'cancelled' && 'text-muted line-through'">
             <span>{{ it.quantity }}× {{ it.name[locale] || it.name.pt }}</span>
             <span class="tnum">{{ fmt(it.line_total_cents) }}</span>
           </div>
         </template>
         <div class="flex justify-between border-t border-border pt-2.5 font-semibold">
-          <span>{{ mode === 'mesa' ? t.tableTotal : t.toPayCounter }}</span><span class="tnum">{{ fmt(tableTotal) }}</span>
+          <span>{{ mode === 'mesa' ? t.tableTotal : takeaway ? (latest.pickup?.paid ? t.takeaway.paidOnline : t.takeaway.payAtPickup) : t.toPayCounter }}</span><span class="tnum">{{ fmt(takeaway ? latest.total_cents : tableTotal) }}</span>
         </div>
       </div>
       <button v-if="mode === 'mesa' && sessionId" type="button" class="mt-5 w-full rounded-md bg-accent px-5 py-4 font-semibold text-on-accent" @click="view = 'bill'">{{ t.bill.askBill }}</button>
       <button type="button" class="mt-3 w-full rounded-md bg-surface px-5 py-4 font-semibold ring-[1.5px] ring-border ring-inset" @click="view = 'menu'">{{ t.orderMore }}</button>
     </div>
   </section>
+
+  <OrderPay v-if="view === 'pay' && latest" :order-id="latest.id" :total-cents="latest.total_cents" :locale="locale" :methods="paymentMethods ?? []" @paid="onPaid" @close="view = 'status'" />
 
   <BillView v-if="view === 'bill' && sessionId" :session-id="sessionId" :locale="locale" :google-review-url="googleReviewUrl ?? null" :restaurant-name="restaurantName ?? ''" @close="view = orders.length ? 'status' : 'menu'" />
 

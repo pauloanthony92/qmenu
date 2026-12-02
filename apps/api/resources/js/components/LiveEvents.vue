@@ -7,11 +7,11 @@ import { useEcho } from '@laravel/echo-vue';
 import { router, usePage } from '@inertiajs/vue3';
 import { onMounted } from 'vue';
 
-type Payload = { order?: { status?: string }; call?: { table?: string }; status?: string; invoice_status?: string; id?: string };
+type Payload = { type?: string; order?: { status?: string }; call?: { table?: string }; status?: string; invoice_status?: string; id?: string };
 
 const page = usePage<SharedData>();
 const restaurantId = page.props.restaurant?.id;
-const onLive = () => page.url.startsWith('/pedidos');
+const onLive = () => ['/pedidos', '/encomendas', '/reservas'].some((p) => page.url.startsWith(p));
 const inKitchen = () => page.url.startsWith('/pedidos/cozinha');
 
 onMounted(unlockBellOnFirstGesture);
@@ -19,7 +19,7 @@ onMounted(unlockBellOnFirstGesture);
 if (restaurantId) {
     useEcho<Payload>(
         `restaurants.${restaurantId}.orders`,
-        ['.order.placed', '.order.status', '.table.closed', '.waiter.called', '.waiter.answered', '.payment.updated'],
+        ['.order.placed', '.order.status', '.table.closed', '.waiter.called', '.waiter.answered', '.payment.updated', '.reservation.changed'],
         (p) => {
             // Que sino toca. Na Cozinha só interessam os pedidos novos.
             if (p?.order) {
@@ -30,6 +30,9 @@ if (restaurantId) {
                 // O balcão aceitou: chegou à cozinha.
                 playBell('order');
                 window.dispatchEvent(new CustomEvent('qmenu:order-placed'));
+            } else if (p?.type === 'reservation') {
+                // Pedido de reserva novo (as respostas da equipa não tocam).
+                if (p.status === 'pending' && !inKitchen()) playBell('waiter');
             } else if (p?.call?.table) {
                 if (!inKitchen()) playBell('waiter');
             } else if (p?.status === 'ready') {
@@ -44,7 +47,7 @@ if (restaurantId) {
             // Atualizar: a página dos pedidos inteira; noutras páginas, só o contador de chamadas.
             if (onLive()) router.reload({ preserveUrl: true });
             else if (p?.call) router.reload({ only: ['waiter_calls'], preserveUrl: true });
-            else if (p?.order || p?.status) router.reload({ only: ['pending_orders'], preserveUrl: true });
+            else if (p?.order || p?.status) router.reload({ only: ['pending_orders', 'pending_reservations'], preserveUrl: true });
         },
     );
 }

@@ -35,6 +35,8 @@ class Restaurant extends Model
             'billing_exempt' => 'boolean',
             'whatsapp_optin' => 'boolean',
             'confirm_orders' => 'boolean',
+            'takeaway_enabled' => 'boolean',
+            'reservations_enabled' => 'boolean',
             'paid_until' => 'datetime',
             'past_due_since' => 'datetime',
             'suspended_at' => 'datetime',
@@ -96,6 +98,17 @@ class Restaurant extends Model
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
+    }
+
+    public function reservations(): HasMany
+    {
+        return $this->hasMany(Reservation::class);
+    }
+
+    /** Encomendas com pagamento online só com o Stripe ligado (ou pagamentos simulados). */
+    public function takeawayPaysOnline(): bool
+    {
+        return $this->takeaway_payment === 'online' && ($this->stripe_charges_enabled || config('qmenu.payments') === 'fake');
     }
 
     public function whatsappContacts(): HasMany

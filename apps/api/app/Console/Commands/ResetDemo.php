@@ -36,6 +36,7 @@ class ResetDemo extends Command
         $ids = Restaurant::whereIn('slug', self::SLUGS)->pluck('id');
         Payment::whereIn('restaurant_id', $ids)->delete();
         Order::whereIn('restaurant_id', $ids)->delete();
+        \App\Models\Reservation::whereIn('restaurant_id', $ids)->delete();
         TableSession::whereIn('restaurant_id', $ids)->delete();
         \App\Models\WaiterCall::whereIn('restaurant_id', $ids)->delete(); // chamadas de ensaios anteriores
 

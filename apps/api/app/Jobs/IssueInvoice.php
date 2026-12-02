@@ -39,21 +39,22 @@ class IssueInvoice implements ShouldBeUnique, ShouldQueue
 
     public function handle(InvoicingManager $invoicing): void
     {
-        $payment = Payment::with('restaurant', 'session.table')->find($this->paymentId);
+        $payment = Payment::with('restaurant', 'session.table', 'order.items')->find($this->paymentId);
         if (! $payment || $payment->status !== 'succeeded' || $payment->invoice_status === 'issued') {
             return;
         }
 
         $payment->increment('invoice_attempts');
         $restaurant = $payment->restaurant;
-        $bill = new Bill($payment->session);
 
         $result = $invoicing->for($restaurant)->issueInvoiceReceipt($restaurant, [
             'date' => $payment->paid_at->setTimezone($restaurant->timezone)->format('d/m/Y'),
             'nif' => $payment->nif,
             'email' => $payment->email,
             'reference' => 'QMenu '.$payment->public_id,
-            'lines' => $bill->invoiceLines($payment, 'Consumo mesa '.$payment->session->table->label),
+            'lines' => $payment->order
+                ? Bill::orderLines($payment->order)
+                : (new Bill($payment->session))->invoiceLines($payment, 'Consumo mesa '.$payment->session->table->label),
         ]);
 
         $payment->update([

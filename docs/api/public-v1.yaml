@@ -542,12 +542,28 @@ components:
 
     Site:
       type: object
-      required: [preview, restaurant, hours, ordering, menu, canonical_url]
+      required: [preview, restaurant, hours, ordering, takeaway, reservations, menu, canonical_url]
       properties:
         preview: { type: boolean, description: 'Pré-visualização de um site por publicar (sem pedidos)' }
         restaurant: { $ref: '#/components/schemas/Restaurant' }
         hours: { $ref: '#/components/schemas/Hours' }
         ordering: { $ref: '#/components/schemas/Ordering' }
+        takeaway:
+          type: object
+          description: Encomendas para levantar no restaurante
+          required: [enabled, pay_online, lead_minutes]
+          properties:
+            enabled: { type: boolean }
+            pay_online: { type: boolean, description: 'Paga-se online ao encomendar (senão, ao levantar)' }
+            lead_minutes: { type: integer, description: Tempo mínimo de preparação }
+        reservations:
+          type: object
+          description: Pedidos de reserva de mesa (o restaurante aceita ou recusa)
+          required: [enabled, max_party, days_ahead]
+          properties:
+            enabled: { type: boolean }
+            max_party: { type: integer }
+            days_ahead: { type: integer }
         menu:
           type: object
           required: [version, categories]

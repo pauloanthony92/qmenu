@@ -2,9 +2,13 @@
 
 namespace App\Actions;
 
+use App\Enums\OrderStatus;
+use App\Events\OrderPlaced;
+use App\Events\OrderStatusChanged;
 use App\Events\PaymentUpdated;
 use App\Events\TableClosed;
 use App\Jobs\IssueInvoice;
+use App\Models\Order;
 use App\Models\Payment;
 use App\Models\TableSession;
 use App\Support\Bill;
@@ -23,8 +27,21 @@ class SettlePayment
 
             $payment->update(['status' => 'succeeded', 'paid_at' => now(), 'invoice_status' => 'pending', 'failure_reason' => null]);
 
-            $session = TableSession::whereKey($payment->table_session_id)->lockForUpdate()->first();
-            if ($session->closed_at === null && (new Bill($session))->remainingCents() === 0) {
+            // Encomenda paga online: só agora vai para a cozinha.
+            if ($payment->order_id) {
+                $order = Order::whereKey($payment->order_id)->lockForUpdate()->first();
+                if ($order?->status === OrderStatus::AwaitingPayment) {
+                    $order->update([
+                        'status' => $order->restaurant->confirm_orders ? OrderStatus::Pending : OrderStatus::Received,
+                        'status_changed_at' => now(),
+                    ]);
+                    OrderPlaced::dispatch($order);
+                    OrderStatusChanged::dispatch($order);
+                }
+            }
+
+            $session = $payment->table_session_id ? TableSession::whereKey($payment->table_session_id)->lockForUpdate()->first() : null;
+            if ($session && $session->closed_at === null && (new Bill($session))->remainingCents() === 0) {
                 $session->update(['closed_at' => now()]);
                 TableClosed::dispatch($session);
             }

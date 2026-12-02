@@ -39,7 +39,7 @@ function move(order: LiveOrder, status: OrderStatus) {
     router.post(`/pedidos/${order.id}/estado`, { status }, { preserveScroll: true, onFinish: () => (busy.value = null) });
 }
 const isLate = (o: LiveOrder) => o.status !== 'ready' && minutesSince(o.placed_at, now.value) >= LATE_AFTER_MIN;
-const who = (o: LiveOrder) => (o.table ? `Mesa ${o.table}` : `Nº ${o.number}`);
+const who = (o: LiveOrder) => (o.pickup ? `Levantar ${o.pickup.time}` : o.table ? `Mesa ${o.table}` : `Nº ${o.number}`);
 </script>
 
 <template>

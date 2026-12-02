@@ -88,6 +88,29 @@ class PaymentController extends Controller
         return response()->json($this->present($payment->fresh()), 201);
     }
 
+    /** Pagar online uma encomenda (MB WAY ou cartão). */
+    public function order(Request $request, \App\Models\Order $order, \App\Actions\StartOrderPayment $start, PaymentGateway $gateway): JsonResponse
+    {
+        $data = $request->validate([
+            'nif' => ['nullable', 'string', 'size:9'],
+            'email' => ['nullable', 'email:rfc', 'max:120'],
+            'method' => ['required', 'string'],
+        ], [
+            'nif.size' => 'O NIF tem 9 dígitos.',
+            'email.email' => 'Escreva um email completo, por exemplo nome@exemplo.pt.',
+        ]);
+
+        ['payment' => $payment, 'client_secret' => $secret] = $start->handle($order->load('restaurant'), $data);
+
+        return response()->json([
+            'id' => $payment->public_id,
+            'amount_cents' => $payment->amount_cents,
+            'tip_cents' => 0,
+            'client_secret' => $secret,
+            'gateway' => $gateway->clientConfig($order->restaurant),
+        ], 201);
+    }
+
     public function show(Payment $payment): JsonResponse
     {
         return response()->json($this->present($payment));
@@ -126,7 +149,8 @@ class PaymentController extends Controller
                 // Faturas simuladas (modo de demonstração) não têm validade fiscal: o recibo tem de o dizer.
                 'simulated' => config('qmenu.invoicing') === 'fake',
             ],
-            'remaining_cents' => (new Bill($p->session))->remainingCents(),
+            'remaining_cents' => $p->session ? (new Bill($p->session))->remainingCents() : ($p->status === 'succeeded' ? 0 : $p->amount_cents),
+            'order_id' => $p->order?->public_id,
         ];
     }
 }

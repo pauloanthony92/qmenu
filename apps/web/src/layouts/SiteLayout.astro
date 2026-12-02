@@ -66,6 +66,15 @@ const jsonLd = {
     <meta property="og:url" content={canonical} />
     {r.cover && <meta property="og:image" content={r.cover.url} />}
     <meta name="theme-color" content={r.brand.primary} />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icon-180.png" />
+    <meta name="apple-mobile-web-app-title" content={r.name} />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <script is:inline>
+      // Guarda o pedido de instalação do browser até a página decidir mostrá-lo (só depois da primeira experiência).
+      addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__qmInstall = e; });
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

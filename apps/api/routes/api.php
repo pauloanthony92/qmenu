@@ -19,6 +19,14 @@ Route::prefix('public/v1')->middleware('throttle:public-api')->group(function ()
     Route::get('table-sessions/{session}', [OrderController::class, 'session'])->name('public.sessions.show');
     Route::get('table-sessions/{session}/bill', [PaymentController::class, 'bill'])->name('public.sessions.bill');
     Route::get('payments/{payment}', [PaymentController::class, 'show'])->name('public.payments.show');
+    Route::get('sites/{host}/slots', [\App\Http\Controllers\Api\Public\ReservationController::class, 'slots'])
+        ->where('host', '[A-Za-z0-9.\-:]+')
+        ->name('public.slots');
+    Route::get('sites/{host}/icon/{size}', \App\Http\Controllers\Api\Public\AppIconController::class)
+        ->where('host', '[A-Za-z0-9.\-:]+')
+        ->whereNumber('size')
+        ->name('public.icon');
+    Route::get('reservations/{reservation}', [\App\Http\Controllers\Api\Public\ReservationController::class, 'show'])->name('public.reservations.show');
     Route::post('payments/{payment}/simulate', [PaymentController::class, 'simulate'])->name('public.payments.simulate');
 });
 
@@ -28,6 +36,11 @@ Route::prefix('public/v1')->middleware('throttle:public-orders')->group(function
         ->where('host', '[A-Za-z0-9.\-:]+')
         ->name('public.orders.store');
     Route::post('table-sessions/{session}/payments', [PaymentController::class, 'store'])->name('public.payments.store');
+    Route::post('orders/{order}/payments', [PaymentController::class, 'order'])->name('public.orders.payments');
+    Route::post('sites/{host}/reservations', [\App\Http\Controllers\Api\Public\ReservationController::class, 'store'])
+        ->where('host', '[A-Za-z0-9.\-:]+')
+        ->name('public.reservations.store');
+    Route::post('reservations/{reservation}/cancel', [\App\Http\Controllers\Api\Public\ReservationController::class, 'cancel'])->name('public.reservations.cancel');
     Route::post('table-sessions/{session}/outside', [PaymentController::class, 'outside'])->name('public.payments.outside');
 });
 

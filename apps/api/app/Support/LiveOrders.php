@@ -120,6 +120,11 @@ class LiveOrders
             'number' => $o->number,
             'status' => $o->status->value,
             'table' => $o->table?->label,
+            // Encomenda para levantar: hora e nome de quem vem buscar.
+            'pickup' => $o->kind === 'takeaway' ? [
+                'time' => $o->pickup_at?->setTimezone($o->restaurant?->timezone ?: 'Europe/Lisbon')->format('H:i'),
+                'name' => $o->customer_name,
+            ] : null,
             'total_cents' => $o->total_cents,
             'placed_at' => $o->placed_at->toIso8601String(),
             'status_changed_at' => $o->status_changed_at->toIso8601String(),

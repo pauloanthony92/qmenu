@@ -110,6 +110,21 @@ class Bill
         return $lines;
     }
 
+    /** Linhas da fatura de uma encomenda paga online (cada prato com o IVA da sua categoria). */
+    public static function orderLines(\App\Models\Order $order): array
+    {
+        $vat = Dish::whereIn('dishes.id', $order->items->pluck('dish_id')->filter()->unique())
+            ->join('categories', 'categories.id', '=', 'dishes.category_id')
+            ->pluck('categories.vat_rate', 'dishes.id');
+
+        return $order->items->map(fn ($i) => [
+            'name' => $i->name['pt'],
+            'gross_cents' => $i->unit_price_cents,
+            'vat_rate' => (int) ($vat[$i->dish_id] ?? 13),
+            'quantity' => $i->quantity,
+        ])->values()->all();
+    }
+
     private function vatByDish(): array
     {
         $dishIds = $this->session->orders->flatMap->items->pluck('dish_id')->filter()->unique();

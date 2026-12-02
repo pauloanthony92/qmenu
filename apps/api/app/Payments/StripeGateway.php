@@ -62,7 +62,9 @@ class StripeGateway implements PaymentGateway
             'currency' => 'eur',
             // MB WAY por API tem o seu próprio tipo; cartão cobre também Apple Pay e Google Pay.
             'payment_method_types' => [$payment->method === 'mbway' ? 'mb_way' : 'card'],
-            'description' => "{$restaurant->name} · mesa {$payment->session->table->label}",
+            'description' => $payment->order_id
+                ? "{$restaurant->name} · encomenda nº {$payment->order->number}"
+                : "{$restaurant->name} · mesa {$payment->session->table->label}",
             'metadata' => [
                 'qmenu_payment_id' => $payment->public_id,
                 'qmenu_restaurant_id' => (string) $restaurant->id,

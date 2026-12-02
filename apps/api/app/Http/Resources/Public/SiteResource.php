@@ -56,6 +56,17 @@ class SiteResource extends JsonResource
                 'tip_percentages' => array_values($r->tip_percentages),
                 'split' => ['equal' => $r->split_equal, 'items' => $r->split_items],
             ],
+            // Encomendas para levantar e reservas de mesa (ligadas pelo restaurante).
+            'takeaway' => [
+                'enabled' => ! $preview && $r->takeaway_enabled && $r->acceptsOrders(),
+                'pay_online' => $r->takeawayPaysOnline(),
+                'lead_minutes' => (int) $r->takeaway_lead_minutes,
+            ],
+            'reservations' => [
+                'enabled' => ! $preview && $r->reservations_enabled && $r->acceptsOrders(),
+                'max_party' => (int) $r->reservation_max_party,
+                'days_ahead' => \App\Support\Slots::RESERVATION_DAYS_AHEAD,
+            ],
             'menu' => [
                 'version' => $r->menu_version,
                 'categories' => $r->categories

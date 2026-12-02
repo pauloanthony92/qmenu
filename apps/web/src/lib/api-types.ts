@@ -482,6 +482,20 @@ export interface components {
             restaurant: components["schemas"]["Restaurant"];
             hours: components["schemas"]["Hours"];
             ordering: components["schemas"]["Ordering"];
+            /** @description Encomendas para levantar no restaurante */
+            takeaway: {
+                enabled: boolean;
+                /** @description Paga-se online ao encomendar (senão, ao levantar) */
+                pay_online: boolean;
+                /** @description Tempo mínimo de preparação */
+                lead_minutes: number;
+            };
+            /** @description Pedidos de reserva de mesa (o restaurante aceita ou recusa) */
+            reservations: {
+                enabled: boolean;
+                max_party: number;
+                days_ahead: number;
+            };
             menu: {
                 /** @description Sobe a cada alteração; serve de chave de cache */
                 version: number;

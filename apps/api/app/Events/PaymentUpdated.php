@@ -26,10 +26,11 @@ class PaymentUpdated implements ShouldBroadcast
     {
         $session = $this->payment->session;
 
-        return [
-            new Channel('table-sessions.'.$session->public_id),
+        return array_values(array_filter([
+            // Encomendas pagas online não têm conta de mesa: o cliente acompanha pelo pedido.
+            $session ? new Channel('table-sessions.'.$session->public_id) : null,
             new PrivateChannel('restaurants.'.$this->payment->restaurant_id.'.orders'),
-        ];
+        ]));
     }
 
     public function broadcastAs(): string

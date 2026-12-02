@@ -70,6 +70,15 @@ Route::middleware(['auth', 'restaurant'])->prefix('pedidos')->name('orders.')->g
     Route::post('chamadas/{call}/atendido', [LiveOrdersController::class, 'answerCall'])->whereNumber('call')->name('answer-call');
 });
 
+Route::middleware(['auth', 'restaurant'])->group(function () {
+    Route::get('encomendas', [\App\Http\Controllers\Panel\BookingsController::class, 'takeaway'])->name('takeaway.index');
+    Route::put('encomendas', [\App\Http\Controllers\Panel\BookingsController::class, 'updateTakeaway'])->name('takeaway.update');
+    Route::get('reservas', [\App\Http\Controllers\Panel\BookingsController::class, 'reservations'])->name('reservations.index');
+    Route::put('reservas', [\App\Http\Controllers\Panel\BookingsController::class, 'updateReservations'])->name('reservations.update');
+    Route::post('reservas/{reservation}/aceitar', [\App\Http\Controllers\Panel\BookingsController::class, 'accept'])->name('reservations.accept');
+    Route::post('reservas/{reservation}/recusar', [\App\Http\Controllers\Panel\BookingsController::class, 'decline'])->name('reservations.decline');
+});
+
 Route::middleware(['auth', 'restaurant'])->prefix('menu')->name('menu.')->group(function () {
     Route::get('/', [MenuController::class, 'index'])->name('index');
     Route::post('pratos', [MenuController::class, 'store'])->name('dishes.store');

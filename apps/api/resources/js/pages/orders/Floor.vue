@@ -228,7 +228,7 @@ function closeTable(t: FloorTable) {
                         </h2>
                         <p v-if="!ready.length" class="text-[13px] text-muted-foreground">Nada à espera de ser servido.</p>
                         <div v-for="o in ready" :key="o.id" class="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 border-t border-border pt-3 first-of-type:border-t-0 first-of-type:pt-0">
-                            <b>{{ o.table ? `Mesa ${o.table}` : `Nº ${o.number}` }} · {{ count(o) }} {{ count(o) === 1 ? 'item' : 'itens' }}</b>
+                            <b>{{ o.pickup ? `Encomenda ${o.pickup.name ?? ''} (${o.pickup.time})` : o.table ? `Mesa ${o.table}` : `Nº ${o.number}` }} · {{ count(o) }} {{ count(o) === 1 ? 'item' : 'itens' }}</b>
                             <button
                                 type="button"
                                 class="row-span-2 rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-60"

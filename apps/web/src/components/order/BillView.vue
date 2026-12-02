@@ -3,6 +3,7 @@
 // O valor é sempre calculado pelo Laravel; aqui só se mostra e se escolhe.
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { money, tr, ui, type Locale } from '../../lib/i18n';
+import { markExperienced } from '../../lib/experience';
 
 type Unit = { key: string; name: Record<string, string>; price_cents: number; paid: boolean; reserved: boolean };
 type Bill = {
@@ -202,6 +203,7 @@ async function refresh() {
   payment.value = p;
   if (p.status === 'succeeded') {
     phase.value = 'done';
+    markExperienced();
     // Continua a perguntar até a fatura sair (ou falhar).
     if (p.invoice.status === 'issued' || p.invoice.status === 'failed') clearInterval(poll);
   } else if (p.status === 'failed' || p.status === 'cancelled') {

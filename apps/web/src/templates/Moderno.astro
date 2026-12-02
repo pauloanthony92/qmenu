@@ -8,6 +8,7 @@ import DishDialog from '../components/DishDialog.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import Icon from '../components/Icon.astro';
 import SocialRow from '../components/SocialRow.astro';
+import BookingLinks from '../components/BookingLinks.astro';
 
 interface Props {
   site: Site;
@@ -17,11 +18,15 @@ interface Props {
   notice?: string | null;
   /** Com pedidos ativos, os cartões mostram o botão de adicionar. */
   canOrder?: boolean;
+  /** Atalhos para encomendar e reservar (fora da mesa e fora da página de encomenda). */
+  links?: boolean;
+  /** Página de encomenda: pode encomendar-se com o restaurante ainda fechado. */
+  ignoreClosed?: boolean;
 }
-const { site, locale, badge, canOrder = false } = Astro.props;
+const { site, locale, badge, canOrder = false, links = false, ignoreClosed = false } = Astro.props;
 const r = site.restaurant;
 const t = ui(locale);
-const notice = closedNotice(site, locale) ?? Astro.props.notice ?? null;
+const notice = (ignoreClosed ? null : closedNotice(site, locale)) ?? Astro.props.notice ?? null;
 ---
 
 <header>
@@ -42,6 +47,8 @@ const notice = closedNotice(site, locale) ?? Astro.props.notice ?? null;
     )
   }
 </header>
+
+{links && <BookingLinks site={site} locale={locale} />}
 
 <CategoryTabs categories={site.menu.categories} locale={locale} variant="pill" />
 

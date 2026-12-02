@@ -1,0 +1,118 @@
+---
+// Estado de uma reserva: pedida, confirmada, recusada ou cancelada. O cliente pode cancelar aqui.
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import BookingShell from '../../components/BookingShell.astro';
+import NotFound from '../../components/NotFound.astro';
+import InstallPrompt from '../../components/InstallPrompt.vue';
+import { ui } from '../../lib/i18n';
+import { API_URL } from '../../lib/site';
+import { forward } from '../../lib/proxy';
+
+type Reservation = {
+  id: string;
+  status: 'pending' | 'confirmed' | 'declined' | 'cancelled';
+  name: string;
+  party_size: number;
+  date: string;
+  time: string;
+  note: string | null;
+  decline_reason: string | null;
+  can_cancel: boolean;
+  restaurant: { name: string; phone: string | null };
+};
+
+const { site, locale } = Astro.locals;
+const t = ui(locale);
+const id = Astro.params.id ?? '';
+const valid = /^[0-9A-Za-z]{26}$/.test(id);
+const q = Astro.url.searchParams.get('lang') ? `?lang=${locale}` : '';
+
+if (site && valid && Astro.request.method === 'POST') {
+  await forward(`/api/public/v1/reservations/${id}/cancel`, Astro.request, Astro.clientAddress, { method: 'POST', body: '{}' });
+  return Astro.redirect(`/reserva/${id}${q}`, 303);
+}
+
+let r: Reservation | null = null;
+if (site && valid) {
+  const res = await fetch(`${API_URL}/api/public/v1/reservations/${id}`, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(5000) }).catch(() => null);
+  r = res?.ok ? ((await res.json()) as Reservation) : null;
+}
+if (!site || !r) Astro.response.status = 404;
+Astro.response.headers.set('Cache-Control', 'no-store');
+
+const when = r
+  ? `${new Intl.DateTimeFormat(locale === 'pt' ? 'pt-PT' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${r.date}T12:00:00Z`))}, ${r.time}`
+  : '';
+const state = r ? t.booking[r.status] : null;
+const tone = r?.status === 'confirmed' ? 'bg-success-soft text-success' : r?.status === 'pending' ? 'bg-accent-soft text-accent-text' : 'bg-danger-soft text-danger';
+const pending = r?.status === 'pending';
+const ask = t.booking.cancelConfirm;
+---
+
+{
+  site && r && state ? (
+    <SiteLayout site={site} locale={locale} title={`${site.restaurant.name} · ${state[0]}`} description={t.booking.ctaText} noindex>
+      <BookingShell site={site} locale={locale} title={state[0]}>
+        <p class:list={['rounded-md px-4 py-3 font-medium', tone]} role="status" aria-live="polite">
+          {state[1]}
+          {r.status === 'declined' && r.decline_reason && <span class="mt-1 block">{t.booking.reason(r.decline_reason)}</span>}
+        </p>
+
+        <dl class="grid gap-3 rounded-lg bg-surface p-4 ring-1 ring-border ring-inset">
+          <div class="grid gap-0.5">
+            <dt class="label text-muted">{t.booking.when}</dt>
+            <dd class="display text-[22px] leading-tight font-bold first-letter:uppercase">{when}</dd>
+          </div>
+          <div class="grid gap-0.5">
+            <dt class="label text-muted">{t.booking.who}</dt>
+            <dd class="font-semibold">
+              {r.name} · {t.booking.peopleN(r.party_size)}
+            </dd>
+          </div>
+          {r.note && (
+            <div class="grid gap-0.5">
+              <dt class="label text-muted">{t.booking.note}</dt>
+              <dd>{r.note}</dd>
+            </div>
+          )}
+        </dl>
+
+        {pending && <p class="text-[13px] text-muted">{t.booking.live}</p>}
+
+        {r.can_cancel && (
+          <form method="post" data-cancel-form>
+            <button type="submit" class="min-h-12 w-full rounded-md px-5 font-semibold text-danger ring-[1.5px] ring-danger ring-inset">
+              {t.booking.cancel}
+            </button>
+          </form>
+        )}
+        {(r.status === 'declined' || r.status === 'cancelled') && (
+          <a href={`/reservar${q}`} class="grid min-h-12 place-items-center rounded-md bg-primary px-5 font-semibold text-on-primary">
+            {t.booking.again}
+          </a>
+        )}
+        {r.restaurant.phone && (
+          <a href={`tel:${r.restaurant.phone}`} class="grid min-h-12 place-items-center rounded-md bg-surface px-5 font-semibold ring-[1.5px] ring-border ring-inset">
+            {t.takeaway.callUs}
+          </a>
+        )}
+      </BookingShell>
+      {!site.preview && <InstallPrompt client:idle restaurant={site.restaurant.name} locale={locale} />}
+      <script is:inline define:vars={{ pending, ask }}>
+        // À espera de resposta: recarrega a cada 20 segundos. Cancelar pede confirmação.
+        if (pending) setTimeout(() => location.reload(), 20000);
+        document.querySelector('[data-cancel-form]')?.addEventListener('submit', (e) => {
+          if (!confirm(ask)) e.preventDefault();
+        });
+      </script>
+    </SiteLayout>
+  ) : site ? (
+    <SiteLayout site={site} locale={locale} title={site.restaurant.name} description="" noindex>
+      <BookingShell site={site} locale={locale} title={t.booking.title}>
+        <p class="text-muted">{t.notFoundText}</p>
+      </BookingShell>
+    </SiteLayout>
+  ) : (
+    <NotFound locale={locale} gone={Astro.locals.gone} />
+  )
+}
