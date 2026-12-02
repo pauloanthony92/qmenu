@@ -1,0 +1,61 @@
+---
+// Tablet com o painel da QMenu (vista Sala), desenhado em HTML: não é uma captura.
+const tables = [
+  { label: '1', state: 'free' },
+  { label: '2', state: 'busy', total: '38,50 €', info: '3 itens · há 12 min' },
+  { label: '3', state: 'free' },
+  { label: '4', state: 'ready', total: '24,00 €', info: 'Pronto a servir' },
+  { label: '5', state: 'busy', total: '61,20 €', info: '6 itens · há 4 min' },
+  { label: '6', state: 'free' },
+  { label: '7', state: 'new', total: '24,50 €', info: 'Pedido novo' },
+  { label: '8', state: 'free' },
+  { label: '9', state: 'busy', total: '17,80 €', info: '2 itens · há 21 min' },
+  { label: '10', state: 'free' },
+  { label: '11', state: 'free' },
+  { label: '12', state: 'busy', total: '44,00 €', info: '5 itens · há 9 min' },
+];
+const ring: Record<string, string> = {
+  free: 'border-[#dddddd]',
+  busy: 'border-[#173F35] border-2',
+  ready: 'border-[#2F6B48] border-2 bg-[#EEF6F1]',
+  new: 'border-[#D97736] border-2 bg-[#FBF0E6]',
+};
+const nav = ['Sala', 'Cozinha', 'Encomendas', 'Reservas', 'Menu'];
+---
+
+<div class="rounded-[26px] bg-[#1c1c1c] p-[10px] shadow-[0_30px_60px_rgba(0,0,0,0.22)]" aria-hidden="true">
+  <div class="grid aspect-[4/3] grid-cols-[18%_1fr] sm:grid-cols-[22%_1fr] overflow-hidden rounded-[16px] bg-white text-[#222222]">
+    <aside class="flex flex-col gap-1 bg-[#173F35] p-2 text-[8px] text-white/80 sm:p-3 sm:text-[10px]">
+      <img src="/landing/qmenu-logo-branco.svg" alt="" width="70" height="17" class="mb-2 h-[11px] w-auto self-start sm:h-[15px]" />
+      {nav.map((n, i) => <span class:list={['truncate rounded-[6px] px-1.5 py-1 sm:px-2 sm:py-1.5', i === 0 && 'bg-white/15 font-semibold text-white']}>{n}</span>)}
+    </aside>
+    <div class="flex min-w-0 flex-col gap-2 p-2.5 sm:gap-2.5 sm:p-3.5">
+      <div class="flex items-baseline justify-between">
+        <span class="text-[15px] font-semibold">Sala</span>
+        <span class="text-[10px] text-[#6a6a6a]">Hoje · 386,40 €</span>
+      </div>
+      <div class="grid grid-cols-3 gap-1.5 sm:grid-cols-4 sm:gap-2">
+        {
+          tables.map((t) => (
+            <div class:list={['grid min-h-[44px] content-between rounded-[8px] border p-1.5 sm:min-h-[58px] sm:p-2', ring[t.state], Number(t.label) > 9 && 'hidden sm:grid']}>
+              <span class="text-[11px] font-semibold">Mesa {t.label}</span>
+              {t.total ? (
+                <span class="grid">
+                  <span class="text-[10px] font-semibold">{t.total}</span>
+                  <span class="truncate text-[8px] text-[#6a6a6a]">{t.info}</span>
+                </span>
+              ) : (
+                <span class="text-[9px] text-[#929292]">Livre</span>
+              )}
+            </div>
+          ))
+        }
+      </div>
+      <div data-hero-pop style="--d:900ms" class="mt-auto flex items-center gap-2 rounded-[8px] bg-[#FBF0E6] px-2.5 py-2 text-[10px] mr-[40%]">
+        <span class="size-2 rounded-full bg-[#D97736]"></span>
+        <span class="font-semibold whitespace-nowrap">Novo pedido · Mesa 7</span>
+        <span class="truncate text-[#6a6a6a]">Bacalhau à Brás, Arroz de pato</span>
+      </div>
+    </div>
+  </div>
+</div>
