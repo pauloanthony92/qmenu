@@ -11,6 +11,31 @@ interface Props {
 const { title, description } = Astro.props;
 const canonical = new URL(Astro.url.pathname, `https://${Astro.locals.landingHost ?? 'qmenu.pt'}`).toString();
 const og = new URL('/landing/og.png', canonical).toString();
+const origin = new URL(canonical).origin;
+// Dados estruturados: a QMenu como empresa e como produto, com o preço.
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${origin}/#org`,
+      name: 'QMenu',
+      url: `${origin}/`,
+      logo: `${origin}/landing/qmenu-logo.svg`,
+      email: 'ajuda@qmenu.pt',
+      areaServed: 'PT',
+    },
+    {
+      '@type': 'SoftwareApplication',
+      name: 'QMenu',
+      applicationCategory: 'BusinessApplication',
+      operatingSystem: 'Web',
+      description: 'Menu digital, pedidos à mesa, encomendas, reservas e pagamento para restaurantes em Portugal.',
+      publisher: { '@id': `${origin}/#org` },
+      offers: { '@type': 'Offer', price: '19.00', priceCurrency: 'EUR', description: 'Por restaurante, por mês, mais IVA. 14 dias grátis.' },
+    },
+  ],
+};
 ---
 
 <!doctype html>
@@ -38,6 +63,8 @@ const og = new URL('/landing/og.png', canonical).toString();
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+    <link rel="sitemap" href="/sitemap.xml" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
   <body class="bg-white font-['Inter',system-ui,sans-serif] text-[#222222] antialiased">

@@ -1,20 +1,26 @@
 ---
+import r420 from '../../assets/landing/restaurante-420.webp';
+import r840 from '../../assets/landing/restaurante-840.webp';
+import b420 from '../../assets/landing/bacalhau-420.webp';
+import b840 from '../../assets/landing/bacalhau-840.webp';
+import p420 from '../../assets/landing/polvo-420.webp';
+import p840 from '../../assets/landing/polvo-840.webp';
 // Como funciona: três cartões com fotografia, como uma grelha de anúncios.
 const steps = [
   {
-    img: '/landing/restaurante.webp',
+    img: [r420.src, r840.src],
     alt: 'Mesas de um restaurante',
     title: 'O cliente lê o QR code',
     text: 'Cada mesa tem o seu código. Abre o menu no telemóvel, sem instalar nada.',
   },
   {
-    img: '/landing/bacalhau.webp',
+    img: [b420.src, b840.src],
     alt: 'Bacalhau à Brás',
     title: 'Pede à mesa',
     text: 'Escolhe os pratos com fotos e preços. O pedido chega à sala e à cozinha no momento.',
   },
   {
-    img: '/landing/polvo.webp',
+    img: [p420.src, p840.src],
     alt: 'Polvo à lagareiro',
     title: 'Paga sem pedir a conta',
     text: 'MB WAY ou cartão, direto no telemóvel. A fatura sai pelo seu programa certificado.',
@@ -29,7 +35,7 @@ const steps = [
       steps.map((s, i) => (
         <li data-reveal style={`--i:${i + 1}`} class="lp-zoom grid gap-3">
           <div class="relative overflow-hidden rounded-[14px]">
-            <img src={s.img} alt={s.alt} width="400" height="400" loading="lazy" class="block aspect-[4/3] w-full rounded-[14px] object-cover" />
+            <img src={s.img[0]} srcset={`${s.img[0]} 420w, ${s.img[1]} 840w`} sizes="(min-width: 1024px) 400px, (min-width: 640px) 46vw, 92vw" alt={s.alt} width="420" height="315" loading="lazy" decoding="async" class="block aspect-[4/3] w-full rounded-[14px] object-cover" />
             <span class="lp-lift absolute top-3 left-3 rounded-full bg-white px-3 py-1 text-[11px] font-semibold">Passo {i + 1}</span>
           </div>
           <div class="grid gap-1">

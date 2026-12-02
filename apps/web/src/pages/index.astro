@@ -23,8 +23,13 @@ if (landing && Astro.request.method === 'POST') {
   message = result.message ?? (Object.keys(errors).length ? 'Corrija os campos assinalados.' : undefined);
   Astro.response.status = 422;
 }
-if (landing) Astro.response.headers.set('Cache-Control', 'no-store');
 const sent = Astro.url.searchParams.get('enviado') === '1';
+// A página pública é igual para todos: a Cloudflare pode guardá-la 10 minutos (o browser revalida sempre).
+// Envios do formulário e a confirmação "enviado" nunca ficam guardados.
+if (landing) {
+  const cacheable = (Astro.request.method === 'GET' || Astro.request.method === 'HEAD') && !sent && Astro.url.search === '';
+  Astro.response.headers.set('Cache-Control', cacheable ? 'public, max-age=0, s-maxage=600, stale-while-revalidate=86400' : 'no-store');
+}
 ---
 
 {
