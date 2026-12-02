@@ -32,7 +32,9 @@ async function load() {
   }
   bill.value = await res.json();
   if (!bill.value!.split.items && form.mode === 'items') form.mode = 'all';
-  if (!bill.value!.methods.includes(form.method as never)) form.method = bill.value!.methods[0] ?? 'waiter';
+  // Sem pagamentos online (ex.: Stripe por ligar), só resta pagar ao empregado.
+  if (!bill.value!.online) bill.value!.methods = [];
+  if (form.method !== 'waiter' && !bill.value!.methods.includes(form.method as never)) form.method = bill.value!.methods[0] ?? 'waiter';
 }
 
 // ---------- Formulário
@@ -54,6 +56,7 @@ const base = computed(() => {
   return x.available_cents;
 });
 const tipCents = computed(() => {
+  if (form.method === 'waiter') return 0; // ao empregado, a gorjeta é dada à mesa
   if (form.tip === 'other') {
     const v = parseFloat(form.tipOther.replace(',', '.'));
     return Number.isFinite(v) && v > 0 ? Math.min(Math.round(v * 100), base.value) : 0;
@@ -270,7 +273,7 @@ onBeforeUnmount(() => {
         </div>
 
         <p v-if="!bill.remaining_cents" class="mt-5 rounded-md bg-success-soft px-4 py-3 text-success" role="status">{{ b.paidAll }}</p>
-        <p v-else-if="!bill.online" class="mt-5 rounded-md bg-accent-soft px-4 py-3" role="status">{{ b.offline }}</p>
+        <p v-else-if="!bill.online && !bill.waiter" class="mt-5 rounded-md bg-accent-soft px-4 py-3" role="status">{{ b.offline }}</p>
 
         <template v-else>
           <div v-if="bill.split.equal || bill.split.items" class="grid gap-3 border-b border-border py-5">
@@ -302,7 +305,7 @@ onBeforeUnmount(() => {
             <p v-if="errors.mode" class="text-[13px] font-medium text-danger">{{ errors.mode }}</p>
           </div>
 
-          <div v-if="bill.tip_percentages.length" class="grid gap-3 border-b border-border py-5">
+          <div v-if="bill.tip_percentages.length && form.method !== 'waiter'" class="grid gap-3 border-b border-border py-5">
             <h3 class="flex justify-between font-semibold">{{ b.tip }} <span class="label text-muted">{{ t.optional }}</span></h3>
             <div class="grid grid-cols-4 gap-2" role="group" :aria-label="b.tip">
               <button type="button" class="rounded-md bg-surface px-1 py-3 font-semibold ring-1 ring-border ring-inset aria-pressed:ring-2 aria-pressed:ring-primary" :aria-pressed="form.tip === 0" @click="form.tip = 0">{{ b.tipNone }}</button>
@@ -316,7 +319,7 @@ onBeforeUnmount(() => {
             <p class="text-[13px] text-muted">{{ b.tipNote }}</p>
           </div>
 
-          <div class="grid gap-3 border-b border-border py-5">
+          <div v-if="form.method !== 'waiter'" class="grid gap-3 border-b border-border py-5">
             <h3 class="flex justify-between font-semibold">{{ b.invoice }} <span class="label text-muted">{{ t.optional }}</span></h3>
             <div class="grid gap-1.5">
               <label for="nif" class="flex justify-between gap-2 font-semibold">{{ b.nif }} <small class="font-normal text-muted">{{ b.nifHint }}</small></label>
@@ -351,7 +354,7 @@ onBeforeUnmount(() => {
 
           <div class="grid gap-2 py-2">
             <div class="flex justify-between"><span>{{ b.value }}</span><span class="tnum">{{ fmt(base) }}</span></div>
-            <div class="flex justify-between"><span>{{ b.tip }}</span><span class="tnum">{{ fmt(tipCents) }}</span></div>
+            <div v-if="form.method !== 'waiter'" class="flex justify-between"><span>{{ b.tip }}</span><span class="tnum">{{ fmt(tipCents) }}</span></div>
             <div class="flex justify-between text-xl font-bold"><span>{{ b.toPay }}</span><span class="tnum">{{ fmt(base + tipCents) }}</span></div>
           </div>
           <p v-if="errors.general || errors.session" class="mt-3 rounded-md bg-danger-soft px-4 py-3 font-medium text-danger" role="alert">{{ errors.general || errors.session }}</p>
