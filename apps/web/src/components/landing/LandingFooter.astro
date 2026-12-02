@@ -1,8 +1,6 @@
 ---
-// Rodapé verde: o que é a QMenu, atalhos, contacto e entrada dos clientes; faixa legal por baixo.
-import { env } from '../../lib/site';
+// Rodapé verde: o que é a QMenu, atalhos, contacto; faixa legal por baixo.
 
-const app = env('QMENU_APP_URL', 'https://app.qmenu.pt');
 const link = 'inline-flex min-h-11 items-center text-white/85 no-underline underline-offset-4 hover:text-white hover:underline md:min-h-0';
 const heading = 'm-0 text-base font-semibold text-white';
 ---
@@ -24,7 +22,6 @@ const heading = 'm-0 text-base font-semibold text-white';
       <h2 id="rodape-contacto" class={heading}>Contacto</h2>
       <a href="mailto:ajuda@qmenu.pt" class={link}>ajuda@qmenu.pt</a>
       <a href="/privacidade" class={link}>Privacidade</a>
-      <a href={app} class={link}>Entrar (clientes)</a>
     </nav>
   </div>
   <div class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-10">
