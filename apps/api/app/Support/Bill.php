@@ -48,7 +48,7 @@ class Bill
         $this->totalCents = (int) $this->units->sum('price_cents');
         $this->paidCents = (int) $session->payments->where('status', 'succeeded')->sum('amount_cents');
 
-        $pending = $session->payments->where('status', 'pending')->where('created_at', '>=', now()->subMinutes(10));
+        $pending = $session->payments->filter(fn ($p) => ($p->status === 'pending' && $p->created_at >= now()->subMinutes(10)) || $p->status === 'awaiting_staff');
         $this->reservedCents = (int) $pending->sum('amount_cents');
         $this->reservedKeys = $pending->pluck('units')->flatten()->filter()->flip()->map(fn () => true)->all();
     }

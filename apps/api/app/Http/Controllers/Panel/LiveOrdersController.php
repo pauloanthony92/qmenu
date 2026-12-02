@@ -149,4 +149,28 @@ class LiveOrdersController extends Controller
 
         return back()->with('success', "Mesa {$session->table->label}: pagamento de {$amount} € registado.".($settled ? ' Conta paga.' : ''));
     }
+
+    /** O cliente pagou ao empregado: a Sala confirma que recebeu. */
+    public function outsideReceived(Request $request, \App\Models\Payment $payment, \App\Actions\ConfirmOutsidePayment $confirm): RedirectResponse
+    {
+        $this->outsideRequest($payment);
+        $settled = $confirm->received($payment, $request->user());
+        $table = $payment->session?->table?->label;
+
+        return back()->with('success', "Mesa {$table}: pagamento confirmado.".($settled ? ' Conta paga.' : ''));
+    }
+
+    public function outsideNotReceived(Request $request, \App\Models\Payment $payment, \App\Actions\ConfirmOutsidePayment $confirm): RedirectResponse
+    {
+        $this->outsideRequest($payment);
+        $confirm->notReceived($payment, $request->user());
+
+        return back()->with('success', 'O cliente vai ver que o pagamento não foi confirmado.');
+    }
+
+    private function outsideRequest(\App\Models\Payment $payment): void
+    {
+        abort_unless($payment->restaurant_id === $this->current->get()->id, 404);
+        abort_if($this->current->role()?->value === 'kitchen', 403, 'A cozinha não confirma pagamentos.');
+    }
 }

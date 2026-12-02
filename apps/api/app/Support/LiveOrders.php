@@ -83,9 +83,15 @@ class LiveOrders
             ->map(fn ($c) => ['id' => $c->id, 'table' => $c->table?->label, 'created_at' => $c->created_at->toIso8601String()])
             ->values();
 
+        // Clientes que avisaram pela app que vão pagar ao empregado (à espera de confirmação).
+        $paymentRequests = \App\Models\Payment::with('session.table')->where('restaurant_id', $restaurant->id)->where('status', 'awaiting_staff')->oldest()->get()
+            ->map(fn ($p) => ['id' => $p->public_id, 'table' => $p->session?->table?->label, 'method' => $p->method, 'amount_cents' => $p->amount_cents, 'created_at' => $p->created_at->toIso8601String()])
+            ->values();
+
         return [
             'service' => $restaurant->service_mode->value,
             'calls' => $calls,
+            'payment_requests' => $paymentRequests,
             'tables' => $tables->values(),
             'ready' => $ready->map(fn (Order $o) => $this->order($o))->values(),
             'kpis' => [

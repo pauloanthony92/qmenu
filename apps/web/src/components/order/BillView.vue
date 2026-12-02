@@ -10,7 +10,7 @@ type Bill = {
   units: Unit[]; split: { equal: boolean; items: boolean }; tip_percentages: number[]; methods: ('mbway' | 'card' | 'wallet')[]; waiter: boolean; online: boolean;
 };
 type PaymentState = {
-  id: string; status: 'pending' | 'succeeded' | 'failed' | 'cancelled'; method: 'mbway' | 'card' | 'wallet'; amount_cents: number; tip_cents: number;
+  id: string; status: 'pending' | 'awaiting_staff' | 'succeeded' | 'failed' | 'cancelled'; method: 'mbway' | 'card' | 'wallet' | 'cash' | 'terminal'; amount_cents: number; tip_cents: number;
   failure_reason: string | null; nif: string | null; paid_at: string | null; remaining_cents: number;
   invoice: { status: 'not_requested' | 'pending' | 'issued' | 'failed'; number: string | null; atcud: string | null; url: string | null; simulated?: boolean };
 };
@@ -76,10 +76,43 @@ const cardBox = ref<HTMLElement | null>(null);
 let stripe: { confirmPayment: (o: unknown) => Promise<{ error?: { message?: string } }> } | null = null;
 let elements: unknown = null;
 
+// Pagar ao empregado (dinheiro ou terminal): avisa a sala e espera que confirme.
+const outside = ref<'cash' | 'terminal'>('cash');
+const isOutside = (m: string) => m === 'cash' || m === 'terminal';
+async function startOutside() {
+  if (form.mode === 'items' && !base.value) {
+    errors.value.units = b.chooseItem;
+    return;
+  }
+  busy.value = true;
+  try {
+    const res = await fetch(`/api/sessions/${props.sessionId}/outside`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ mode: form.mode, parts: form.mode === 'equal' ? form.parts : undefined, units: form.mode === 'items' ? form.units : undefined, method: outside.value }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.status !== 201) {
+      errors.value = data.errors ? Object.fromEntries(Object.entries(data.errors as Record<string, string[]>).map(([k, v]) => [k, v[0]])) : { general: data.message ?? b.error };
+      await load();
+      return;
+    }
+    payment.value = data as PaymentState;
+    phase.value = 'waiting';
+    deadline.value = Number.POSITIVE_INFINITY; // espera o tempo que o empregado precisar
+    clearInterval(poll);
+    poll = setInterval(refresh, 3000);
+  } catch {
+    errors.value = { general: b.error };
+  } finally {
+    busy.value = false;
+  }
+}
+
 async function start() {
   errors.value = {};
   if (form.method === 'waiter') {
-    failure.value = b.waiterOk;
+    await startOutside();
     return;
   }
   if (form.nif && !nifOk(form.nif)) errors.value.nif = b.nifInvalid;
@@ -306,6 +339,16 @@ onBeforeUnmount(() => {
             <p v-if="errors.method" class="text-[13px] font-medium text-danger">{{ errors.method }}</p>
           </fieldset>
 
+          <fieldset v-if="form.method === 'waiter'" class="grid gap-2 pb-5" data-outside>
+            <legend class="mb-3 font-semibold">{{ b.outsideHow }}</legend>
+            <div class="grid grid-cols-2 gap-2">
+              <label v-for="m in ['cash', 'terminal'] as const" :key="m" class="grid cursor-pointer grid-cols-[22px_1fr] items-center gap-3 rounded-md bg-surface px-4 py-3.5 ring-1 ring-border ring-inset has-[:checked]:ring-2 has-[:checked]:ring-primary">
+                <input v-model="outside" type="radio" name="fora" :value="m" class="size-5 accent-[var(--qm-primary)]" />
+                <b>{{ methodName(m) }}</b>
+              </label>
+            </div>
+          </fieldset>
+
           <div class="grid gap-2 py-2">
             <div class="flex justify-between"><span>{{ b.value }}</span><span class="tnum">{{ fmt(base) }}</span></div>
             <div class="flex justify-between"><span>{{ b.tip }}</span><span class="tnum">{{ fmt(tipCents) }}</span></div>
@@ -316,7 +359,7 @@ onBeforeUnmount(() => {
 
           <div class="fixed inset-x-4 bottom-[calc(76px+env(safe-area-inset-bottom))] z-30 mx-auto max-w-[528px]">
             <button type="button" class="w-full rounded-md bg-accent px-5 py-4 font-semibold text-on-accent shadow-lg disabled:opacity-50" :disabled="busy || (form.method !== 'waiter' && base <= 0)" @click="start">
-              {{ form.method === 'waiter' ? b.methods.waiter[0] : b.pay(fmt(base + tipCents)) }}
+              {{ form.method === 'waiter' ? b.payWaiter(fmt(base)) : b.pay(fmt(base + tipCents)) }}
             </button>
           </div>
         </template>
@@ -334,9 +377,10 @@ onBeforeUnmount(() => {
       <!-- À espera da confirmação -->
       <div v-if="phase === 'waiting' && payment" class="grid justify-items-center gap-3 py-12 text-center">
         <span class="label text-accent-text">{{ methodName(payment.method) }}</span>
-        <h3 class="display text-[30px] leading-tight font-bold text-balance">{{ payment.method === 'mbway' ? b.waitTitle : b.waitCard }}</h3>
+        <h3 class="display text-[30px] leading-tight font-bold text-balance">{{ isOutside(payment.method) ? b.waitStaff : payment.method === 'mbway' ? b.waitTitle : b.waitCard }}</h3>
+        <p v-if="isOutside(payment.method)" class="text-muted" data-waiting-staff>{{ b.waitStaffText(fmt(payment.amount_cents), methodName(payment.method)) }}</p>
         <span v-if="payment.method === 'mbway'" class="display tnum text-[56px] leading-none font-bold" style="font-variation-settings: 'wdth' 85">{{ clockText }}</span>
-        <p class="text-[13px] text-muted">{{ b.waitText(fmt(payment.amount_cents + payment.tip_cents)) }}</p>
+        <p v-if="!isOutside(payment.method)" class="text-[13px] text-muted">{{ b.waitText(fmt(payment.amount_cents + payment.tip_cents)) }}</p>
         <div v-if="gateway?.provider === 'fake'" class="mt-4 grid w-full gap-2">
           <button type="button" class="rounded-md border border-dashed border-border p-2.5 font-mono text-xs text-muted" @click="simulate('succeeded')">{{ b.simulateOk }}</button>
           <button type="button" class="rounded-md border border-dashed border-border p-2.5 font-mono text-xs text-muted" @click="simulate('failed')">{{ b.simulateFail }}</button>
@@ -383,7 +427,7 @@ onBeforeUnmount(() => {
           <div class="flex justify-between gap-3"><span class="text-[13px] text-muted">{{ b.totalVat }}</span><span class="font-mono text-[13px]">{{ fmt(payment.amount_cents) }}</span></div>
           <div v-if="payment.tip_cents" class="flex justify-between gap-3"><span class="text-[13px] text-muted">{{ b.tip }}</span><span class="font-mono text-[13px]">{{ fmt(payment.tip_cents) }}</span></div>
           <p class="text-[13px] text-muted">
-            {{ payment.invoice.status === 'issued' ? (payment.invoice.simulated ? b.simulatedInvoice : b.issuedBy) : payment.invoice.status === 'failed' ? b.issueFailed : b.issuing }}
+            {{ isOutside(payment.method) ? b.invoiceFromRestaurant : payment.invoice.status === 'issued' ? (payment.invoice.simulated ? b.simulatedInvoice : b.issuedBy) : payment.invoice.status === 'failed' ? b.issueFailed : b.issuing }}
           </p>
           <a v-if="payment.invoice.url" :href="payment.invoice.url" target="_blank" rel="noopener" class="font-semibold underline">{{ b.openInvoice }}</a>
         </div>

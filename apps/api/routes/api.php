@@ -28,6 +28,7 @@ Route::prefix('public/v1')->middleware('throttle:public-orders')->group(function
         ->where('host', '[A-Za-z0-9.\-:]+')
         ->name('public.orders.store');
     Route::post('table-sessions/{session}/payments', [PaymentController::class, 'store'])->name('public.payments.store');
+    Route::post('table-sessions/{session}/outside', [PaymentController::class, 'outside'])->name('public.payments.outside');
 });
 
 // Avisos do Stripe (contas ligadas). Assinatura verificada no controlador.

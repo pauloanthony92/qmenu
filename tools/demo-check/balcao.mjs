@@ -128,14 +128,32 @@ await step('Recusar com motivo: o cliente vê o motivo', async () => {
   await until(async () => (await text(c2)).includes('não pôde aceitar o pedido: Prato esgotado'), 'o cliente não vê o motivo da recusa');
 });
 
-await step('Pago fora da app: a Sala regista o pagamento em dinheiro e a mesa fica livre', async () => {
+await step('O cliente avisa que paga em dinheiro e a Sala confirma "Recebido"', async () => {
+  shot = c1;
+  await c1.evaluate(() => localStorage.clear());
+  await c1.click('[data-nav="conta"]');
+  await c1.waitForSelector('#conta-titulo', { timeout: 10_000 });
+  await until(() => c1.evaluate(() => [...document.querySelectorAll('input[name=metodo]')].some((i) => i.value === 'waiter')), 'a conta não mostra "Pagar ao empregado"');
+  await c1.evaluate(() => [...document.querySelectorAll('input[name=metodo]')].find((i) => i.value === 'waiter')?.click());
+  await c1.waitForSelector('[data-outside]');
+  await c1.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.innerText.startsWith('Avisar que vou pagar'))?.click());
+  await until(async () => (await text(c1)).includes('À espera do empregado'), 'o cliente não ficou "À espera do empregado"');
   shot = panel;
   await panel.goto(`${PANEL}/pedidos/sala`, { waitUntil: 'networkidle0' });
-  const card = () => panel.evaluateHandle(() => [...document.querySelectorAll('article')].find((a) => a.innerText.startsWith('Mesa 7')));
+  await until(async () => /Mesa 7\s*vai pagar/.test(await text(panel)), 'a Sala não mostra "Mesa 7 vai pagar"');
+  await panel.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.innerText.trim() === 'Recebido')?.click());
+  shot = c1;
+  await until(async () => (await text(c1)).includes('Pagamento feito'), 'o cliente não viu "Pagamento feito"');
+});
+
+await step('Pago fora da app: a Sala regista o pagamento em dinheiro e a mesa fica livre (mesa 5)', async () => {
+  shot = panel;
+  await panel.goto(`${PANEL}/pedidos/sala`, { waitUntil: 'networkidle0' });
+  const card = () => panel.evaluateHandle(() => [...document.querySelectorAll('article')].find((a) => a.innerText.startsWith('Mesa 5')));
   await panel.evaluate((el) => [...el.querySelectorAll('button')].find((b) => b.innerText.trim() === 'Pago fora da app')?.click(), await card());
   await panel.waitForSelector('#pago-fora-titulo');
   await panel.evaluate(() => [...document.querySelectorAll('button[type=submit]')].find((b) => b.innerText.trim() === 'Registar')?.click());
-  await until(() => panel.evaluate(() => /Mesa 7\s*Livre/i.test([...document.querySelectorAll('article')].find((a) => a.innerText.startsWith('Mesa 7'))?.innerText ?? '')), 'a mesa 7 não ficou livre');
+  await until(() => panel.evaluate(() => /Mesa 5\s*Livre/i.test([...document.querySelectorAll('article')].find((a) => a.innerText.startsWith('Mesa 5'))?.innerText ?? '')), 'a mesa 5 não ficou livre');
   if (tinker("echo App\\Models\\Payment::where('split_mode','outside')->where('method','cash')->count();") !== '1') throw new Error('o pagamento não ficou registado');
 });
 

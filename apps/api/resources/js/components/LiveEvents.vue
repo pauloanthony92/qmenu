@@ -34,6 +34,9 @@ if (restaurantId) {
                 if (!inKitchen()) playBell('waiter');
             } else if (p?.status === 'ready') {
                 if (!inKitchen()) playBell('ready');
+            } else if (p?.status === 'awaiting_staff') {
+                // O cliente vai pagar ao empregado: a sala tem de ir à mesa.
+                if (!inKitchen()) playBell('waiter');
             } else if (p?.status === 'succeeded' && p?.invoice_status === 'pending') {
                 if (!inKitchen()) playBell('paid');
             }

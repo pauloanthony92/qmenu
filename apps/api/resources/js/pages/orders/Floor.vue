@@ -10,6 +10,7 @@ import { ref } from 'vue';
 defineProps<{
     service: 'mesa' | 'balcao';
     calls: { id: number; table: string; created_at: string }[];
+    payment_requests: { id: string; table: string; method: 'cash' | 'terminal'; amount_cents: number; created_at: string }[];
     tables: FloorTable[];
     ready: LiveOrder[];
     kpis: { open_tables: number; total_tables: number; in_kitchen: number; open_cents: number; sales_today_cents: number };
@@ -67,6 +68,14 @@ function submitPay() {
     );
 }
 
+// O cliente avisou pela app que vai pagar ao empregado: confirmar que recebeu (ou não).
+const answeringPayment = ref<string | null>(null);
+const HOW = { cash: 'em dinheiro', terminal: 'no terminal' } as const;
+function paymentAnswer(id: string, received: boolean) {
+    answeringPayment.value = id;
+    router.post(`/pedidos/pagamentos/${id}/${received ? 'recebido' : 'nao-recebido'}`, {}, { preserveScroll: true, onFinish: () => (answeringPayment.value = null) });
+}
+
 const busy = ref<string | null>(null);
 function serve(o: LiveOrder) {
     busy.value = o.id;
@@ -92,6 +101,34 @@ function closeTable(t: FloorTable) {
         <div class="flex flex-col gap-6 p-4 md:p-6">
             <FirstStepsCard />
             <LiveHeader current="sala" />
+
+            <section v-if="payment_requests.length" class="grid gap-2" aria-labelledby="pagamentos-titulo" aria-live="polite">
+                <h2 id="pagamentos-titulo" class="sr-only">Clientes a pagar ao empregado</h2>
+                <div
+                    v-for="r in payment_requests"
+                    :key="r.id"
+                    class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-qm-success-soft px-4 py-3 ring-1 ring-inset ring-qm-success"
+                    role="alert"
+                >
+                    <span class="font-semibold text-qm-success">
+                        <b class="font-display text-lg">Mesa {{ r.table }}</b> vai pagar {{ money(r.amount_cents) }} {{ HOW[r.method] }}
+                        <span class="font-normal">· {{ since(r.created_at, now) }}</span>
+                    </span>
+                    <span class="flex gap-2">
+                        <button
+                            type="button"
+                            class="min-h-11 rounded-md bg-primary px-4 font-semibold text-primary-foreground disabled:opacity-60"
+                            :disabled="answeringPayment === r.id"
+                            @click="paymentAnswer(r.id, true)"
+                        >
+                            Recebido
+                        </button>
+                        <button type="button" class="min-h-11 rounded-md px-3 font-semibold ring-1 ring-inset ring-border" :disabled="answeringPayment === r.id" @click="paymentAnswer(r.id, false)">
+                            Não recebido
+                        </button>
+                    </span>
+                </div>
+            </section>
 
             <section v-if="calls.length" class="grid gap-2" aria-labelledby="chamadas-titulo" aria-live="polite">
                 <h2 id="chamadas-titulo" class="sr-only">Chamadas dos clientes</h2>

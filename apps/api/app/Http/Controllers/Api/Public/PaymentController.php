@@ -72,6 +72,22 @@ class PaymentController extends Controller
         ], 201);
     }
 
+    /** "Vou pagar ao empregado": dinheiro ou terminal; a Sala confirma. */
+    public function outside(Request $request, TableSession $session, \App\Actions\RequestOutsidePayment $request_): JsonResponse
+    {
+        $data = $request->validate([
+            'mode' => ['required', Rule::in(['all', 'equal', 'items'])],
+            'parts' => ['required_if:mode,equal', 'integer', 'min:2', 'max:20'],
+            'units' => ['required_if:mode,items', 'array', 'max:200'],
+            'units.*' => ['string', 'max:40'],
+            'method' => ['required', 'string'],
+        ], ['units.required_if' => 'Escolha pelo menos um item.']);
+
+        $payment = $request_->handle($session->load('restaurant', 'table'), $data);
+
+        return response()->json($this->present($payment->fresh()), 201);
+    }
+
     public function show(Payment $payment): JsonResponse
     {
         return response()->json($this->present($payment));
