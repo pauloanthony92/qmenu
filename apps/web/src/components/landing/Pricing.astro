@@ -1,36 +1,40 @@
 ---
-// Preço: 19 € + IVA por mês.
+// Preço: lista do que inclui à esquerda e um cartão de "reserva" à direita com o valor e a ação.
 const included = [
   'Menu digital com o seu endereço próprio',
   'QR code para cada mesa',
   'Pedidos em tempo real para a sala e a cozinha',
   'Pagamento à mesa com MB WAY e cartão',
+  'Encomendas para levantar e reservas de mesa',
   'Faturação certificada com o InvoiceXpress',
 ];
 ---
 
-<section id="preco" class="mx-auto max-w-[1200px] scroll-mt-4 px-4 pb-[72px] pt-6 sm:px-6">
-  <div class="grid items-center gap-10 rounded-3xl bg-[#FAF4EA] p-7 md:grid-cols-2 md:p-14">
-    <div class="flex flex-col gap-3">
-      <span class="text-[13px] font-bold uppercase tracking-[0.06em] text-[#A9531C]">Preço</span>
-      <h2 class="landing-display m-0 text-[clamp(30px,3.6vw,44px)] font-bold leading-[1.08] text-[#173F35]">Um preço simples, por restaurante.</h2>
-      <p class="m-0 flex items-baseline gap-2.5 pt-2">
-        <span class="landing-display text-[72px] font-extrabold leading-none text-[#173F35]">19 €</span>
-        <span class="text-[17px] text-[#5E5A52]">+ IVA / mês</span>
-      </p>
-      <p class="m-0 text-base text-[#5E5A52]">14 dias grátis depois de ativarmos a sua conta. Sem cartão para começar.</p>
+<section id="preco" class="border-t border-[#ebebeb]">
+  <div class="mx-auto grid max-w-[1080px] scroll-mt-24 items-start gap-10 px-4 py-16 sm:px-6 md:grid-cols-[1fr_380px] lg:gap-16">
+    <div class="grid gap-6">
+      <h2 class="landing-display m-0 text-[clamp(26px,3vw,34px)] font-semibold leading-[1.15]">Um preço simples, por restaurante.</h2>
+      <ul class="m-0 grid list-none gap-0 p-0">
+        {
+          included.map((t) => (
+            <li class="flex items-start gap-4 border-b border-[#ebebeb] py-4 text-base">
+              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#173F35" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mt-0.5 flex-none">
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+              {t}
+            </li>
+          ))
+        }
+      </ul>
     </div>
-    <ul class="m-0 flex list-none flex-col gap-3.5 p-0 text-base">
-      {
-        included.map((t) => (
-          <li class="flex items-start gap-3">
-            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2F6B48" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="flex-none">
-              <path d="M20 6 9 17l-5-5" />
-            </svg>
-            {t}
-          </li>
-        ))
-      }
-    </ul>
+
+    <aside class="lp-lift grid gap-5 rounded-[14px] border border-[#dddddd] bg-white p-6 md:sticky md:top-28" aria-label="Preço">
+      <p class="m-0 flex items-baseline gap-2">
+        <span class="text-[64px] font-bold leading-[1.1] tracking-[-1px]">19 €</span>
+        <span class="text-base text-[#6a6a6a]">+ IVA / mês</span>
+      </p>
+      <a href="#pedir" class="inline-flex min-h-12 items-center justify-center rounded-[8px] bg-[#173F35] px-6 text-base font-medium text-white no-underline hover:bg-[#0F2C25]">Pedir apresentação</a>
+      <p class="m-0 text-center text-sm text-[#6a6a6a]">14 dias grátis depois de ativarmos a sua conta. Sem cartão para começar.</p>
+    </aside>
   </div>
 </section>

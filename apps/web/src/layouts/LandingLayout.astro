@@ -1,5 +1,7 @@
 ---
 // Moldura da página pública da QMenu (qmenu.pt): sem JavaScript, fontes da marca, partilhas.
+// Linguagem visual: fundo branco, tinta quase preta, linhas finas, cantos redondos e uma só sombra;
+// a fotografia dá o peso e o verde da QMenu é a única cor de ação.
 import '../styles/global.css';
 
 interface Props {
@@ -25,7 +27,7 @@ const og = new URL('/landing/og.png', canonical).toString();
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#173F35" />
+    <meta name="theme-color" content="#FFFFFF" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="QMenu" />
     <meta property="og:locale" content="pt_PT" />
@@ -35,20 +37,24 @@ const og = new URL('/landing/og.png', canonical).toString();
     <meta property="og:image" content={og} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap"
-    />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
   </head>
-  <body class="bg-[#F5EBDA] font-['Inter',system-ui,sans-serif] text-[#24231F] antialiased">
+  <body class="bg-white font-['Inter',system-ui,sans-serif] text-[#222222] antialiased">
     <slot />
   </body>
 </html>
 
 <style is:global>
+  /* Títulos: a mesma família, pesos moderados e espaçamento ligeiramente apertado. */
   .landing-display {
-    font-family: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.02em;
+  }
+  /* A única elevação da página: cartões em destaque, menus flutuantes, telemóvel. */
+  .lp-lift {
+    box-shadow:
+      rgba(0, 0, 0, 0.02) 0 0 0 1px,
+      rgba(0, 0, 0, 0.04) 0 2px 6px 0,
+      rgba(0, 0, 0, 0.1) 0 4px 8px 0;
   }
   html {
     scroll-behavior: smooth;

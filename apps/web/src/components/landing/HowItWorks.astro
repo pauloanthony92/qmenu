@@ -1,39 +1,41 @@
 ---
-// Como funciona: três passos.
+// Como funciona: três cartões com fotografia, como uma grelha de anúncios.
 const steps = [
   {
+    img: '/landing/restaurante.webp',
+    alt: 'Mesas de um restaurante',
     title: 'O cliente lê o QR code',
     text: 'Cada mesa tem o seu código. Abre o menu no telemóvel, sem instalar nada.',
-    icon: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/>',
   },
   {
+    img: '/landing/bacalhau.webp',
+    alt: 'Bacalhau à Brás',
     title: 'Pede à mesa',
     text: 'Escolhe os pratos com fotos e preços. O pedido chega à sala e à cozinha no momento.',
-    icon: '<path d="M3 11h18"/><path d="M5 11a7 7 0 0 1 14 0"/><path d="M12 4V3"/><path d="M4 15h16l-1 4H5z"/>',
   },
   {
+    img: '/landing/polvo.webp',
+    alt: 'Polvo à lagareiro',
     title: 'Paga sem pedir a conta',
     text: 'MB WAY ou cartão, direto no telemóvel. A fatura sai pelo seu programa certificado.',
-    icon: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/>',
   },
 ];
 ---
 
-<section id="como-funciona" class="mx-auto max-w-[1200px] scroll-mt-4 px-4 pb-10 pt-24 sm:px-6">
-  <div class="flex max-w-[640px] flex-col gap-3">
-    <span class="text-[13px] font-bold uppercase tracking-[0.06em] text-[#A9531C]">Como funciona</span>
-    <h2 class="landing-display m-0 text-[clamp(30px,3.6vw,44px)] font-bold leading-[1.08] text-[#173F35]">Do QR code à cozinha, sem esperar pelo empregado.</h2>
-  </div>
-  <ol class="m-0 mt-10 grid list-none gap-5 p-0 md:grid-cols-3">
+<section id="como-funciona" class="mx-auto max-w-[1280px] scroll-mt-24 px-4 pt-20 pb-16 sm:px-6 lg:px-10">
+  <h2 class="landing-display m-0 max-w-[22ch] text-[clamp(26px,3vw,34px)] font-semibold leading-[1.15]">Do QR code à cozinha, sem esperar pelo empregado.</h2>
+  <ol class="m-0 mt-8 grid list-none gap-x-4 gap-y-8 p-0 sm:grid-cols-2 lg:grid-cols-3">
     {
       steps.map((s, i) => (
-        <li class="flex flex-col gap-3.5 rounded-[18px] bg-[#FAF4EA] p-7">
-          <span class="flex items-center gap-3">
-            <span class="grid h-10 w-10 place-items-center rounded-xl bg-[#173F35] font-bold text-[#F5EBDA]">{i + 1}</span>
-            <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#173F35" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" set:html={s.icon} />
-          </span>
-          <h3 class="m-0 text-xl font-bold">{s.title}</h3>
-          <p class="m-0 text-base leading-relaxed text-[#5E5A52]">{s.text}</p>
+        <li class="grid gap-3">
+          <div class="relative">
+            <img src={s.img} alt={s.alt} width="400" height="400" loading="lazy" class="block aspect-[4/3] w-full rounded-[14px] object-cover" />
+            <span class="lp-lift absolute top-3 left-3 rounded-full bg-white px-3 py-1 text-[11px] font-semibold">Passo {i + 1}</span>
+          </div>
+          <div class="grid gap-1">
+            <h3 class="m-0 text-base font-semibold">{s.title}</h3>
+            <p class="m-0 text-sm leading-[1.43] text-[#6a6a6a]">{s.text}</p>
+          </div>
         </li>
       ))
     }

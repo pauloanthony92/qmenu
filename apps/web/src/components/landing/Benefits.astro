@@ -1,5 +1,5 @@
 ---
-// Vantagens: quatro cartões verdes.
+// Vantagens: cartões brancos com linha fina e ícone num círculo cinzento.
 const items = [
   {
     title: 'Menu sempre certo',
@@ -24,20 +24,21 @@ const items = [
 ];
 ---
 
-<section id="vantagens" class="mx-auto max-w-[1200px] scroll-mt-4 px-4 py-[72px] sm:px-6">
-  <div class="flex max-w-[640px] flex-col gap-3">
-    <span class="text-[13px] font-bold uppercase tracking-[0.06em] text-[#A9531C]">Vantagens</span>
-    <h2 class="landing-display m-0 text-[clamp(30px,3.6vw,44px)] font-bold leading-[1.08] text-[#173F35]">Feito para o dia a dia de um restaurante.</h2>
-  </div>
-  <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-    {
-      items.map((b) => (
-        <article class="flex flex-col gap-3 rounded-[18px] bg-[#173F35] p-7 text-[#F5EBDA]">
-          <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#E9A06F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" set:html={b.icon} />
-          <h3 class="m-0 text-[19px] font-bold">{b.title}</h3>
-          <p class="m-0 text-[15px] leading-relaxed text-[#E3D8C5]">{b.text}</p>
-        </article>
-      ))
-    }
+<section id="vantagens" class="border-t border-[#ebebeb]">
+  <div class="mx-auto max-w-[1280px] scroll-mt-24 px-4 py-16 sm:px-6 lg:px-10">
+    <h2 class="landing-display m-0 text-[clamp(26px,3vw,34px)] font-semibold leading-[1.15]">Feito para o dia a dia de um restaurante.</h2>
+    <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        items.map((b) => (
+          <article class="grid content-start gap-3 rounded-[14px] border border-[#dddddd] p-6">
+            <span class="grid size-11 place-items-center rounded-full bg-[#f2f2f2]">
+              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#173F35" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" set:html={b.icon} />
+            </span>
+            <h3 class="m-0 text-base font-semibold">{b.title}</h3>
+            <p class="m-0 text-sm leading-[1.43] text-[#6a6a6a]">{b.text}</p>
+          </article>
+        ))
+      }
+    </div>
   </div>
 </section>

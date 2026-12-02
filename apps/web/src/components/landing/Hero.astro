@@ -1,34 +1,66 @@
 ---
-// Topo + destaque (fundo verde).
+// Topo: barra branca com linha fina, título em tinta, barra "QR · Pedido · Conta" em pílula
+// e fotografia grande do restaurante com o telemóvel por cima.
 import PhoneMockup from './PhoneMockup.astro';
+import { env } from '../../lib/site';
+
+const app = env('QMENU_APP_URL', 'https://app.qmenu.pt');
+const segments = [
+  { label: 'Mesa', value: 'Lê o QR code' },
+  { label: 'Pedido', value: 'Chega à cozinha' },
+  { label: 'Conta', value: 'Paga no telemóvel' },
+];
 ---
 
-<section class="bg-[#173F35] text-[#F5EBDA]">
-  <header class="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-4 px-4 py-5 sm:px-6">
+<header class="sticky top-0 z-30 border-b border-[#dddddd] bg-white">
+  <div class="mx-auto flex h-20 max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
     <a href="/" aria-label="QMenu, início" class="flex items-center">
-      <img src="/landing/qmenu-logo-branco.svg" alt="QMenu" width="122" height="30" class="block h-[30px] w-auto" />
+      <img src="/landing/qmenu-logo.svg" alt="QMenu" width="122" height="30" class="block h-[30px] w-auto" />
     </a>
-    <nav aria-label="Principal" class="flex flex-wrap items-center gap-x-7 gap-y-2 text-[15px] font-medium">
-      <a href="#como-funciona" class="hidden text-[#F5EBDA] no-underline hover:underline md:inline">Como funciona</a>
-      <a href="#vantagens" class="hidden text-[#F5EBDA] no-underline hover:underline md:inline">Vantagens</a>
-      <a href="#preco" class="hidden text-[#F5EBDA] no-underline hover:underline md:inline">Preço</a>
-      <a href="#pedir" class="inline-flex min-h-11 items-center rounded-[10px] bg-[#D97736] px-[18px] font-bold text-[#24231F] no-underline hover:bg-[#E08A50]">Pedir apresentação</a>
+    <nav aria-label="Principal" class="hidden items-center gap-8 text-base font-semibold md:flex">
+      <a href="#como-funciona" class="py-2 text-[#222222] no-underline hover:underline hover:underline-offset-8">Como funciona</a>
+      <a href="#vantagens" class="py-2 text-[#222222] no-underline hover:underline hover:underline-offset-8">Vantagens</a>
+      <a href="#preco" class="py-2 text-[#222222] no-underline hover:underline hover:underline-offset-8">Preço</a>
     </nav>
-  </header>
-
-  <div class="mx-auto grid max-w-[1200px] items-center gap-14 px-4 pb-24 pt-10 sm:px-6 md:pt-14 lg:grid-cols-[1.1fr_1fr]">
-    <div class="flex flex-col gap-6">
-      <span class="self-start rounded-full bg-[#F5EBDA]/12 px-3 py-1.5 text-[13px] font-semibold uppercase tracking-[0.04em]">Para restaurantes em Portugal</span>
-      <h1 class="landing-display m-0 text-[clamp(38px,5.4vw,68px)] font-extrabold leading-[1.02]">O menu, o pedido e a conta. Tudo a partir da mesa.</h1>
-      <p class="m-0 max-w-[34em] text-[19px] leading-relaxed text-[#E3D8C5]">
-        O cliente lê o QR code, escolhe, pede e paga no telemóvel. A cozinha recebe o pedido na hora e a sua equipa fica livre para servir.
-      </p>
-      <div class="flex flex-wrap gap-3 pt-2">
-        <a href="#pedir" class="inline-flex min-h-[52px] items-center rounded-xl bg-[#D97736] px-6 text-[17px] font-bold text-[#24231F] no-underline hover:bg-[#E08A50]">Pedir apresentação</a>
-        <a href="#como-funciona" class="inline-flex min-h-[52px] items-center rounded-xl border-[1.5px] border-[#F5EBDA]/45 px-6 text-[17px] font-semibold text-[#F5EBDA] no-underline hover:bg-[#F5EBDA]/10">Ver como funciona</a>
-      </div>
-      <p class="m-0 text-sm text-[#CFC3AE]">Acesso só depois de uma apresentação curta, para ver se faz sentido para o seu negócio.</p>
+    <div class="flex items-center gap-2">
+      <a href={app} class="hidden min-h-11 items-center rounded-full px-4 text-sm font-semibold text-[#222222] no-underline hover:bg-[#f7f7f7] sm:inline-flex">Entrar</a>
+      <a href="#pedir" class="inline-flex min-h-11 items-center rounded-full bg-[#173F35] px-5 text-sm font-semibold text-white no-underline hover:bg-[#0F2C25]">Pedir apresentação</a>
     </div>
-    <PhoneMockup />
+  </div>
+</header>
+
+<section class="mx-auto grid max-w-[1280px] items-center gap-12 px-4 pt-12 pb-16 sm:px-6 lg:grid-cols-[1fr_1.05fr] lg:gap-16 lg:px-10 lg:pt-16 lg:pb-24">
+  <div class="flex flex-col gap-6">
+    <p class="m-0 text-sm font-medium text-[#6a6a6a]">Para restaurantes em Portugal</p>
+    <h1 class="landing-display m-0 text-[clamp(36px,4.6vw,56px)] font-semibold leading-[1.08]">O menu, o pedido e a conta. Tudo a partir da mesa.</h1>
+    <p class="m-0 max-w-[34em] text-lg leading-relaxed text-[#3f3f3f]">
+      O cliente lê o QR code, escolhe, pede e paga no telemóvel. A cozinha recebe o pedido na hora e a sua equipa fica livre para servir.
+    </p>
+
+    <!-- Barra em pílula: os três momentos, com o botão redondo de ação no fim -->
+    <a href="#pedir" class="lp-lift mt-2 flex items-center rounded-full border border-[#dddddd] bg-white p-2 pl-2 text-[#222222] no-underline sm:max-w-[560px]" aria-label="Pedir apresentação">
+      <span class="grid flex-1 grid-cols-3">
+        {
+          segments.map((s, i) => (
+            <span class:list={['grid min-w-0 gap-0.5 px-3 py-1.5 sm:px-5', i > 0 && 'border-l border-[#dddddd]']}>
+              <span class="text-sm font-semibold sm:text-xs">{s.label}</span>
+              <span class="hidden truncate text-sm text-[#6a6a6a] sm:block">{s.value}</span>
+            </span>
+          ))
+        }
+      </span>
+      <span class="grid size-12 flex-none place-items-center rounded-full bg-[#173F35] text-white" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+      </span>
+    </a>
+
+    <p class="m-0 text-sm text-[#6a6a6a]">Acesso só depois de uma apresentação curta, para ver se faz sentido para o seu negócio.</p>
+  </div>
+
+  <div class="relative mb-40 sm:mb-0">
+    <img src="/landing/restaurante.webp" alt="Sala de um restaurante com as mesas postas" width="720" height="560" class="block aspect-[4/3.4] w-full rounded-[14px] object-cover lg:aspect-[4/4.2]" fetchpriority="high" />
+    <div class="absolute inset-x-0 -bottom-36 flex justify-center sm:-bottom-8 sm:justify-end sm:pr-8">
+      <PhoneMockup />
+    </div>
   </div>
 </section>

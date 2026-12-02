@@ -11,21 +11,21 @@ if (!landing) Astro.response.status = 404;
 {
   landing ? (
     <LandingLayout title="Privacidade · QMenu" description="Como a QMenu trata os dados do formulário Pedir apresentação.">
-      <header class="bg-[#173F35]">
+      <header class="border-b border-[#dddddd] bg-white">
         <div class="mx-auto max-w-[1200px] px-4 py-5 sm:px-6">
-          <a href="/" aria-label="QMenu, início"><img src="/landing/qmenu-logo-branco.svg" alt="QMenu" width="122" height="30" class="block h-[30px] w-auto" /></a>
+          <a href="/" aria-label="QMenu, início"><img src="/landing/qmenu-logo.svg" alt="QMenu" width="122" height="30" class="block h-[30px] w-auto" /></a>
         </div>
       </header>
-      <main class="mx-auto flex max-w-[720px] flex-col gap-5 px-4 py-16 text-[17px] leading-relaxed sm:px-6">
-        <h1 class="landing-display m-0 text-[40px] font-bold leading-tight text-[#173F35]">Privacidade</h1>
+      <main class="mx-auto flex max-w-[720px] flex-col gap-5 px-4 py-16 text-base leading-relaxed text-[#3f3f3f] sm:px-6">
+        <h1 class="landing-display m-0 text-[34px] font-semibold leading-tight">Privacidade</h1>
         <p class="m-0">Esta página explica o que acontece aos dados que nos envia no formulário "Pedir apresentação".</p>
-        <h2 class="landing-display m-0 pt-2 text-2xl font-bold text-[#173F35]">Que dados guardamos</h2>
+        <h2 class="landing-display m-0 pt-2 text-[22px] font-semibold">Que dados guardamos</h2>
         <p class="m-0">Nome, nome do restaurante, email, telemóvel, cidade, número de mesas e a mensagem, se escrever uma. Guardamos também o endereço IP do pedido, para travar envios automáticos.</p>
-        <h2 class="landing-display m-0 pt-2 text-2xl font-bold text-[#173F35]">Para quê</h2>
+        <h2 class="landing-display m-0 pt-2 text-[22px] font-semibold">Para quê</h2>
         <p class="m-0">Só para o contactar sobre a QMenu: marcar a apresentação e, se fizer sentido, enviar o convite para criar conta. Não vendemos nem partilhamos estes dados para publicidade.</p>
-        <h2 class="landing-display m-0 pt-2 text-2xl font-bold text-[#173F35]">Durante quanto tempo</h2>
+        <h2 class="landing-display m-0 pt-2 text-[22px] font-semibold">Durante quanto tempo</h2>
         <p class="m-0">Enquanto o pedido estiver em aberto. Se não avançar, pode pedir-nos para apagar os seus dados a qualquer momento.</p>
-        <h2 class="landing-display m-0 pt-2 text-2xl font-bold text-[#173F35]">Os seus direitos</h2>
+        <h2 class="landing-display m-0 pt-2 text-[22px] font-semibold">Os seus direitos</h2>
         <p class="m-0">Pode pedir para ver, corrigir ou apagar os seus dados. Escreva para <a href="mailto:ajuda@qmenu.pt" class="font-semibold text-[#173F35] underline">ajuda@qmenu.pt</a>.</p>
         <p class="m-0 pt-4"><a href="/" class="font-semibold text-[#173F35] underline">Voltar à página inicial</a></p>
       </main>
