@@ -85,6 +85,11 @@
     rgba(0, 0, 0, 0.1) 0 4px 8px 0;
 }
 
+/* Categorias: a última desvanece-se na margem, a mostrar que há mais para o lado. */
+@utility tabs-fade {
+  mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+}
+
 @utility no-scrollbar {
   scrollbar-width: none;
   &::-webkit-scrollbar {

@@ -32,9 +32,16 @@ const notice = (ignoreClosed ? null : closedNotice(site, locale)) ?? Astro.props
   <div class="relative mx-4 mt-4 h-52 overflow-hidden rounded-lg bg-border bg-cover bg-center" style={r.cover ? `background-image:url(${r.cover.url})` : undefined}>
     {badge && <span class="label lift absolute top-3 left-3 rounded-full bg-surface px-3 py-1.5 text-text">{badge}</span>}
   </div>
-  <div class="grid gap-1 px-4 pt-4 pb-1">
+  <div class:list={['grid items-center gap-x-3 gap-y-1 px-4 pt-4 pb-1', r.logo && 'grid-cols-[56px_1fr]']}>
+    {r.logo && <img src={r.logo.url} alt="" width="56" height="56" class="row-span-2 size-14 rounded-full bg-surface object-contain p-1 ring-1 ring-border" />}
     <h1 class="display text-[28px] leading-[1.15] font-semibold">{r.name}</h1>
-    <p class="text-[13px] text-muted">{[tr(r.tagline, locale), statusLine(site, locale)].filter(Boolean).join(' · ')}</p>
+    <p class="flex flex-wrap items-center gap-x-1.5 text-[13px] text-muted">
+      {tr(r.tagline, locale) && <span>{tr(r.tagline, locale)} ·</span>}
+      <span class="inline-flex items-center gap-1.5">
+        <span class:list={['size-2 rounded-full', site.hours.is_open ? 'bg-success' : 'bg-danger']} aria-hidden="true"></span>
+        {statusLine(site, locale)}
+      </span>
+    </p>
   </div>
   {
     notice && (
