@@ -1,41 +1,16 @@
 <script setup lang="ts">
-import { useForm } from '@inertiajs/vue3';
-import { ref } from 'vue';
-
-// Components
-import HeadingSmall from '@/components/HeadingSmall.vue';
+// Apagar a conta pessoal (pede a palavra-passe). Os restaurantes não são apagados por aqui.
 import InputError from '@/components/InputError.vue';
-import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogClose,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import PasswordInput from '@/components/PasswordInput.vue';
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { useForm } from '@inertiajs/vue3';
 
-const passwordInput = ref<HTMLInputElement | null>(null);
-
-const form = useForm({
-    password: '',
-});
-
-const deleteUser = (e: Event) => {
-    e.preventDefault();
-
+const form = useForm({ password: '' });
+const deleteUser = () =>
     form.delete(route('profile.destroy'), {
         preserveScroll: true,
-        onSuccess: () => closeModal(),
-        onError: () => passwordInput.value?.focus(),
         onFinish: () => form.reset(),
     });
-};
-
 const closeModal = () => {
     form.clearErrors();
     form.reset();
@@ -43,45 +18,39 @@ const closeModal = () => {
 </script>
 
 <template>
-    <div class="space-y-6">
-        <HeadingSmall title="Delete account" description="Delete your account and all of its resources" />
-        <div class="space-y-4 rounded-lg border border-red-100 bg-red-50 p-4 dark:border-red-200/10 dark:bg-red-700/10">
-            <div class="relative space-y-0.5 text-red-600 dark:text-red-100">
-                <p class="font-medium">Warning</p>
-                <p class="text-sm">Please proceed with caution, this cannot be undone.</p>
-            </div>
-            <Dialog>
-                <DialogTrigger as-child>
-                    <Button variant="destructive">Delete account</Button>
-                </DialogTrigger>
-                <DialogContent>
-                    <form class="space-y-6" @submit="deleteUser">
-                        <DialogHeader class="space-y-3">
-                            <DialogTitle>Are you sure you want to delete your account?</DialogTitle>
-                            <DialogDescription>
-                                Once your account is deleted, all of its resources and data will also be permanently deleted. Please enter your
-                                password to confirm you would like to permanently delete your account.
-                            </DialogDescription>
-                        </DialogHeader>
-
-                        <div class="grid gap-2">
-                            <Label for="password" class="sr-only">Password</Label>
-                            <Input id="password" type="password" name="password" ref="passwordInput" v-model="form.password" placeholder="Password" />
-                            <InputError :message="form.errors.password" />
-                        </div>
-
-                        <DialogFooter>
-                            <DialogClose as-child>
-                                <Button variant="secondary" @click="closeModal"> Cancel </Button>
-                            </DialogClose>
-
-                            <Button variant="destructive" :disabled="form.processing">
-                                <button type="submit">Delete account</button>
-                            </Button>
-                        </DialogFooter>
-                    </form>
-                </DialogContent>
-            </Dialog>
-        </div>
-    </div>
+    <section class="grid gap-3 rounded-xl p-5 ring-1 ring-inset ring-qm-danger" aria-labelledby="apagar-titulo">
+        <h2 id="apagar-titulo" class="text-lg font-bold text-qm-danger">Apagar a conta</h2>
+        <p class="text-sm text-muted-foreground">
+            Apaga a sua conta pessoal e deixa de conseguir entrar. Não cancela a mensalidade do restaurante: para isso use
+            <a href="/mensalidade" class="font-semibold underline underline-offset-4">Mensalidade</a>.
+        </p>
+        <Dialog>
+            <DialogTrigger as-child>
+                <button type="button" class="min-h-11 justify-self-start rounded-md px-4 font-semibold text-qm-danger ring-[1.5px] ring-inset ring-qm-danger hover:bg-qm-danger-soft">
+                    Apagar a minha conta
+                </button>
+            </DialogTrigger>
+            <DialogContent>
+                <form class="grid gap-5" @submit.prevent="deleteUser">
+                    <DialogHeader class="grid gap-2">
+                        <DialogTitle>Apagar a sua conta?</DialogTitle>
+                        <DialogDescription>Não é possível desfazer. Escreva a sua palavra-passe para confirmar.</DialogDescription>
+                    </DialogHeader>
+                    <div class="grid gap-1.5">
+                        <label for="apagar-password" class="font-semibold">Palavra-passe</label>
+                        <PasswordInput id="apagar-password" v-model="form.password" autocomplete="current-password" />
+                        <InputError :message="form.errors.password" />
+                    </div>
+                    <DialogFooter class="gap-2">
+                        <DialogClose as-child>
+                            <button type="button" class="min-h-11 rounded-md px-4 font-semibold ring-1 ring-inset ring-border" @click="closeModal">Cancelar</button>
+                        </DialogClose>
+                        <button type="submit" class="min-h-11 rounded-md bg-qm-danger px-4 font-semibold text-white disabled:opacity-60" :disabled="form.processing">
+                            Apagar a conta
+                        </button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
+    </section>
 </template>

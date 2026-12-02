@@ -1,55 +1,43 @@
 <script setup lang="ts">
-import Heading from '@/components/Heading.vue';
-import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
-import { type NavItem } from '@/types';
-import { Link } from '@inertiajs/vue3';
+// Definições da conta: perfil, palavra-passe e aparência do painel.
+import { Link, usePage } from '@inertiajs/vue3';
+import { KeyRound, Palette, UserRound } from 'lucide-vue-next';
 
-const sidebarNavItems: NavItem[] = [
-    {
-        title: 'Profile',
-        href: '/settings/profile',
-    },
-    {
-        title: 'Password',
-        href: '/settings/password',
-    },
-    {
-        title: 'Appearance',
-        href: '/settings/appearance',
-    },
-];
-
-const currentPath = window.location.pathname;
+const page = usePage();
+const items = [
+    { title: 'Perfil', description: 'Nome e email', href: '/settings/profile', icon: UserRound },
+    { title: 'Palavra-passe', description: 'Mudar a palavra-passe', href: '/settings/password', icon: KeyRound },
+    { title: 'Aparência do painel', description: 'Claro, escuro ou automático', href: '/settings/appearance', icon: Palette },
+] as const;
+const active = (href: string) => page.url.startsWith(href);
 </script>
 
 <template>
-    <div class="px-4 py-6">
-        <Heading title="Settings" description="Manage your profile and account settings" />
+    <div class="flex flex-col gap-6 p-4 md:p-6">
+        <header class="border-b border-border pb-4">
+            <h1 class="font-display text-[26px] font-bold tracking-tight">Definições</h1>
+            <p class="text-muted-foreground">A sua conta pessoal. As definições do restaurante estão no menu lateral.</p>
+        </header>
 
-        <div class="flex flex-col space-y-8 md:space-y-0 lg:flex-row lg:space-x-12 lg:space-y-0">
-            <aside class="w-full max-w-xl lg:w-48">
-                <nav class="flex flex-col space-x-0 space-y-1">
-                    <Button
-                        v-for="item in sidebarNavItems"
-                        :key="item.href"
-                        variant="ghost"
-                        :class="['w-full justify-start', { 'bg-muted': currentPath === item.href }]"
-                        as-child
-                    >
-                        <Link :href="item.href">
-                            {{ item.title }}
-                        </Link>
-                    </Button>
-                </nav>
-            </aside>
+        <div class="flex flex-col gap-6 lg:flex-row lg:gap-10">
+            <nav aria-label="Definições" class="flex gap-2 overflow-x-auto lg:w-64 lg:flex-none lg:flex-col lg:overflow-visible">
+                <Link
+                    v-for="item in items"
+                    :key="item.href"
+                    :href="item.href"
+                    :aria-current="active(item.href) ? 'page' : undefined"
+                    class="flex min-h-12 flex-none items-center gap-3 rounded-lg px-3 py-2 ring-1 ring-inset ring-transparent hover:bg-secondary aria-[current=page]:bg-card aria-[current=page]:ring-border"
+                >
+                    <component :is="item.icon" class="size-5 flex-none text-muted-foreground" aria-hidden="true" />
+                    <span class="grid">
+                        <span class="font-semibold">{{ item.title }}</span>
+                        <span class="hidden text-xs text-muted-foreground lg:block">{{ item.description }}</span>
+                    </span>
+                </Link>
+            </nav>
 
-            <Separator class="my-6 md:hidden" />
-
-            <div class="flex-1 md:max-w-2xl">
-                <section class="max-w-xl space-y-12">
-                    <slot />
-                </section>
+            <div class="grid max-w-2xl flex-1 content-start gap-6">
+                <slot />
             </div>
         </div>
     </div>

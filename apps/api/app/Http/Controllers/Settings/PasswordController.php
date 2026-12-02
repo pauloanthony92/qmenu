@@ -29,9 +29,15 @@ class PasswordController extends Controller
      */
     public function update(Request $request): RedirectResponse
     {
+        // A nova pede-se uma só vez: o campo tem "Mostrar" (como no registo).
         $validated = $request->validate([
             'current_password' => ['required', 'current_password'],
-            'password' => ['required', Password::defaults(), 'confirmed'],
+            'password' => ['required', 'string', 'min:8'],
+        ], [
+            'current_password.required' => 'Escreva a palavra-passe atual.',
+            'current_password.current_password' => 'A palavra-passe atual não está certa.',
+            'password.required' => 'Escreva a palavra-passe nova.',
+            'password.min' => 'A palavra-passe nova tem de ter pelo menos 8 caracteres.',
         ]);
 
         $request->user()->update([
