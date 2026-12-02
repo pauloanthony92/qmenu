@@ -1,4 +1,5 @@
 ---
+import SocialRow from './SocialRow.astro';
 // Fundo do menu: onde fica e como contactar, horário da semana, idioma e avisos legais.
 import type { Site } from '../lib/site';
 import { ui, WEEKDAYS, type Locale } from '../lib/i18n';
@@ -39,7 +40,8 @@ const tel = r.phone ? r.phone.replace(/[^\d+]/g, '') : null;
 const sectionTitle = 'display text-[20px] font-semibold';
 ---
 
-<footer class:list={['mt-6 grid gap-8 border-t border-border px-4 pt-8 text-[14px]', withNav ? 'pb-32' : 'pb-10']}>
+<footer class:list={['mt-6 grid gap-8 border-t border-border px-4 pt-5 text-[14px]', withNav ? 'pb-32' : 'pb-10']}>
+  <div class="-mx-4"><SocialRow site={site} locale={locale} /></div>
   {
     (r.address || r.phone) && (
       <section class="grid gap-3" aria-labelledby="rodape-visite">

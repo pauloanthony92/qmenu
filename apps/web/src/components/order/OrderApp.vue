@@ -339,8 +339,8 @@ watch(view, (v) => {
 <template>
   <!-- Com itens no carrinho: atalho para o pedido, por cima do menu inferior -->
   <div v-if="view === 'menu' && enabled && cart.length" class="float-in fixed inset-x-4 bottom-[calc(76px+env(safe-area-inset-bottom))] z-20 mx-auto max-w-[560px]">
-    <button type="button" class="flex w-full items-center justify-between gap-3 rounded-lg bg-accent p-4 font-semibold text-on-accent shadow-lg" @click="view = 'cart'">
-      <span class="flex items-center gap-2"><span class="tnum grid size-7 place-items-center rounded-full bg-on-accent text-sm text-accent">{{ cartCount }}</span>{{ t.viewOrder }}</span>
+    <button type="button" class="flex w-full items-center justify-between gap-3 rounded-lg bg-primary p-4 font-semibold text-on-primary shadow-lg" @click="view = 'cart'">
+      <span class="flex items-center gap-2"><span class="tnum grid size-7 place-items-center rounded-full bg-on-primary text-sm text-primary">{{ cartCount }}</span>{{ t.viewOrder }}</span>
       <span class="tnum">{{ fmt(cartTotal) }}</span>
     </button>
   </div>
@@ -380,7 +380,7 @@ watch(view, (v) => {
     <section role="dialog" aria-modal="true" aria-labelledby="empregado-titulo" class="float-in mx-auto grid w-full max-w-[560px] gap-3 rounded-t-[20px] bg-surface p-5 pb-[max(20px,env(safe-area-inset-bottom))] ring-1 ring-border">
       <h2 id="empregado-titulo" class="display text-[22px] font-semibold">{{ t.waiter.confirmTitle(table?.label ?? '') }}</h2>
       <p class="text-muted">{{ t.waiter.confirmText }}</p>
-      <button type="button" data-waiter-confirm class="min-h-12 rounded-md bg-accent px-5 font-semibold text-on-accent disabled:opacity-60" :disabled="waiterSending" @click="callWaiter">{{ t.waiter.confirm }}</button>
+      <button type="button" data-waiter-confirm class="min-h-12 rounded-md bg-primary px-5 font-semibold text-on-primary disabled:opacity-60" :disabled="waiterSending" @click="callWaiter">{{ t.waiter.confirm }}</button>
       <button type="button" class="min-h-11 font-semibold text-muted" @click="waiterConfirm = false">{{ t.waiter.cancel }}</button>
     </section>
   </div>
@@ -488,7 +488,7 @@ watch(view, (v) => {
 
       <div v-if="latest.status === 'awaiting_payment'" class="grid gap-3 py-4">
         <p class="text-muted">{{ t.takeaway.awaiting[1] }}</p>
-        <button type="button" class="w-full rounded-md bg-accent px-5 py-4 font-semibold text-on-accent" @click="view = 'pay'">{{ t.bill.pay(fmt(latest.total_cents)) }}</button>
+        <button type="button" class="w-full rounded-md bg-primary px-5 py-4 font-semibold text-on-primary" @click="view = 'pay'">{{ t.bill.pay(fmt(latest.total_cents)) }}</button>
       </div>
       <ol v-else-if="latest.status !== 'cancelled'" class="grid py-4">
         <li v-for="([key, label], i) in steps" :key="key" class="relative grid grid-cols-[28px_1fr] gap-3 pb-5">
@@ -521,7 +521,7 @@ watch(view, (v) => {
           <span>{{ mode === 'mesa' ? t.tableTotal : takeaway ? (latest.pickup?.paid ? t.takeaway.paidOnline : t.takeaway.payAtPickup) : t.toPayCounter }}</span><span class="tnum">{{ fmt(takeaway ? latest.total_cents : tableTotal) }}</span>
         </div>
       </div>
-      <button v-if="mode === 'mesa' && sessionId" type="button" class="mt-5 w-full rounded-md bg-accent px-5 py-4 font-semibold text-on-accent" @click="view = 'bill'">{{ t.bill.askBill }}</button>
+      <button v-if="mode === 'mesa' && sessionId" type="button" class="mt-5 w-full rounded-md bg-primary px-5 py-4 font-semibold text-on-primary" @click="view = 'bill'">{{ t.bill.askBill }}</button>
       <button type="button" class="mt-3 w-full rounded-md bg-surface px-5 py-4 font-semibold ring-[1.5px] ring-border ring-inset" @click="view = 'menu'">{{ t.orderMore }}</button>
     </div>
   </section>
@@ -577,7 +577,7 @@ watch(view, (v) => {
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
             </button>
           </div>
-          <button type="submit" class="flex-1 rounded-md bg-accent px-4 py-4 font-semibold text-on-accent">{{ t.add(fmt(draftPrice)) }}</button>
+          <button type="submit" class="flex-1 rounded-md bg-primary px-4 py-4 font-semibold text-on-primary">{{ t.add(fmt(draftPrice)) }}</button>
         </template>
         <p v-else class="flex-1 text-[13px] text-muted">{{ t.soldOut }}</p>
       </div>

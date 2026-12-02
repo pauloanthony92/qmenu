@@ -363,7 +363,7 @@ onBeforeUnmount(() => {
           <p v-if="failure && form.method === 'waiter'" class="mt-3 rounded-md bg-accent-soft px-4 py-3" role="status">{{ failure }}</p>
 
           <div class="fixed inset-x-4 bottom-[calc(76px+env(safe-area-inset-bottom))] z-30 mx-auto max-w-[528px]">
-            <button type="button" class="w-full rounded-md bg-accent px-5 py-4 font-semibold text-on-accent shadow-lg disabled:opacity-50" :disabled="busy || (form.method !== 'waiter' && base <= 0)" @click="start">
+            <button type="button" class="w-full rounded-md bg-primary px-5 py-4 font-semibold text-on-primary shadow-lg disabled:opacity-50" :disabled="busy || (form.method !== 'waiter' && base <= 0)" @click="start">
               {{ form.method === 'waiter' ? b.payWaiter(fmt(base)) : b.pay(fmt(base + tipCents)) }}
             </button>
           </div>
@@ -374,7 +374,7 @@ onBeforeUnmount(() => {
       <div v-show="phase === 'card'" class="grid gap-4 py-6">
         <h3 class="display text-2xl font-semibold">{{ b.cardTitle }}</h3>
         <div ref="cardBox" class="min-h-32"></div>
-        <button type="button" class="w-full rounded-md bg-accent px-5 py-4 font-semibold text-on-accent disabled:opacity-50" :disabled="busy" @click="confirmStripe">
+        <button type="button" class="w-full rounded-md bg-primary px-5 py-4 font-semibold text-on-primary disabled:opacity-50" :disabled="busy" @click="confirmStripe">
           {{ payment ? b.confirm(fmt(payment.amount_cents + payment.tip_cents)) : '' }}
         </button>
       </div>
@@ -399,7 +399,7 @@ onBeforeUnmount(() => {
         </span>
         <h3 class="display text-[30px] font-semibold">{{ b.failedTitle }}</h3>
         <p class="text-muted">{{ failure }} {{ b.failedText }}</p>
-        <button type="button" class="mt-3 w-full rounded-md bg-accent px-5 py-4 font-semibold text-on-accent" @click="again">{{ b.retry }}</button>
+        <button type="button" class="mt-3 w-full rounded-md bg-primary px-5 py-4 font-semibold text-on-primary" @click="again">{{ b.retry }}</button>
       </div>
 
       <!-- Pago -->

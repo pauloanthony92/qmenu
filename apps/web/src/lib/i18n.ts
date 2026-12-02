@@ -184,6 +184,7 @@ const UI = {
     },
     takeaway: {
       cta: 'Encomendar para levantar',
+      short: 'Encomendar',
       ctaText: 'Escolha os pratos e a hora, e venha buscar.',
       badge: 'Encomenda',
       title: 'Encomendar para levantar',
@@ -442,6 +443,7 @@ const UI = {
     },
     takeaway: {
       cta: 'Order for pickup',
+      short: 'Order pickup',
       ctaText: 'Choose your dishes and a time, then come and collect.',
       badge: 'Pickup',
       title: 'Order for pickup',

@@ -196,7 +196,7 @@ await step(2, 'Cliente lê o QR da mesa 7 e troca de idioma', async () => {
   shotPage = a;
   await openMenu(a, urls.mesa7);
   check((await text(a)).includes('Mesa 7'), 'o menu não diz "Mesa 7"');
-  check(await a.$('[data-social] a[data-google]'), 'não aparece "Avalie-nos no Google" no topo');
+  check(await a.$('[data-social] a[data-google]'), 'não aparece "Avalie-nos no Google" no rodapé');
   // Ao ler o QR, o restaurante pede o WhatsApp (opcional): o cliente da demo diz "Agora não".
   check(await a.evaluate(() => localStorage.getItem(Object.keys(localStorage).find((k) => k.startsWith('qmenu:wa:')) ?? '')) === 'dismissed', 'o pedido de WhatsApp não apareceu (ou não foi recusado)');
   await click(a, 'English');

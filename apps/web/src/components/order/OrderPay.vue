@@ -145,14 +145,14 @@ onBeforeUnmount(() => clearInterval(poll));
         <div class="flex justify-between text-xl font-bold"><span>{{ b.toPay }}</span><span class="tnum">{{ fmt(totalCents) }}</span></div>
         <p v-if="error" class="mt-4 rounded-md bg-danger-soft px-4 py-3 font-medium text-danger" role="alert">{{ error }}</p>
         <div class="fixed inset-x-4 bottom-[calc(76px+env(safe-area-inset-bottom))] z-30 mx-auto max-w-[528px]">
-          <button type="button" data-pay-order class="w-full rounded-md bg-accent px-5 py-4 font-semibold text-on-accent shadow-lg disabled:opacity-50" :disabled="busy || !methods.length" @click="start">{{ b.pay(fmt(totalCents)) }}</button>
+          <button type="button" data-pay-order class="w-full rounded-md bg-primary px-5 py-4 font-semibold text-on-primary shadow-lg disabled:opacity-50" :disabled="busy || !methods.length" @click="start">{{ b.pay(fmt(totalCents)) }}</button>
         </div>
       </template>
 
       <div v-show="phase === 'card'" class="grid gap-4 py-6">
         <h3 class="display text-2xl font-semibold">{{ b.cardTitle }}</h3>
         <div ref="cardBox" class="min-h-32"></div>
-        <button type="button" class="w-full rounded-md bg-accent px-5 py-4 font-semibold text-on-accent disabled:opacity-50" :disabled="busy" @click="confirmStripe">{{ b.confirm(fmt(totalCents)) }}</button>
+        <button type="button" class="w-full rounded-md bg-primary px-5 py-4 font-semibold text-on-primary disabled:opacity-50" :disabled="busy" @click="confirmStripe">{{ b.confirm(fmt(totalCents)) }}</button>
       </div>
 
       <div v-if="phase === 'waiting'" class="grid justify-items-center gap-3 py-12 text-center">
@@ -167,7 +167,7 @@ onBeforeUnmount(() => clearInterval(poll));
       <div v-if="phase === 'failed'" class="grid justify-items-center gap-3 py-12 text-center">
         <h3 class="display text-[30px] font-semibold">{{ b.failedTitle }}</h3>
         <p class="text-muted">{{ failure }} {{ b.failedText }}</p>
-        <button type="button" class="mt-3 w-full rounded-md bg-accent px-5 py-4 font-semibold text-on-accent" @click="again">{{ b.retry }}</button>
+        <button type="button" class="mt-3 w-full rounded-md bg-primary px-5 py-4 font-semibold text-on-primary" @click="again">{{ b.retry }}</button>
       </div>
     </div>
   </section>

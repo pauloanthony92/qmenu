@@ -112,7 +112,7 @@ await step('O menu mostra "Encomendar para levantar" e "Reservar mesa"; manifest
   shot = c;
   await c.goto(`${SITE}/`, { waitUntil: 'networkidle0' });
   const t = await text(c);
-  if (!t.includes('Encomendar para levantar') || !t.includes('Reservar mesa')) throw new Error('faltam os atalhos no menu');
+  if (!t.includes('Encomendar') || !t.includes('Reservar mesa')) throw new Error('faltam os atalhos no menu');
   const m = await c.evaluate(async () => (await fetch('/manifest.webmanifest')).json());
   if (m.display !== 'standalone' || !m.name.includes('Taberna')) throw new Error('manifesto inválido');
   const icon = await c.evaluate(async () => (await fetch('/icon-192.png')).headers.get('content-type'));

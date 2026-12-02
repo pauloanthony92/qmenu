@@ -7,7 +7,6 @@ import CategoryTabs from '../components/CategoryTabs.astro';
 import DishDialog from '../components/DishDialog.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import Icon from '../components/Icon.astro';
-import SocialRow from '../components/SocialRow.astro';
 import BookingLinks from '../components/BookingLinks.astro';
 
 interface Props {
@@ -39,10 +38,9 @@ const notice = (ignoreClosed ? null : closedNotice(site, locale)) ?? Astro.props
     <span class:list={['size-2 rounded-full', site.hours.is_open ? 'bg-success' : 'bg-danger']} aria-hidden="true"></span>
     {statusLine(site, locale)}
   </p>
-  <div class="-mx-4"><SocialRow site={site} locale={locale} /></div>
   {
     notice && (
-      <p class="mt-2 grid grid-cols-[20px_1fr] gap-3 rounded-md bg-accent-soft px-4 py-3" role="status">
+      <p class="mt-2 grid grid-cols-[18px_1fr] items-start gap-2 rounded-md bg-accent-soft px-3 py-2 text-[13px]" role="status">
         <span class="text-accent-text"><Icon name="info" /></span>
         {notice}
       </p>
@@ -77,7 +75,7 @@ const notice = (ignoreClosed ? null : closedNotice(site, locale)) ?? Astro.props
             </span>
             <span class:list={['tnum font-semibold', d.sold_out && 'text-muted']}>{money(d.price_cents, locale)}</span>
             {canOrder && (d.sold_out ? <span /> : (
-              <span class="grid size-8 place-items-center rounded-full bg-primary text-on-primary" aria-hidden="true">
+              <span class="grid size-8 place-items-center rounded-full text-primary ring-[1.5px] ring-primary ring-inset" aria-hidden="true">
                 <Icon name="plus" size={18} />
               </span>
             ))}
