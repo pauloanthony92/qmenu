@@ -7,7 +7,7 @@ import { useEcho } from '@laravel/echo-vue';
 import { router, usePage } from '@inertiajs/vue3';
 import { onMounted } from 'vue';
 
-type Payload = { order?: unknown; call?: { table?: string }; status?: string; invoice_status?: string; id?: string };
+type Payload = { order?: { status?: string }; call?: { table?: string }; status?: string; invoice_status?: string; id?: string };
 
 const page = usePage<SharedData>();
 const restaurantId = page.props.restaurant?.id;
@@ -23,6 +23,11 @@ if (restaurantId) {
         (p) => {
             // Que sino toca. Na Cozinha só interessam os pedidos novos.
             if (p?.order) {
+                const pending = p.order.status === 'pending';
+                if (!(pending && inKitchen())) playBell('order');
+                if (!pending) window.dispatchEvent(new CustomEvent('qmenu:order-placed'));
+            } else if (p?.status === 'received' && inKitchen()) {
+                // O balcão aceitou: chegou à cozinha.
                 playBell('order');
                 window.dispatchEvent(new CustomEvent('qmenu:order-placed'));
             } else if (p?.call?.table) {
@@ -36,6 +41,7 @@ if (restaurantId) {
             // Atualizar: a página dos pedidos inteira; noutras páginas, só o contador de chamadas.
             if (onLive()) router.reload({ preserveUrl: true });
             else if (p?.call) router.reload({ only: ['waiter_calls'], preserveUrl: true });
+            else if (p?.order || p?.status) router.reload({ only: ['pending_orders'], preserveUrl: true });
         },
     );
 }

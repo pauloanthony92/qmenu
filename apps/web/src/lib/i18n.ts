@@ -98,12 +98,14 @@ const UI = {
     estimate: (m: string) => `Tempo estimado: ${m}`,
     live: 'Atualiza sozinho',
     status: {
+      pending: ['À espera de confirmação', 'O restaurante vai confirmar o seu pedido daqui a pouco.'],
       received: ['Recebido', 'O restaurante recebeu o seu pedido.'],
       preparing: ['Em preparação', 'A cozinha começou o seu pedido.'],
       ready: ['A caminho', 'O empregado vai levar à mesa.'],
       readyCounter: ['Pronto a levantar', 'Mostre o número ao balcão e pague ao levantar.'],
       served: ['Servido', 'Bom apetite.'],
       cancelled: ['Cancelado', 'O restaurante cancelou este pedido. Fale com o empregado.'],
+      rejected: (reason: string) => `O restaurante não pôde aceitar o pedido: ${reason}`,
     },
     bill: {
       askBill: 'Pedir a conta',
@@ -270,12 +272,14 @@ const UI = {
     estimate: (m: string) => `Estimated time: ${m}`,
     live: 'Updates automatically',
     status: {
+      pending: ['Waiting for confirmation', 'The restaurant will confirm your order shortly.'],
       received: ['Received', 'The restaurant has your order.'],
       preparing: ['Being prepared', 'The kitchen has started your order.'],
       ready: ['On its way', 'Your server will bring it to the table.'],
       readyCounter: ['Ready to collect', 'Show your number at the counter and pay when you collect.'],
       served: ['Served', 'Enjoy your meal.'],
       cancelled: ['Cancelled', 'The restaurant cancelled this order. Please speak to a member of staff.'],
+      rejected: (reason: string) => `The restaurant could not accept the order: ${reason}`,
     },
     bill: {
       askBill: 'Ask for the bill',

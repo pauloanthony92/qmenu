@@ -34,6 +34,7 @@ class Restaurant extends Model
             'published_at' => 'datetime',
             'billing_exempt' => 'boolean',
             'whatsapp_optin' => 'boolean',
+            'confirm_orders' => 'boolean',
             'paid_until' => 'datetime',
             'past_due_since' => 'datetime',
             'suspended_at' => 'datetime',

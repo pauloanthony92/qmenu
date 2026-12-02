@@ -58,6 +58,10 @@ Route::middleware(['auth', 'restaurant'])->prefix('pedidos')->name('orders.')->g
     Route::redirect('/', '/pedidos/sala');
     Route::get('sala', [LiveOrdersController::class, 'floor'])->name('floor');
     Route::get('cozinha', [LiveOrdersController::class, 'kitchen'])->name('kitchen');
+    Route::get('balcao', [LiveOrdersController::class, 'counter'])->name('counter');
+    Route::post('balcao/confirmar', [LiveOrdersController::class, 'toggleConfirmation'])->name('counter.toggle');
+    Route::post('{order}/aceitar', [LiveOrdersController::class, 'accept'])->name('accept');
+    Route::post('{order}/recusar', [LiveOrdersController::class, 'reject'])->name('reject');
     Route::post('{order}/estado', [LiveOrdersController::class, 'move'])->name('move');
     Route::post('contas/{session}/fechar', [LiveOrdersController::class, 'closeTable'])->name('close-table');
     Route::post('chamadas/{call}/atendido', [LiveOrdersController::class, 'answerCall'])->whereNumber('call')->name('answer-call');

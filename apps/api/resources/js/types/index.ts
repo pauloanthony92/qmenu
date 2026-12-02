@@ -23,6 +23,7 @@ export interface CurrentRestaurant {
     name: string;
     slug: string;
     service: 'mesa' | 'balcao';
+    confirm_orders: boolean;
     site_url: string;
     role: 'owner' | 'manager' | 'staff' | 'kitchen' | null;
 }
@@ -67,7 +68,7 @@ export interface User {
 
 export type BreadcrumbItemType = BreadcrumbItem;
 
-export type OrderStatus = 'received' | 'preparing' | 'ready' | 'served' | 'cancelled';
+export type OrderStatus = 'pending' | 'received' | 'preparing' | 'ready' | 'served' | 'cancelled';
 
 export interface LiveOrder {
     id: string;

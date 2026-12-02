@@ -37,6 +37,7 @@ class ResetDemo extends Command
         Payment::whereIn('restaurant_id', $ids)->delete();
         Order::whereIn('restaurant_id', $ids)->delete();
         TableSession::whereIn('restaurant_id', $ids)->delete();
+        \App\Models\WaiterCall::whereIn('restaurant_id', $ids)->delete(); // chamadas de ensaios anteriores
 
         // 2. Restaurantes, menus e horário de apresentação.
         $seeder = new DemoRestaurantsSeeder;
@@ -47,7 +48,7 @@ class ResetDemo extends Command
         $aurora = Restaurant::where('slug', 'aurora')->firstOrFail();
         $taberna->tables()->whereNotIn('label', array_map('strval', range(1, 12)))->delete();
         $taberna->tables()->update(['is_active' => true]);
-        $taberna->update(['ordering_enabled' => true]);
+        $taberna->update(['ordering_enabled' => true, 'confirm_orders' => false]); // os pedidos de exemplo vão direto à cozinha
         $aurora->update(['ordering_enabled' => true]);
 
         // 3. Contas de demonstração.
@@ -64,6 +65,9 @@ class ResetDemo extends Command
 
             return self::FAILURE;
         }
+
+        // A demo mostra o fluxo Sala → Balcão → Cozinha (os pedidos de exemplo já estão na cozinha).
+        $taberna->update(['confirm_orders' => true]);
 
         // 5. O site público mostra logo o menu novo.
         foreach ([$taberna, $aurora] as $r) {

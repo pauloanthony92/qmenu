@@ -35,7 +35,7 @@ class Bill
         $vat = $this->vatByDish();
 
         $this->units = $session->orders
-            ->where('status', '!=', OrderStatus::Cancelled)
+            ->filter(fn ($o) => $o->status->counts())
             ->flatMap(fn ($order) => $order->items->flatMap(fn ($item) => collect(range(1, $item->quantity))->map(fn ($n) => [
                 'key' => "{$item->id}-{$n}",
                 'name' => $item->name,

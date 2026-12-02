@@ -217,7 +217,15 @@ await step(3, 'Cliente pede polvo com legumes e um bacalhau', async () => {
   await addDish(a, 'Polvo à lagareiro', { option: 'Legumes salteados', extra: 1, note: 'sem alho' });
   await addDish(a, 'Bacalhau à Brás');
   await sendOrder(a);
-  await waitStatus(a, 'Recebido', 'o pedido não ficou "Recebido"');
+  // Sala → Balcão → Cozinha: o pedido espera pelo balcão.
+  await waitStatus(a, 'À espera de confirmação', 'o pedido não ficou "À espera de confirmação"');
+  const counter = await panel.browserContext().newPage();
+  await counter.setViewport({ width: 1280, height: 900 });
+  await counter.goto(`${PANEL}/pedidos/balcao`, { waitUntil: 'load' });
+  await until(() => counter.evaluate(() => document.body.innerText.includes('Mesa 7')), 'o pedido da mesa 7 não apareceu no Balcão');
+  await counter.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.innerText.trim() === 'Aceitar')?.click());
+  await waitStatus(a, 'Recebido', 'depois de aceite no balcão o pedido não ficou "Recebido"');
+  await counter.close();
 });
 
 const kitchenTicket = (who) => `article[aria-label^="${who},"]`;

@@ -29,6 +29,21 @@ class LiveOrders
         ];
     }
 
+    /** Balcão: pedidos à espera de confirmação, os mais antigos primeiro. */
+    public function counter(Restaurant $restaurant): array
+    {
+        $pending = Order::with('items', 'table')
+            ->where('restaurant_id', $restaurant->id)
+            ->where('status', OrderStatus::Pending)
+            ->orderBy('placed_at')
+            ->get();
+
+        return [
+            'enabled' => (bool) $restaurant->confirm_orders,
+            'pending' => $pending->map(fn (Order $o) => $this->order($o) + ['note' => $o->items->pluck('note')->filter()->values()])->values(),
+        ];
+    }
+
     public function floor(Restaurant $restaurant): array
     {
         $sessions = TableSession::with(['orders.items', 'orders.table'])
@@ -40,13 +55,14 @@ class LiveOrders
         $tables = $restaurant->tables()->where('is_active', true)->get()->map(function ($table) use ($sessions) {
             /** @var TableSession|null $session */
             $session = $sessions->get($table->id);
-            $orders = $session?->orders->where('status', '!=', OrderStatus::Cancelled) ?? collect();
+            $all = $session?->orders->where('status', '!=', OrderStatus::Cancelled) ?? collect();
+            $orders = $all->filter(fn ($o) => $o->status->counts());
 
             return [
                 'id' => $table->id,
                 'label' => $table->label,
                 'session_id' => $session?->public_id,
-                'state' => $this->tableState($orders),
+                'state' => $this->tableState($all),
                 'total_cents' => $orders->sum('total_cents'),
                 'last_order_at' => $orders->max('placed_at')?->toIso8601String(),
                 'opened_at' => $session?->opened_at?->toIso8601String(),
@@ -78,7 +94,7 @@ class LiveOrders
                 'open_cents' => $tables->sum('total_cents'),
                 'sales_today_cents' => (int) Order::where('restaurant_id', $restaurant->id)
                     ->whereDate('service_date', $today)
-                    ->where('status', '!=', OrderStatus::Cancelled)
+                    ->whereNotIn('status', [OrderStatus::Cancelled, OrderStatus::Pending])
                     ->sum('total_cents'),
             ],
         ];
@@ -118,7 +134,7 @@ class LiveOrders
         if ($orders->contains('status', OrderStatus::Ready)) {
             return 'ready';
         }
-        if ($orders->contains(fn ($o) => in_array($o->status, [OrderStatus::Received, OrderStatus::Preparing], true))) {
+        if ($orders->contains(fn ($o) => in_array($o->status, [OrderStatus::Pending, OrderStatus::Received, OrderStatus::Preparing], true))) {
             return 'in_progress';
         }
 

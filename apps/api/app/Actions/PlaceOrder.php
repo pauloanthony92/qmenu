@@ -49,7 +49,7 @@ class PlaceOrder
                 'table_session_id' => $table?->openSession()->id,
                 'service_date' => $today,
                 'number' => $number,
-                'status' => OrderStatus::Received,
+                'status' => $restaurant->confirm_orders ? OrderStatus::Pending : OrderStatus::Received,
                 'locale' => $locale,
                 'total_cents' => array_sum(array_column($lines, 'line_total_cents')),
                 'placed_at' => now(),

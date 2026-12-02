@@ -5,7 +5,7 @@ import { bellOn, setBell } from '@/composables/useBell';
 import { Bell, BellOff } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 
-defineProps<{ current: 'sala' | 'cozinha' }>();
+defineProps<{ current: 'sala' | 'balcao' | 'cozinha' }>();
 
 const page = usePage<SharedData>();
 const message = ref<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -24,6 +24,7 @@ watch(
     { immediate: true, deep: true },
 );
 const restaurant = computed(() => page.props.restaurant);
+const pending = computed(() => Number(page.props.pending_orders ?? 0));
 </script>
 
 <template>
@@ -36,6 +37,18 @@ const restaurant = computed(() => page.props.restaurant);
                     :aria-current="current === 'sala' ? 'page' : undefined"
                     class="rounded-full px-4 py-2 font-semibold aria-[current=page]:bg-card aria-[current=page]:shadow-sm"
                     >Sala</Link
+                >
+                <Link
+                    v-if="restaurant?.confirm_orders || current === 'balcao'"
+                    href="/pedidos/balcao"
+                    :aria-current="current === 'balcao' ? 'page' : undefined"
+                    class="relative rounded-full px-4 py-2 font-semibold aria-[current=page]:bg-card aria-[current=page]:shadow-sm"
+                    >Balcão<span
+                        v-if="pending"
+                        class="ml-1.5 inline-grid min-w-5 place-items-center rounded-full bg-qm-accent px-1 text-[11px] leading-5 text-qm-on-accent"
+                        :aria-label="`${pending} por confirmar`"
+                        >{{ pending }}</span
+                    ></Link
                 >
                 <Link
                     href="/pedidos/cozinha"

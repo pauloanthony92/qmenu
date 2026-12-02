@@ -313,7 +313,7 @@ components:
 
     OrderStatus:
       type: string
-      enum: [received, preparing, ready, served, cancelled]
+      enum: [pending, received, preparing, ready, served, cancelled]
       description: Tempo real no canal público `orders.{id}`, evento `order.status`.
 
     Order:
@@ -323,6 +323,7 @@ components:
         id: { type: string, description: ULID }
         number: { type: integer, description: Número do dia (mostrado ao balcão e na cozinha) }
         status: { $ref: '#/components/schemas/OrderStatus' }
+        rejection_reason: { type: ['string', 'null'], description: Motivo dado pelo balcão quando recusa o pedido }
         table: { type: ['string', 'null'] }
         session_id: { type: ['string', 'null'] }
         total_cents: { type: integer }

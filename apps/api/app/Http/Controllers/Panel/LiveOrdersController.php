@@ -78,4 +78,50 @@ class LiveOrdersController extends Controller
 
         return back();
     }
+
+    /** Balcão: pedidos por confirmar (com a opção ligada). */
+    public function counter(): Response
+    {
+        return Inertia::render('orders/Counter', $this->live->counter($this->current->get()));
+    }
+
+    public function accept(Order $order): RedirectResponse
+    {
+        $this->pendingOrder($order);
+        $order->moveTo(OrderStatus::Received); // a cozinha recebe agora
+
+        return back()->with('success', "Pedido #{$order->number} enviado para a cozinha.");
+    }
+
+    public function reject(Request $request, Order $order): RedirectResponse
+    {
+        $reason = trim((string) $request->validate(['reason' => ['required', 'string', 'max:200']], [
+            'reason.required' => 'Indique o motivo para o cliente.',
+            'reason.max' => 'O motivo é demasiado longo.',
+        ])['reason']);
+        $this->pendingOrder($order);
+        $order->update(['rejection_reason' => $reason]);
+        $order->moveTo(OrderStatus::Cancelled);
+
+        return back()->with('success', "Pedido #{$order->number} recusado.");
+    }
+
+    /** Ligar ou desligar "confirmar os pedidos no balcão" (dono ou gerente). */
+    public function toggleConfirmation(Request $request): RedirectResponse
+    {
+        abort_unless(in_array($this->current->role()?->value, ['owner', 'manager'], true), 403, 'Só o dono ou o gerente mudam esta opção.');
+        $on = (bool) $request->validate(['enabled' => ['required', 'boolean']])['enabled'];
+        $this->current->get()->update(['confirm_orders' => $on]);
+
+        return back()->with('success', $on ? 'Os pedidos passam a ser confirmados no balcão.' : 'Os pedidos voltam a ir direto para a cozinha.');
+    }
+
+    private function pendingOrder(Order $order): void
+    {
+        abort_unless($order->restaurant_id === $this->current->get()->id, 404);
+        abort_unless($this->current->role()?->canConfirmOrders(), 403, 'O seu papel na equipa não permite confirmar pedidos.');
+        if ($order->status !== OrderStatus::Pending) {
+            throw new \Illuminate\Http\Exceptions\HttpResponseException(back()->with('error', "O pedido #{$order->number} já foi tratado. A lista foi atualizada."));
+        }
+    }
 }

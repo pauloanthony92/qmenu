@@ -309,13 +309,15 @@ export interface components {
          * @description Tempo real no canal público `orders.{id}`, evento `order.status`.
          * @enum {string}
          */
-        OrderStatus: "received" | "preparing" | "ready" | "served" | "cancelled";
+        OrderStatus: "pending" | "received" | "preparing" | "ready" | "served" | "cancelled";
         Order: {
             /** @description ULID */
             id: string;
             /** @description Número do dia (mostrado ao balcão e na cozinha) */
             number: number;
             status: components["schemas"]["OrderStatus"];
+            /** @description Motivo dado pelo balcão quando recusa o pedido */
+            rejection_reason?: string | null;
             table: string | null;
             session_id: string | null;
             total_cents: number;

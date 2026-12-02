@@ -19,6 +19,7 @@ class OrderResource extends JsonResource
             'id' => $o->public_id,
             'number' => $o->number,
             'status' => $o->status->value,
+            'rejection_reason' => $o->rejection_reason,
             'table' => $o->table?->label,
             'session_id' => $o->session?->public_id,
             'total_cents' => $o->total_cents,

@@ -74,7 +74,7 @@ class OrderController extends Controller
     public function session(TableSession $session): JsonResponse
     {
         $orders = $session->orders()->with('items', 'table', 'session')->get();
-        $valid = $orders->where('status', '!=', OrderStatus::Cancelled);
+        $valid = $orders->filter(fn ($o) => $o->status->counts());
 
         return response()->json([
             'id' => $session->public_id,

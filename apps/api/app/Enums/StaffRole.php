@@ -20,6 +20,12 @@ enum StaffRole: string
         };
     }
 
+    /** Quem confirma ou recusa os pedidos no balcão (não a cozinha). */
+    public function canConfirmOrders(): bool
+    {
+        return $this !== self::Kitchen;
+    }
+
     public function canCancelOrders(): bool
     {
         return in_array($this, [self::Owner, self::Manager], true);

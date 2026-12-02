@@ -5,9 +5,9 @@ import type { Dish } from '../../lib/site';
 import { ALLERGENS, money, TAGS, tr, ui, type Locale } from '../../lib/i18n';
 import BillView from './BillView.vue';
 
-type Status = 'received' | 'preparing' | 'ready' | 'served' | 'cancelled';
+type Status = 'pending' | 'received' | 'preparing' | 'ready' | 'served' | 'cancelled';
 type Line = { key: string; dishId: number; optionIds: number[]; note: string; quantity: number };
-type PlacedOrder = { id: string; number: number; status: Status; total_cents: number; session_id: string | null; placed_at?: string; items: { name: Record<string, string>; quantity: number; line_total_cents: number }[] };
+type PlacedOrder = { id: string; number: number; status: Status; rejection_reason?: string | null; total_cents: number; session_id: string | null; placed_at?: string; items: { name: Record<string, string>; quantity: number; line_total_cents: number }[] };
 
 const props = defineProps<{
   dishes: Dish[];
@@ -162,7 +162,7 @@ const latest = computed(() => orders.value[orders.value.length - 1] ?? null);
 const active = computed(() => orders.value.filter((o) => o.status !== 'served' && o.status !== 'cancelled'));
 const steps = computed(() =>
   props.mode === 'mesa'
-    ? (['received', 'preparing', 'ready', 'served'] as const).map((s) => [s, t.status[s]] as const)
+    ? (['pending', 'received', 'preparing', 'ready', 'served'] as const).filter((s) => s !== 'pending' || orders.value.some((o) => o.status === 'pending') || latest.value?.status === 'pending').map((s) => [s, t.status[s]] as const)
     : (['received', 'preparing', 'ready'] as const).map((s) => [s, s === 'ready' ? t.status.readyCounter : t.status[s]] as const),
 );
 const stepIndex = (s: Status) => steps.value.findIndex(([k]) => k === s);
@@ -171,9 +171,20 @@ const tableTotal = computed(() => orders.value.filter((o) => o.status !== 'cance
 
 let echo: { channel: (n: string) => { listen: (e: string, cb: (p: { id: string; status: Status }) => void) => void }; leave: (n: string) => void } | null = null;
 const subscribed = new Set<string>();
-function setStatus(id: string, status: Status) {
+function setStatus(id: string, status: Status, reason?: string | null) {
   const o = orders.value.find((x) => x.id === id);
-  if (o) o.status = status;
+  if (!o) return;
+  o.status = status;
+  if (reason !== undefined) o.rejection_reason = reason;
+  // Recusado pelo balcão: o motivo vem na consulta do pedido.
+  if (status === 'cancelled' && reason === undefined) fetchOne(id);
+}
+async function fetchOne(id: string) {
+  const res = await fetch(`/api/orders/${id}`).catch(() => null);
+  if (res?.ok) {
+    const data = (await res.json()) as PlacedOrder;
+    setStatus(id, data.status, data.rejection_reason ?? null);
+  }
 }
 function subscribe(id: string) {
   if (!echo || subscribed.has(id)) return;
@@ -183,7 +194,10 @@ function subscribe(id: string) {
 async function refresh() {
   for (const o of active.value) {
     const res = await fetch(`/api/orders/${o.id}`).catch(() => null);
-    if (res?.ok) setStatus(o.id, ((await res.json()) as PlacedOrder).status);
+    if (res?.ok) {
+      const data = (await res.json()) as PlacedOrder;
+      setStatus(o.id, data.status, data.rejection_reason ?? null);
+    }
   }
 }
 let poll: ReturnType<typeof setInterval> | undefined;
@@ -423,7 +437,9 @@ watch(view, (v) => {
           </div>
         </li>
       </ol>
-      <p v-else class="rounded-md bg-danger-soft px-4 py-3 text-danger">{{ t.status.cancelled[1] }}</p>
+      <p v-else class="rounded-md bg-danger-soft px-4 py-3 text-danger" role="status">
+        {{ latest.rejection_reason ? t.status.rejected(latest.rejection_reason) : t.status.cancelled[1] }}
+      </p>
 
       <div class="grid gap-2.5 rounded-lg bg-surface p-4 ring-1 ring-border ring-inset">
         <template v-for="o in orders" :key="o.id">

@@ -4,6 +4,8 @@ namespace App\Enums;
 
 enum OrderStatus: string
 {
+    /** À espera de o balcão confirmar (só com a opção "confirmar no balcão"). */
+    case Pending = 'pending';
     case Received = 'received';
     case Preparing = 'preparing';
     case Ready = 'ready';
@@ -14,11 +16,18 @@ enum OrderStatus: string
     public function next(): array
     {
         return match ($this) {
+            self::Pending => [self::Received, self::Cancelled],
             self::Received => [self::Preparing, self::Cancelled],
             self::Preparing => [self::Ready, self::Cancelled],
             self::Ready => [self::Served],
             self::Served, self::Cancelled => [],
         };
+    }
+
+    /** Conta para o total da mesa e para a conta (por confirmar e cancelado não contam). */
+    public function counts(): bool
+    {
+        return ! in_array($this, [self::Pending, self::Cancelled], true);
     }
 
     public function canMoveTo(self $to): bool

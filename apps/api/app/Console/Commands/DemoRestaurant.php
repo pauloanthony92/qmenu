@@ -31,7 +31,7 @@ class DemoRestaurant extends Command
 
         $r = DB::transaction(function () use ($owner) {
             $r = (new DemoRestaurantsSeeder)->taberna();
-            $r->update(['ordering_enabled' => true]);
+            $r->update(['ordering_enabled' => true, 'confirm_orders' => true]); // mostra Sala → Balcão → Cozinha
             $owner->restaurants()->syncWithoutDetaching([$r->id => ['role' => 'owner']]);
 
             return $r;
