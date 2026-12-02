@@ -30,11 +30,11 @@ const notice = (ignoreClosed ? null : closedNotice(site, locale)) ?? Astro.props
 ---
 
 <header>
-  <div class="relative h-44 bg-border bg-cover bg-center" style={r.cover ? `background-image:url(${r.cover.url})` : undefined}>
-    {badge && <span class="label absolute top-[52px] right-4 rounded-full bg-accent px-3 py-2 text-on-accent">{badge}</span>}
+  <div class="relative mx-4 mt-4 h-52 overflow-hidden rounded-lg bg-border bg-cover bg-center" style={r.cover ? `background-image:url(${r.cover.url})` : undefined}>
+    {badge && <span class="label lift absolute top-3 left-3 rounded-full bg-surface px-3 py-1.5 text-text">{badge}</span>}
   </div>
   <div class="grid gap-1 px-4 pt-4 pb-1">
-    <h1 class="display text-[34px] leading-[1.05] font-bold">{r.name}</h1>
+    <h1 class="display text-[28px] leading-[1.15] font-semibold">{r.name}</h1>
     <p class="text-[13px] text-muted">{[tr(r.tagline, locale), statusLine(site, locale)].filter(Boolean).join(' · ')}</p>
   </div>
   <SocialRow site={site} locale={locale} />
@@ -56,7 +56,7 @@ const notice = (ignoreClosed ? null : closedNotice(site, locale)) ?? Astro.props
   {
     site.menu.categories.map((c) => (
       <section id={c.slug} class="grid scroll-mt-[72px] gap-3 pt-5" aria-labelledby={`h-${c.slug}`}>
-        <h2 id={`h-${c.slug}`} class="display text-2xl font-bold">{tr(c.name, locale)}</h2>
+        <h2 id={`h-${c.slug}`} class="display text-2xl font-semibold">{tr(c.name, locale)}</h2>
         {c.dishes.map((d) => (
           <button
             type="button"

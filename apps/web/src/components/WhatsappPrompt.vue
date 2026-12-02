@@ -83,7 +83,7 @@ async function send() {
   >
     <template v-if="!done">
       <div class="grid gap-1">
-        <h2 id="wa-titulo" class="display text-[22px] font-bold">{{ t.title }}</h2>
+        <h2 id="wa-titulo" class="display text-[22px] font-semibold">{{ t.title }}</h2>
         <p class="text-muted">{{ t.text(restaurant) }}</p>
       </div>
       <form class="grid gap-3" @submit.prevent="send">
@@ -128,7 +128,7 @@ async function send() {
       </form>
     </template>
     <div v-else role="status" class="grid gap-3">
-      <h2 id="wa-titulo" class="display text-[22px] font-bold">{{ t.thanksTitle }}</h2>
+      <h2 id="wa-titulo" class="display text-[22px] font-semibold">{{ t.thanksTitle }}</h2>
       <p class="text-muted">{{ t.thanksText(restaurant) }}</p>
       <button type="button" class="min-h-12 rounded-md bg-primary px-5 font-semibold text-on-primary" @click="dismiss">{{ t.backToMenu }}</button>
     </div>

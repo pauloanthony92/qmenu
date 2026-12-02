@@ -126,7 +126,7 @@ onBeforeUnmount(() => clearInterval(poll));
         <button type="button" class="grid size-11 place-items-center" :aria-label="t.back" @click="emit('close')">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
         </button>
-        <h2 id="pagar-titulo" class="display text-xl font-bold">{{ t.takeaway.payTitle }}</h2>
+        <h2 id="pagar-titulo" class="display text-xl font-semibold">{{ t.takeaway.payTitle }}</h2>
       </div>
 
       <template v-if="phase === 'form'">
@@ -150,13 +150,13 @@ onBeforeUnmount(() => clearInterval(poll));
       </template>
 
       <div v-show="phase === 'card'" class="grid gap-4 py-6">
-        <h3 class="display text-2xl font-bold">{{ b.cardTitle }}</h3>
+        <h3 class="display text-2xl font-semibold">{{ b.cardTitle }}</h3>
         <div ref="cardBox" class="min-h-32"></div>
         <button type="button" class="w-full rounded-md bg-accent px-5 py-4 font-semibold text-on-accent disabled:opacity-50" :disabled="busy" @click="confirmStripe">{{ b.confirm(fmt(totalCents)) }}</button>
       </div>
 
       <div v-if="phase === 'waiting'" class="grid justify-items-center gap-3 py-12 text-center">
-        <h3 class="display text-[30px] leading-tight font-bold text-balance">{{ form.method === 'mbway' ? b.waitTitle : b.waitCard }}</h3>
+        <h3 class="display text-[30px] leading-tight font-semibold text-balance">{{ form.method === 'mbway' ? b.waitTitle : b.waitCard }}</h3>
         <p class="text-[13px] text-muted">{{ b.waitText(fmt(totalCents)) }}</p>
         <div v-if="gateway?.provider === 'fake'" class="mt-4 grid w-full gap-2">
           <button type="button" data-simulate-ok class="rounded-md border border-dashed border-border p-2.5 font-mono text-xs text-muted" @click="simulate('succeeded')">{{ b.simulateOk }}</button>
@@ -165,7 +165,7 @@ onBeforeUnmount(() => clearInterval(poll));
       </div>
 
       <div v-if="phase === 'failed'" class="grid justify-items-center gap-3 py-12 text-center">
-        <h3 class="display text-[30px] font-bold">{{ b.failedTitle }}</h3>
+        <h3 class="display text-[30px] font-semibold">{{ b.failedTitle }}</h3>
         <p class="text-muted">{{ failure }} {{ b.failedText }}</p>
         <button type="button" class="mt-3 w-full rounded-md bg-accent px-5 py-4 font-semibold text-on-accent" @click="again">{{ b.retry }}</button>
       </div>

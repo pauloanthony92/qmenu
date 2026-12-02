@@ -87,7 +87,7 @@ onBeforeUnmount(() => {
     <div class="grid grid-cols-[40px_1fr] items-start gap-3">
       <img src="/icon-192.png" alt="" width="40" height="40" class="size-10 rounded-[10px]" />
       <div class="grid gap-1">
-        <h2 id="instalar-titulo" class="display text-[18px] leading-tight font-bold">{{ ios ? t.iosTitle : t.title(restaurant) }}</h2>
+        <h2 id="instalar-titulo" class="display text-[18px] leading-tight font-semibold">{{ ios ? t.iosTitle : t.title(restaurant) }}</h2>
         <p v-if="!ios" class="text-[13px] text-muted">{{ t.text }}</p>
         <ol v-else class="grid list-decimal gap-1 pl-4 text-[13px] text-muted">
           <li v-for="s in t.iosSteps" :key="s">{{ s }}</li>

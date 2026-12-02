@@ -378,7 +378,7 @@ watch(view, (v) => {
   <!-- Confirmar a chamada ao empregado -->
   <div v-if="waiterConfirm" class="fixed inset-0 z-50 grid items-end bg-black/40" @click.self="waiterConfirm = false">
     <section role="dialog" aria-modal="true" aria-labelledby="empregado-titulo" class="mx-auto grid w-full max-w-[560px] gap-3 rounded-t-[20px] bg-surface p-5 pb-[max(20px,env(safe-area-inset-bottom))] ring-1 ring-border">
-      <h2 id="empregado-titulo" class="display text-[22px] font-bold">{{ t.waiter.confirmTitle(table?.label ?? '') }}</h2>
+      <h2 id="empregado-titulo" class="display text-[22px] font-semibold">{{ t.waiter.confirmTitle(table?.label ?? '') }}</h2>
       <p class="text-muted">{{ t.waiter.confirmText }}</p>
       <button type="button" data-waiter-confirm class="min-h-12 rounded-md bg-accent px-5 font-semibold text-on-accent disabled:opacity-60" :disabled="waiterSending" @click="callWaiter">{{ t.waiter.confirm }}</button>
       <button type="button" class="min-h-11 font-semibold text-muted" @click="waiterConfirm = false">{{ t.waiter.cancel }}</button>
@@ -389,7 +389,7 @@ watch(view, (v) => {
   <section v-if="view === 'cart'" class="fixed inset-0 z-30 overflow-y-auto bg-bg pb-44" aria-labelledby="carrinho-titulo">
     <div class="mx-auto max-w-[560px]">
       <div class="sticky top-0 flex items-center justify-between gap-2 border-b border-border bg-bg py-3 pr-2 pl-1">
-        <h2 id="carrinho-titulo" class="display flex items-center gap-1 text-xl font-bold">
+        <h2 id="carrinho-titulo" class="display flex items-center gap-1 text-xl font-semibold">
           <button type="button" class="grid size-11 place-items-center" :aria-label="t.back" @click="view = 'menu'">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
           </button>
@@ -399,7 +399,7 @@ watch(view, (v) => {
       </div>
       <div class="px-4 pb-32">
         <div v-if="!cart.length" class="grid justify-items-center gap-3 px-4 py-16 text-center">
-          <b class="display text-[22px] font-bold">{{ t.emptyTitle }}</b>
+          <b class="display text-[22px] font-semibold">{{ t.emptyTitle }}</b>
           <p class="text-[13px] text-muted">{{ t.emptyText }}</p>
           <button type="button" class="rounded-md bg-primary px-5 py-4 font-semibold text-on-primary" @click="view = 'menu'">{{ t.back }}</button>
         </div>
@@ -426,7 +426,7 @@ watch(view, (v) => {
           </ul>
           <button type="button" class="py-3 font-semibold" @click="view = 'menu'">+ {{ t.addMore }}</button>
           <fieldset v-if="takeaway" class="grid gap-4 border-t border-border pt-5">
-            <legend class="display mb-1 text-xl font-bold">{{ t.takeaway.pickupTitle }}</legend>
+            <legend class="display mb-1 text-xl font-semibold">{{ t.takeaway.pickupTitle }}</legend>
             <div class="grid gap-1.5">
               <label for="lev-hora" class="font-semibold">{{ t.takeaway.time }} · {{ t.takeaway.today }}</label>
               <select v-if="slots?.length" id="lev-hora" v-model="pickup.at" class="min-h-12 rounded-md border-[1.5px] border-border bg-surface px-3 tnum">
@@ -464,7 +464,7 @@ watch(view, (v) => {
   <section v-if="view === 'status' && latest" class="fixed inset-0 z-30 overflow-y-auto bg-bg pb-24" aria-labelledby="estado-titulo">
     <div class="mx-auto max-w-[560px] px-4 pb-16">
       <div class="sticky top-0 -mx-4 flex items-center justify-between gap-2 border-b border-border bg-bg py-3 pr-2 pl-1">
-        <span class="display flex items-center gap-1 text-xl font-bold">
+        <span class="display flex items-center gap-1 text-xl font-semibold">
           <button type="button" class="grid size-11 place-items-center" :aria-label="t.back" @click="view = 'menu'">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
           </button>
@@ -475,13 +475,13 @@ watch(view, (v) => {
 
       <div v-if="mode !== 'mesa'" class="mt-5 grid justify-items-center gap-1 rounded-lg bg-primary p-5 text-on-primary">
         <span class="label">{{ t.orderNumber }}</span>
-        <span class="display tnum text-[64px] leading-none font-bold" style="font-variation-settings: 'wdth' 85">{{ latest.number }}</span>
+        <span class="display tnum text-[64px] leading-none font-semibold" style="font-variation-settings: 'wdth' 85">{{ latest.number }}</span>
         <span class="label">{{ takeaway && latest.pickup?.at ? t.takeaway.at(timeOf(latest.pickup.at)) : t.showAtCounter }}</span>
       </div>
 
       <div class="grid gap-1.5 pt-6 pb-2">
         <span class="label text-accent-text">{{ t.orderStatus }} · {{ t.live }}</span>
-        <h2 id="estado-titulo" class="display text-[34px] leading-[1.05] font-bold" aria-live="polite">
+        <h2 id="estado-titulo" class="display text-[34px] leading-[1.05] font-semibold" aria-live="polite">
           {{ latest.status === 'cancelled' ? t.status.cancelled[0] : latest.status === 'awaiting_payment' ? t.takeaway.awaiting[0] : steps[Math.max(0, stepIndex(latest.status))][1][0] }}
         </h2>
       </div>
@@ -542,7 +542,7 @@ watch(view, (v) => {
         <div class="grid gap-2 px-4">
           <span v-if="current.sold_out" class="label justify-self-start rounded-full bg-danger-soft px-2 py-1 text-danger">{{ t.soldOut }}</span>
           <span v-else-if="current.tag" class="label justify-self-start rounded-full bg-accent-soft px-2 py-1 text-accent-text">{{ TAGS[current.tag][locale] }}</span>
-          <h2 id="folha-titulo" class="display pr-12 text-[28px] leading-tight font-bold">{{ tr(current.name, locale) }}</h2>
+          <h2 id="folha-titulo" class="display pr-12 text-[28px] leading-tight font-semibold">{{ tr(current.name, locale) }}</h2>
           <p v-if="current.description" class="text-muted">{{ tr(current.description, locale) }}</p>
           <p class="tnum text-[17px] font-semibold">{{ fmt(current.price_cents) }}</p>
         </div>

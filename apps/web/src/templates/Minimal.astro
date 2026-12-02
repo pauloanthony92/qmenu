@@ -31,8 +31,8 @@ const notice = (ignoreClosed ? null : closedNotice(site, locale)) ?? Astro.props
 
 <header class="grid gap-1.5 px-4 pt-14 pb-2">
   <div class="flex items-center justify-between gap-3">
-    <h1 class="display text-[28px] leading-[1.05] font-bold" style="font-variation-settings:'wdth' 85">{r.name}</h1>
-    {badge && <span class="label rounded-full bg-accent px-3 py-2 text-on-accent">{badge}</span>}
+    <h1 class="display text-[28px] leading-[1.05] font-semibold" style="font-variation-settings:'wdth' 85">{r.name}</h1>
+    {badge && <span class="label rounded-full px-3 py-1.5 ring-1 ring-border ring-inset">{badge}</span>}
   </div>
   {r.address && <p class="text-[13px] text-muted">{r.address}</p>}
   <p class="flex items-center gap-1.5 text-[13px]">

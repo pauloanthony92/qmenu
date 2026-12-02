@@ -19,7 +19,7 @@ const q = Astro.url.searchParams.get('lang') ? `?lang=${locale}` : '';
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
       {site.restaurant.name}
     </a>
-    <h1 class="display text-[34px] leading-[1.05] font-bold">{title}</h1>
+    <h1 class="display text-[34px] leading-[1.05] font-semibold">{title}</h1>
   </header>
   <slot />
   <p class="text-[13px] text-muted">{t.poweredBy}</p>

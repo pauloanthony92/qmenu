@@ -247,7 +247,7 @@ onBeforeUnmount(() => {
   <section class="fixed inset-0 z-30 overflow-y-auto bg-bg pb-44" aria-labelledby="conta-titulo">
     <div class="mx-auto max-w-[560px] px-4 pb-36">
       <div class="sticky top-0 z-10 -mx-4 flex items-center justify-between gap-2 border-b border-border bg-bg py-3 pr-2 pl-1">
-        <h2 id="conta-titulo" class="display flex items-center gap-1 text-xl font-bold">
+        <h2 id="conta-titulo" class="display flex items-center gap-1 text-xl font-semibold">
           <button type="button" class="grid size-11 place-items-center" :aria-label="b.back" :disabled="phase === 'waiting'" @click="phase === 'card' ? again() : emit('close')">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
           </button>
@@ -372,7 +372,7 @@ onBeforeUnmount(() => {
 
       <!-- Formulário do Stripe (MB WAY ou cartão) -->
       <div v-show="phase === 'card'" class="grid gap-4 py-6">
-        <h3 class="display text-2xl font-bold">{{ b.cardTitle }}</h3>
+        <h3 class="display text-2xl font-semibold">{{ b.cardTitle }}</h3>
         <div ref="cardBox" class="min-h-32"></div>
         <button type="button" class="w-full rounded-md bg-accent px-5 py-4 font-semibold text-on-accent disabled:opacity-50" :disabled="busy" @click="confirmStripe">
           {{ payment ? b.confirm(fmt(payment.amount_cents + payment.tip_cents)) : '' }}
@@ -382,9 +382,9 @@ onBeforeUnmount(() => {
       <!-- À espera da confirmação -->
       <div v-if="phase === 'waiting' && payment" class="grid justify-items-center gap-3 py-12 text-center">
         <span class="label text-accent-text">{{ methodName(payment.method) }}</span>
-        <h3 class="display text-[30px] leading-tight font-bold text-balance">{{ isOutside(payment.method) ? b.waitStaff : payment.method === 'mbway' ? b.waitTitle : b.waitCard }}</h3>
+        <h3 class="display text-[30px] leading-tight font-semibold text-balance">{{ isOutside(payment.method) ? b.waitStaff : payment.method === 'mbway' ? b.waitTitle : b.waitCard }}</h3>
         <p v-if="isOutside(payment.method)" class="text-muted" data-waiting-staff>{{ b.waitStaffText(fmt(payment.amount_cents), methodName(payment.method)) }}</p>
-        <span v-if="payment.method === 'mbway'" class="display tnum text-[56px] leading-none font-bold" style="font-variation-settings: 'wdth' 85">{{ clockText }}</span>
+        <span v-if="payment.method === 'mbway'" class="display tnum text-[56px] leading-none font-semibold" style="font-variation-settings: 'wdth' 85">{{ clockText }}</span>
         <p v-if="!isOutside(payment.method)" class="text-[13px] text-muted">{{ b.waitText(fmt(payment.amount_cents + payment.tip_cents)) }}</p>
         <div v-if="gateway?.provider === 'fake'" class="mt-4 grid w-full gap-2">
           <button type="button" class="rounded-md border border-dashed border-border p-2.5 font-mono text-xs text-muted" @click="simulate('succeeded')">{{ b.simulateOk }}</button>
@@ -397,7 +397,7 @@ onBeforeUnmount(() => {
         <span class="grid size-[72px] place-items-center rounded-full bg-danger-soft text-danger" aria-hidden="true">
           <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </span>
-        <h3 class="display text-[30px] font-bold">{{ b.failedTitle }}</h3>
+        <h3 class="display text-[30px] font-semibold">{{ b.failedTitle }}</h3>
         <p class="text-muted">{{ failure }} {{ b.failedText }}</p>
         <button type="button" class="mt-3 w-full rounded-md bg-accent px-5 py-4 font-semibold text-on-accent" @click="again">{{ b.retry }}</button>
       </div>
@@ -408,7 +408,7 @@ onBeforeUnmount(() => {
           <span class="grid size-[72px] place-items-center rounded-full bg-success-soft text-success" aria-hidden="true">
             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l5 5L19 7" /></svg>
           </span>
-          <h3 class="display text-[30px] font-bold">{{ b.doneTitle }}</h3>
+          <h3 class="display text-[30px] font-semibold">{{ b.doneTitle }}</h3>
           <p class="text-muted">{{ b.done(fmt(payment.amount_cents + payment.tip_cents), methodName(payment.method)) }}</p>
         </div>
         <p class="rounded-md px-4 py-3" :class="payment.remaining_cents ? 'bg-accent-soft' : 'bg-success-soft text-success'" role="status">

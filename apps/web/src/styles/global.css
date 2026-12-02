@@ -2,6 +2,32 @@
 @import '@qmenu/ui/tokens.css';
 @import '@qmenu/ui/theme.css';
 
+/* Menu dos restaurantes: fundo branco, tinta quase preta, linhas finas, cantos 8/14 px
+   e uma só família de letra (Inter) com pesos moderados. As cores de marca de cada
+   restaurante continuam a vir de brandCss(). */
+:root {
+  --qm-bg: #ffffff;
+  --qm-surface: #ffffff;
+  --qm-border: #dddddd;
+  --qm-text: #222222;
+  --qm-text-muted: #6a6a6a;
+  --qm-danger: #c13515;
+  --qm-danger-soft: #fdecea;
+  --qm-radius-sm: 8px;
+  --qm-radius-md: 8px;
+  --qm-radius-lg: 14px;
+  --qm-radius-xl: 20px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --qm-bg: #121212;
+    --qm-surface: #1e1e1e;
+    --qm-border: #333333;
+    --qm-text: #f2f2f2;
+    --qm-text-muted: #a3a3a3;
+  }
+}
+
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
@@ -38,18 +64,25 @@
 }
 
 @utility display {
-  font-family: var(--font-display);
-  font-variation-settings: 'wdth' 92;
+  font-family: var(--font-sans);
   letter-spacing: -0.02em;
 }
 
+/* Etiquetas e distintivos: pequenos, peso 600, sem maiúsculas forçadas. */
 @utility label {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  line-height: 14px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* A única elevação: cartões em destaque, barras flutuantes e folhas. */
+@utility lift {
+  box-shadow:
+    rgba(0, 0, 0, 0.02) 0 0 0 1px,
+    rgba(0, 0, 0, 0.04) 0 2px 6px 0,
+    rgba(0, 0, 0, 0.1) 0 4px 8px 0;
 }
 
 @utility no-scrollbar {
@@ -72,7 +105,7 @@ dialog.sheet {
   color: var(--qm-text);
 }
 dialog.sheet::backdrop {
-  background: rgb(36 35 31 / 0.5);
+  background: rgb(0 0 0 / 0.5);
 }
 @media (min-width: 640px) {
   dialog.sheet {

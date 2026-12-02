@@ -13,7 +13,7 @@ const { categories, locale, variant } = Astro.props;
 <nav
   class:list={[
     'no-scrollbar sticky top-0 z-10 flex overflow-x-auto border-b border-border bg-bg px-4',
-    variant === 'pill' ? 'mt-2 gap-2 py-3' : 'mt-3 gap-5',
+    variant === 'pill' ? 'mt-2 gap-2 py-3' : 'mt-3 gap-6',
   ]}
   aria-label={ui(locale).categories}
   data-tabs
@@ -27,7 +27,7 @@ const { categories, locale, variant } = Astro.props;
         class:list={[
           'flex-none font-semibold whitespace-nowrap',
           variant === 'pill'
-            ? 'rounded-full bg-border px-4 py-3 aria-[current=true]:bg-primary aria-[current=true]:text-on-primary'
+            ? 'rounded-full px-4 py-2.5 text-[14px] ring-1 ring-border ring-inset aria-[current=true]:bg-text aria-[current=true]:text-bg aria-[current=true]:ring-text'
             : 'border-b-2 border-transparent pt-3.5 pb-3 text-muted aria-[current=true]:border-primary aria-[current=true]:text-text',
         ]}
       >

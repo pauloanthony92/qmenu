@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { THEME_BACKGROUND } from '@qmenu/ui/contrast';
+import { MENU_BACKGROUND } from '../lib/brand';
 
 /** Manifesto da app do restaurante: instalar o menu no ecrã principal abre-o como uma app. */
 export const GET: APIRoute = ({ locals }) => {
@@ -14,7 +14,7 @@ export const GET: APIRoute = ({ locals }) => {
     start_url: '/?app=1',
     scope: '/',
     display: 'standalone',
-    background_color: THEME_BACKGROUND.light,
+    background_color: MENU_BACKGROUND.light,
     theme_color: r.brand.primary,
     icons: [
       { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
