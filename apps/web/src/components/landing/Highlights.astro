@@ -23,11 +23,11 @@ const items = [
       </span>
     </a>
 
-    <div data-reveal style="--i:1" class="grid gap-px overflow-hidden rounded-[20px] bg-white/10 sm:grid-cols-3 [&>*]:bg-[#173F35]">
+    <div data-reveal style="--i:1" class="grid gap-px overflow-hidden rounded-[20px] bg-white/10 sm:grid-cols-3 [&>*]:bg-[#0F3340]">
       {
         items.map((it, i) => (
-          <article class:list={['grid content-start gap-3 p-6 text-white', i === 0 && 'bg-[#1E4A3E]!']}>
-            <span class="grid size-11 place-items-center rounded-full bg-[#D97736] text-[#24231F]">
+          <article class:list={['grid content-start gap-3 p-6 text-white', i === 0 && 'bg-[#174452]!']}>
+            <span class="grid size-11 place-items-center rounded-full bg-[#CFEA6E] text-[#24231F]">
               <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={it.icon} />
             </span>
             <h3 class="m-0 text-lg leading-snug font-semibold">{it.title}</h3>

@@ -26,7 +26,7 @@ const qr = [
     {
       steps.map((s, i) => (
         <li data-reveal style={`--i:${i + 1}`} class="grid gap-3">
-          <div class="relative grid aspect-[4/3] place-items-center overflow-hidden rounded-[14px] bg-[#E8EFEC]" aria-hidden="true">
+          <div class="relative grid aspect-[4/3] place-items-center overflow-hidden rounded-[14px] bg-[#E3EEF0]" aria-hidden="true">
             <span class="lp-lift absolute top-3 left-3 rounded-full bg-white px-3 py-1 text-[11px] font-semibold">Passo {i + 1}</span>
 
             {i === 0 && (
@@ -43,13 +43,13 @@ const qr = [
               <div class="lp-lift grid w-[66%] gap-2 rounded-[14px] bg-white p-3 text-[11px]">
                 <span class="text-[13px] font-semibold">O seu pedido</span>
                 {items.map(([src, n, p]) => (
-                  <div class="flex items-center gap-2 border-b border-[#ebebeb] pb-2">
+                  <div class="flex items-center gap-2 border-b border-[#E4EAEB] pb-2">
                     <img src={src} alt="" width="28" height="28" class="size-7 rounded-[6px] object-cover" loading="lazy" />
                     <span class="flex-1 truncate">{n}</span>
                     <span class="font-semibold">{p}</span>
                   </div>
                 ))}
-                <span class="rounded-[8px] bg-[#173F35] py-2 text-center text-[11px] font-semibold text-white">Enviar para a cozinha · 24,50 €</span>
+                <span class="rounded-[8px] bg-[#0F3340] py-2 text-center text-[11px] font-semibold text-white">Enviar para a cozinha · 24,50 €</span>
               </div>
             )}
 

@@ -16,7 +16,7 @@ const label = 'flex flex-col gap-1.5 text-sm font-medium';
 const err = 'text-sm font-medium text-[#c13515]';
 ---
 
-<section id="pedir" class="scroll-mt-20 border-t border-[#ebebeb]">
+<section id="pedir" class="scroll-mt-20 border-t border-[#E4EAEB]">
   <div class="mx-auto grid max-w-[1080px] items-start gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[1fr_1.15fr]">
     <div data-reveal class="flex flex-col gap-5">
       <h2 class="landing-display m-0 text-[clamp(26px,3vw,34px)] font-semibold leading-[1.15]">Vamos ver se a QMenu faz sentido para o seu restaurante.</h2>
@@ -25,7 +25,7 @@ const err = 'text-sm font-medium text-[#c13515]';
         {
           ['Recebemos o seu pedido', 'Marcamos a apresentação consigo', 'Se fizer sentido, recebe o convite para entrar'].map((t, i) => (
             <li class="flex items-center gap-3">
-              <span class="grid h-8 w-8 flex-none place-items-center rounded-full bg-[#f2f2f2] text-sm font-semibold text-[#173F35]">{i + 1}</span>
+              <span class="grid h-8 w-8 flex-none place-items-center rounded-full bg-[#f2f2f2] text-sm font-semibold text-[#0F3340]">{i + 1}</span>
               {t}
             </li>
           ))
@@ -37,7 +37,7 @@ const err = 'text-sm font-medium text-[#c13515]';
       {
         sent ? (
           <div role="status" class="flex flex-col items-start gap-3.5 py-6">
-            <span aria-hidden="true" class="grid h-12 w-12 place-items-center rounded-full bg-[#DCE9E2] text-[#173F35]">
+            <span aria-hidden="true" class="grid h-12 w-12 place-items-center rounded-full bg-[#DCE9E2] text-[#0F3340]">
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M20 6 9 17l-5-5" />
               </svg>
@@ -94,7 +94,7 @@ const err = 'text-sm font-medium text-[#c13515]';
               <input id="pedir-website" name="website" tabindex="-1" autocomplete="off" />
             </div>
             <div class="flex flex-col gap-2.5 pt-1 sm:col-span-2">
-              <button type="submit" data-press class="min-h-12 rounded-[8px] border-0 bg-[#D97736] text-base font-semibold text-[#24231F] hover:bg-[#E08A50]">Pedir apresentação</button>
+              <button type="submit" data-press class="min-h-12 rounded-[8px] border-0 bg-[#CFEA6E] text-base font-semibold text-[#24231F] hover:bg-[#DBF28A]">Pedir apresentação</button>
               <p class="m-0 text-[13px] text-[#6a6a6a]">
                 Usamos estes dados só para o contactar sobre a QMenu. <a href="/privacidade" class="text-[#222222] underline">Privacidade</a>
               </p>

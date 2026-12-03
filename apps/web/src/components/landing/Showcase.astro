@@ -30,25 +30,25 @@ const blocks = [
 ];
 ---
 
-<section id="app" class="scroll-mt-20 bg-[#F7F5F0]">
+<section id="app" class="scroll-mt-20 bg-[#F3F6F6]">
   <div class="mx-auto grid max-w-[1180px] gap-20 px-4 py-20 sm:px-6 lg:gap-28 lg:py-28">
     {
       blocks.map((b, i) => (
         <article class:list={['grid items-center gap-10 md:grid-cols-2 md:gap-16', i % 2 === 1 && 'md:[&>*:first-child]:order-2']}>
           <div data-reveal class="relative grid place-items-center">
-            <div class="absolute size-[300px] rounded-full bg-[#E8EFEC] sm:size-[360px]" aria-hidden="true" />
+            <div class="absolute size-[300px] rounded-full bg-[#E3EEF0] sm:size-[360px]" aria-hidden="true" />
             <div class="relative">
               <PhoneMockup screen={b.screen} />
             </div>
           </div>
           <div data-reveal style="--i:1" class="grid gap-4">
-            <span class="justify-self-start rounded-full bg-[#FBF0E6] px-4 py-1.5 text-sm font-medium text-[#A9531C]">{b.kicker}</span>
+            <span class="justify-self-start rounded-full bg-[#EEF6D3] px-4 py-1.5 text-sm font-medium text-[#3F5A10]">{b.kicker}</span>
             <h2 class="landing-display m-0 text-[clamp(28px,3.4vw,40px)] font-semibold leading-[1.12]">{b.title}</h2>
             <p class="m-0 text-lg leading-relaxed text-[#3f3f3f]">{b.text}</p>
             <ul class="m-0 mt-1 grid list-none gap-2.5 p-0">
               {b.points.map((pt) => (
                 <li class="flex items-start gap-3 text-base">
-                  <span class="mt-0.5 grid size-6 flex-none place-items-center rounded-full bg-[#173F35] text-white">
+                  <span class="mt-0.5 grid size-6 flex-none place-items-center rounded-full bg-[#0F3340] text-white">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
                   </span>
                   {pt}

@@ -12,7 +12,7 @@ const nav = [
 const arrow = '<path d="M5 12h14M13 6l6 6-6 6"/>';
 ---
 
-<div id="inicio" class="relative overflow-hidden bg-[linear-gradient(180deg,#0E2A23_0%,#173F35_55%,#2B5A4C_100%)] text-white">
+<div id="inicio" class="relative overflow-hidden bg-[linear-gradient(180deg,#0A2530_0%,#0F3340_55%,#3E6874_100%)] text-white">
   <!-- Quadrados subtis no fundo -->
   <div class="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:linear-gradient(#fff_1px,transparent_1px),linear-gradient(90deg,#fff_1px,transparent_1px)] [background-size:72px_72px] [mask-image:linear-gradient(to_bottom,#000,transparent_75%)]" aria-hidden="true"></div>
 
@@ -24,7 +24,7 @@ const arrow = '<path d="M5 12h14M13 6l6 6-6 6"/>';
       <nav aria-label="Principal" class="hidden items-center gap-1 rounded-full bg-white/[0.06] p-1.5 text-[15px] font-medium ring-1 ring-white/10 md:flex">
         {nav.map(([href, label]) => <a href={href} class="rounded-full px-4 py-2 text-white/85 no-underline hover:bg-white/10 hover:text-white">{label}</a>)}
       </nav>
-      <a href="#pedir" data-press class="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-[#173F35] no-underline hover:bg-[#F5EBDD]">
+      <a href="#pedir" data-press class="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-[#0F3340] no-underline hover:bg-[#F5EBDD]">
         Pedir apresentação
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={arrow} />
       </a>
@@ -33,20 +33,20 @@ const arrow = '<path d="M5 12h14M13 6l6 6-6 6"/>';
 
   <section class="relative mx-auto grid max-w-[1240px] items-center gap-12 px-4 pt-8 pb-24 sm:px-6 lg:grid-cols-[1fr_1.05fr] lg:pt-14 lg:pb-32">
     <div class="flex flex-col items-start gap-6">
-      <span data-hero class="rounded-full bg-[#D97736]/15 px-4 py-1.5 text-sm font-medium text-[#F0B48A] ring-1 ring-[#D97736]/30">Bem-vindo à QMenu</span>
+      <span data-hero class="rounded-full bg-[#CFEA6E]/15 px-4 py-1.5 text-sm font-medium text-[#D9F08B] ring-1 ring-[#CFEA6E]/30">Bem-vindo à QMenu</span>
       <h1 data-hero style="--d:50ms" class="landing-display m-0 text-[clamp(40px,5.2vw,64px)] font-bold leading-[1.04]">O menu, o pedido e a conta. Tudo a partir da mesa.</h1>
       <p data-hero style="--d:110ms" class="m-0 max-w-[32em] text-[17px] leading-relaxed text-white/75">
         O cliente lê o QR code, escolhe, pede e paga no telemóvel. A cozinha recebe o pedido na hora e a sua equipa fica livre para servir.
       </p>
       <div data-hero style="--d:170ms" class="flex items-center gap-4 pt-1">
-        <a href="#pedir" data-press class="inline-flex min-h-[52px] items-center gap-3 rounded-full bg-[#D97736] pr-2 pl-6 text-base font-semibold text-[#24231F] no-underline hover:bg-[#E08A50]">
+        <a href="#pedir" data-press class="inline-flex min-h-[52px] items-center gap-3 rounded-full bg-[#CFEA6E] pr-2 pl-6 text-base font-semibold text-[#24231F] no-underline hover:bg-[#DBF28A]">
           Pedir apresentação
           <span class="grid size-9 place-items-center rounded-full bg-[#24231F] text-[#F5EBDD]">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={arrow} />
           </span>
         </a>
         <a href="https://taberna.qmenu.pt" target="_blank" rel="noopener" data-press aria-label="Ver menu de exemplo" class="flex items-center gap-3 font-semibold text-white no-underline">
-          <span class="grid size-[52px] place-items-center rounded-full bg-white text-[#173F35]">
+          <span class="grid size-[52px] place-items-center rounded-full bg-white text-[#0F3340]">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" /></svg>
           </span>
           <span class="hidden text-sm leading-tight sm:block">Ver menu<br />de exemplo</span>
@@ -70,13 +70,13 @@ const arrow = '<path d="M5 12h14M13 6l6 6-6 6"/>';
       <img data-hero style="--d:120ms" src={devices.src} width={devices.width} height={devices.height} alt="O painel da QMenu num tablet e o menu do restaurante num telemóvel" class="relative block h-auto w-full" fetchpriority="high" decoding="async" />
       <!-- Nota flutuante -->
       <p data-hero-pop style="--d:600ms" class="absolute top-0 left-2 m-0 hidden max-w-[240px] items-start gap-2 text-sm leading-snug text-white/85 sm:flex">
-        <span class="mt-0.5 grid size-5 flex-none place-items-center rounded-full bg-[#D97736] text-[#24231F]">
+        <span class="mt-0.5 grid size-5 flex-none place-items-center rounded-full bg-[#CFEA6E] text-[#24231F]">
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
         </span>
         O pedido chega à cozinha no momento em que o cliente o envia
       </p>
       <!-- Cartão flutuante -->
-      <div data-hero-pop style="--d:800ms" class="absolute -bottom-6 left-4 grid gap-0.5 rounded-2xl bg-[#D97736] px-5 py-3.5 text-[#24231F] shadow-[0_18px_40px_rgba(0,0,0,0.25)] sm:left-10">
+      <div data-hero-pop style="--d:800ms" class="absolute -bottom-6 left-4 grid gap-0.5 rounded-2xl bg-[#CFEA6E] px-5 py-3.5 text-[#24231F] shadow-[0_18px_40px_rgba(0,0,0,0.25)] sm:left-10">
         <span class="landing-display text-[28px] leading-none font-bold">0 apps</span>
         <span class="text-[13px] font-medium">para o cliente instalar</span>
       </div>
