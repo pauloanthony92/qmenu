@@ -7,6 +7,7 @@ import Hero from '../components/landing/Hero.astro';
 import HowItWorks from '../components/landing/HowItWorks.astro';
 import LandingFooter from '../components/landing/LandingFooter.astro';
 import Pricing from '../components/landing/Pricing.astro';
+import Showcase from '../components/landing/Showcase.astro';
 import LandingLayout from '../layouts/LandingLayout.astro';
 import { readDemoForm, submitDemoRequest, type DemoValues } from '../lib/landing';
 
@@ -40,6 +41,7 @@ if (landing) {
     >
       <Hero />
       <main>
+        <Showcase />
         <HowItWorks />
         <Benefits />
         <Pricing />

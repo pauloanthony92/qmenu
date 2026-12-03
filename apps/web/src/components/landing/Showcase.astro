@@ -1,0 +1,63 @@
+---
+// "A app": blocos alternados de texto e telemóvel, cada um com uma captura real da QMenu.
+import PhoneMockup from './PhoneMockup.astro';
+import menu from '../../assets/landing/app-menu.webp';
+import prato from '../../assets/landing/app-prato.webp';
+import reserva from '../../assets/landing/app-reserva.webp';
+
+const blocks = [
+  {
+    screen: menu,
+    kicker: 'Para o cliente',
+    title: 'O seu menu, no telemóvel de quem se senta.',
+    text: 'Lê o QR code da mesa e abre o menu na hora, com fotos, preços e a sua marca. Sem descarregar nada, em português ou inglês.',
+    points: ['Fotos e descrições de cada prato', 'Esgotados e sugestões do chef em tempo real', 'Pode ficar no ecrã principal, como uma app'],
+  },
+  {
+    screen: prato,
+    kicker: 'Pedir',
+    title: 'Cada prato com opções, notas e alergénios.',
+    text: 'O cliente escolhe o acompanhamento, deixa uma nota para a cozinha e vê os 14 alergénios obrigatórios. O pedido chega à sala e à cozinha no momento.',
+    points: ['Opções com preço extra', 'Notas para a cozinha', 'Alergénios segundo o Reg. UE 1169/2011'],
+  },
+  {
+    screen: reserva,
+    kicker: 'Além da mesa',
+    title: 'Encomendas e reservas, sem telefonemas.',
+    text: 'Os clientes encomendam para levantar à hora que escolhem e pedem mesa para o dia que querem. A equipa aceita no painel, com um toque.',
+    points: ['Encomendas pagas online ou ao levantar', 'Reservas aceites ou recusadas pela equipa', 'Tudo no mesmo painel, com aviso sonoro'],
+  },
+];
+---
+
+<section id="app" class="scroll-mt-20 bg-[#F7F5F0]">
+  <div class="mx-auto grid max-w-[1180px] gap-20 px-4 py-20 sm:px-6 lg:gap-28 lg:py-28">
+    {
+      blocks.map((b, i) => (
+        <article class:list={['grid items-center gap-10 md:grid-cols-2 md:gap-16', i % 2 === 1 && 'md:[&>*:first-child]:order-2']}>
+          <div data-reveal class="relative grid place-items-center">
+            <div class="absolute size-[300px] rounded-full bg-[#E8EFEC] sm:size-[360px]" aria-hidden="true" />
+            <div class="relative">
+              <PhoneMockup screen={b.screen} />
+            </div>
+          </div>
+          <div data-reveal style="--i:1" class="grid gap-4">
+            <span class="text-sm font-semibold text-[#A9531C]">{b.kicker}</span>
+            <h2 class="landing-display m-0 text-[clamp(28px,3.4vw,40px)] font-semibold leading-[1.12]">{b.title}</h2>
+            <p class="m-0 text-lg leading-relaxed text-[#3f3f3f]">{b.text}</p>
+            <ul class="m-0 mt-1 grid list-none gap-2.5 p-0">
+              {b.points.map((pt) => (
+                <li class="flex items-start gap-3 text-base">
+                  <span class="mt-0.5 grid size-6 flex-none place-items-center rounded-full bg-[#173F35] text-white">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                  </span>
+                  {pt}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </article>
+      ))
+    }
+  </div>
+</section>

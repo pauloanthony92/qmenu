@@ -1,14 +1,10 @@
 ---
-// Topo: barra verde com o logótipo branco; título em tinta, barra "Mesa · Pedido · Conta" em pílula
-// e, à direita, o tablet com o painel e o telemóvel com o menu do cliente.
+// Topo em estilo de página de app: fundo verde a toda a largura, título em branco, duas ações
+// (pedir apresentação e ver o menu de exemplo) e os aparelhos com capturas reais da QMenu.
 import PhoneMockup from './PhoneMockup.astro';
 import TabletMockup from './TabletMockup.astro';
 
-const segments = [
-  { label: 'Mesa', value: 'Lê o QR code' },
-  { label: 'Pedido', value: 'Chega à cozinha' },
-  { label: 'Conta', value: 'Paga à mesa' },
-];
+const chips = ['Sem instalar nada', 'MB WAY e cartão', 'Faturação certificada'];
 ---
 
 <header class="sticky top-0 z-30 bg-[#173F35] text-white">
@@ -17,51 +13,55 @@ const segments = [
       <img src="/landing/qmenu-logo-branco.svg" alt="QMenu" width="122" height="30" class="block h-[30px] w-auto" />
     </a>
     <nav aria-label="Principal" class="hidden items-center gap-8 text-base font-semibold md:flex">
+      <a href="#app" class="py-2 text-white no-underline hover:underline hover:underline-offset-8">A app</a>
       <a href="#como-funciona" class="py-2 text-white no-underline hover:underline hover:underline-offset-8">Como funciona</a>
-      <a href="#vantagens" class="py-2 text-white no-underline hover:underline hover:underline-offset-8">Vantagens</a>
       <a href="#preco" class="py-2 text-white no-underline hover:underline hover:underline-offset-8">Preço</a>
     </nav>
-    <div class="flex items-center gap-2">
-      <a href="#pedir" data-press class="inline-flex min-h-11 items-center rounded-full bg-[#D97736] px-5 text-sm font-semibold text-[#24231F] no-underline hover:bg-[#E08A50]">Pedir apresentação</a>
-    </div>
+    <a href="#pedir" data-press class="inline-flex min-h-11 items-center rounded-full bg-[#D97736] px-5 text-sm font-semibold text-[#24231F] no-underline hover:bg-[#E08A50]">Pedir apresentação</a>
   </div>
 </header>
 
-<section class="mx-auto grid max-w-[1280px] items-center gap-12 px-4 pt-12 pb-16 sm:px-6 lg:grid-cols-[1fr_1.15fr] lg:gap-14 lg:px-10 lg:pt-14 lg:pb-12">
-  <div class="flex flex-col gap-6">
-    <h1 data-hero style="--d:50ms" class="landing-display m-0 text-[clamp(36px,4.6vw,56px)] font-semibold leading-[1.08]">O menu, o pedido e a conta. Tudo a partir da mesa.</h1>
-    <p data-hero style="--d:110ms" class="m-0 max-w-[34em] text-lg leading-relaxed text-[#3f3f3f]">
-      O cliente lê o QR code, escolhe, pede e paga no telemóvel. A cozinha recebe o pedido na hora e a sua equipa fica livre para servir.
-    </p>
+<section class="relative overflow-hidden bg-[#173F35] text-white">
+  <!-- Luz suave atrás dos aparelhos -->
+  <div class="pointer-events-none absolute top-1/3 right-[-10%] size-[640px] rounded-full bg-[#2A574A] opacity-60 blur-[120px]" aria-hidden="true"></div>
 
-    <!-- Barra em pílula: os três momentos, com o botão redondo de ação no fim -->
-    <a href="#pedir" data-hero data-press style="--d:170ms" class="lp-lift mt-2 flex items-center rounded-full border border-[#dddddd] bg-white p-2 text-[#222222] no-underline sm:max-w-[560px]" aria-label="Pedir apresentação">
-      <span class="grid flex-1 grid-cols-3">
+  <div class="relative mx-auto grid max-w-[1280px] items-center gap-12 px-4 pt-10 pb-0 sm:px-6 lg:grid-cols-[1fr_1.15fr] lg:gap-14 lg:px-10 lg:pt-16">
+    <div class="flex flex-col gap-6 lg:pb-24">
+      <h1 data-hero style="--d:50ms" class="landing-display m-0 text-[clamp(38px,5vw,60px)] font-semibold leading-[1.05]">O menu, o pedido e a conta. Tudo a partir da mesa.</h1>
+      <p data-hero style="--d:110ms" class="m-0 max-w-[32em] text-lg leading-relaxed text-white/80">
+        O cliente lê o QR code, escolhe, pede e paga no telemóvel. A cozinha recebe o pedido na hora e a sua equipa fica livre para servir.
+      </p>
+
+      <div data-hero style="--d:170ms" class="flex flex-wrap gap-3 pt-1">
+        <a href="#pedir" data-press class="inline-flex min-h-[52px] items-center rounded-full bg-[#D97736] px-6 text-base font-semibold text-[#24231F] no-underline hover:bg-[#E08A50]">Pedir apresentação</a>
+        <a href="https://taberna.qmenu.pt" target="_blank" rel="noopener" data-press class="inline-flex min-h-[52px] items-center gap-2 rounded-full px-6 text-base font-semibold text-white no-underline ring-[1.5px] ring-white/40 ring-inset hover:bg-white/10">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"></rect><path d="M11 18h2"></path></svg>
+          Ver menu de exemplo
+        </a>
+      </div>
+
+      <ul data-hero style="--d:220ms" class="m-0 flex list-none flex-wrap gap-2 p-0 text-sm text-white/85">
         {
-          segments.map((s, i) => (
-            <span class:list={['grid min-w-0 gap-0.5 px-3 py-1.5 sm:px-5', i > 0 && 'border-l border-[#dddddd]']}>
-              <span class="text-sm font-semibold sm:text-xs">{s.label}</span>
-              <span class="hidden truncate text-sm text-[#6a6a6a] sm:block">{s.value}</span>
-            </span>
+          chips.map((c) => (
+            <li class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#E9A06F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+              {c}
+            </li>
           ))
         }
-      </span>
-      <span class="grid size-12 flex-none place-items-center rounded-full bg-[#D97736] text-[#24231F]" aria-hidden="true">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
-      </span>
-    </a>
-
-    <p data-hero style="--d:220ms" class="m-0 text-sm text-[#6a6a6a]">Acesso só depois de uma apresentação curta, para ver se faz sentido para o seu negócio.</p>
-  </div>
-
-  <!-- O restaurante no tablet (painel) e o cliente no telemóvel (menu) -->
-  <div class="relative pb-8 sm:pb-12 lg:pb-8">
-    <div data-hero style="--d:120ms" class="mr-10 sm:mr-24 lg:mr-20">
-      <TabletMockup />
+      </ul>
+      <p data-hero style="--d:260ms" class="m-0 text-sm text-white/60">Acesso só depois de uma apresentação curta, para ver se faz sentido para o seu negócio.</p>
     </div>
-    <div data-hero-pop style="--d:380ms" class="absolute right-0 bottom-0">
-      <div class="origin-bottom-right scale-[0.58] sm:scale-[0.7] lg:scale-[0.74]">
-        <PhoneMockup />
+
+    <!-- Aparelhos: o painel no tablet e o menu no telemóvel -->
+    <div class="relative self-end pb-10 lg:pb-16">
+      <div data-hero style="--d:120ms" class="mr-10 sm:mr-24 lg:mr-20">
+        <TabletMockup />
+      </div>
+      <div data-hero-pop style="--d:380ms" class="absolute right-0 bottom-0">
+        <div class="origin-bottom-right scale-[0.6] sm:scale-[0.72] lg:scale-[0.78]">
+          <PhoneMockup />
+        </div>
       </div>
     </div>
   </div>

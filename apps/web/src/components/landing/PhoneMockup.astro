@@ -2,6 +2,13 @@
 // Telemóvel com uma captura real do menu em produção (taberna.qmenu.pt).
 // Moldura desenhada em CSS: aro escuro, ilha da câmara e botões laterais.
 import menu from '../../assets/landing/app-menu.webp';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  /** Captura a mostrar no ecrã (por defeito, o menu). */
+  screen?: ImageMetadata;
+}
+const { screen = menu } = Astro.props;
 ---
 
 <div class="relative w-[250px] sm:w-[270px]" aria-hidden="true">
@@ -10,7 +17,7 @@ import menu from '../../assets/landing/app-menu.webp';
   <div class="rounded-[42px] bg-[#1b1b1d] p-[9px] shadow-[0_30px_60px_rgba(0,0,0,0.28),inset_0_0_0_1.5px_#3a3a3d]">
     <div class="relative overflow-hidden rounded-[34px] bg-white">
       <span class="absolute top-[9px] left-1/2 z-10 h-[22px] w-[78px] -translate-x-1/2 rounded-full bg-[#1b1b1d]"></span>
-      <img src={menu.src} alt="" width="560" height="1212" class="block aspect-[390/844] w-full object-cover object-top" decoding="async" />
+      <img src={screen.src} alt="" width="560" height="1212" class="block aspect-[390/844] w-full object-cover object-top" decoding="async" />
     </div>
   </div>
 </div>
