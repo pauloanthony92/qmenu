@@ -1,0 +1,72 @@
+---
+// Aviso de privacidade: o site não usa cookies de publicidade nem de análise, por isso o aviso só informa
+// (não há escolhas a fazer). Aparece uma vez; "Percebi" guarda a resposta neste browser.
+---
+
+<div data-privacy hidden role="dialog" aria-live="polite" aria-labelledby="privacidade-titulo" class="privacy fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-[420px] rounded-[20px] bg-[#0F3340] p-5 text-white shadow-[0_18px_50px_rgba(0,0,0,0.35)] ring-1 ring-white/10 sm:right-5 sm:left-auto sm:mx-0">
+  <div class="flex items-start gap-3">
+    <span class="grid size-10 flex-none place-items-center rounded-full bg-[#CFEA6E] text-[#0F3340]" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg>
+    </span>
+    <div class="grid gap-1.5">
+      <h2 id="privacidade-titulo" class="m-0 text-base font-semibold">A sua privacidade</h2>
+      <p class="m-0 text-sm leading-relaxed text-white/75">
+        Este site não usa cookies de publicidade nem de análise. Só guardamos o necessário para funcionar e os dados que nos envia no formulário.
+      </p>
+    </div>
+  </div>
+  <div class="mt-4 flex items-center justify-end gap-2">
+    <a href="/privacidade" class="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold text-white/85 no-underline hover:text-white">Ler a política</a>
+    <button type="button" data-privacy-ok class="min-h-11 rounded-full bg-[#CFEA6E] px-5 text-sm font-semibold text-[#0F3340] hover:bg-[#DBF28A]">Percebi</button>
+  </div>
+</div>
+
+<script>
+  const KEY = 'qmenu:privacidade';
+  const box = document.querySelector<HTMLElement>('[data-privacy]');
+  let seen = false;
+  try {
+    seen = !!localStorage.getItem(KEY);
+  } catch {
+    /* sem armazenamento: mostra o aviso */
+  }
+  if (box && !seen && !navigator.webdriver) {
+    setTimeout(() => (box.hidden = false), 1200);
+    box.querySelector('[data-privacy-ok]')?.addEventListener('click', () => {
+      try {
+        localStorage.setItem(KEY, String(Date.now()));
+      } catch {
+        /* sem armazenamento */
+      }
+      box.classList.add('is-leaving');
+      setTimeout(() => (box.hidden = true), 250);
+    });
+  }
+</script>
+
+<style>
+  .privacy:not([hidden]) {
+    animation: privacy-in 400ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+  .privacy.is-leaving {
+    animation: privacy-out 250ms ease forwards;
+  }
+  @keyframes privacy-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+  @keyframes privacy-out {
+    to {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .privacy:not([hidden]),
+    .privacy.is-leaving {
+      animation-name: none;
+    }
+  }
+</style>

@@ -3,6 +3,7 @@
 // Linguagem visual: fundo branco, tinta quase preta, linhas finas, cantos redondos e uma só sombra;
 // a fotografia dá o peso e o verde da QMenu é a única cor de ação.
 import '../styles/global.css';
+import PrivacyNotice from '../components/landing/PrivacyNotice.astro';
 
 interface Props {
   title: string;
@@ -69,6 +70,7 @@ const jsonLd = {
   </head>
   <body class="bg-white font-['DM_Sans',system-ui,sans-serif] text-[#222222] antialiased">
     <slot />
+    <PrivacyNotice />
     <script is:inline>
       // Secções que aparecem ao chegar ao ecrã, uma só vez. Sem JavaScript, ficam visíveis.
       (function () {
