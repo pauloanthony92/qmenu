@@ -1,7 +1,9 @@
 ---
 // Domínio principal (qmenu.pt): página pública da QMenu. Noutro domínio: o menu do restaurante.
 import MenuPage from '../components/MenuPage.astro';
-import Benefits from '../components/landing/Benefits.astro';
+import About from '../components/landing/About.astro';
+import Highlights from '../components/landing/Highlights.astro';
+import Services from '../components/landing/Services.astro';
 import DemoForm from '../components/landing/DemoForm.astro';
 import Hero from '../components/landing/Hero.astro';
 import HowItWorks from '../components/landing/HowItWorks.astro';
@@ -41,9 +43,11 @@ if (landing) {
     >
       <Hero />
       <main>
+        <Highlights />
+        <About />
+        <Services />
         <Showcase />
         <HowItWorks />
-        <Benefits />
         <Pricing />
         <DemoForm sent={sent} values={values} errors={errors} message={message} />
       </main>

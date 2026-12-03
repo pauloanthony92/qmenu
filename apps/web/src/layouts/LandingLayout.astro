@@ -62,12 +62,12 @@ const jsonLd = {
     <meta property="og:image" content={og} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" />
     <link rel="sitemap" href="/sitemap.xml" />
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
-  <body class="bg-white font-['Inter',system-ui,sans-serif] text-[#222222] antialiased">
+  <body class="bg-white font-['DM_Sans',system-ui,sans-serif] text-[#222222] antialiased">
     <slot />
     <script is:inline>
       // Secções que aparecem ao chegar ao ecrã, uma só vez. Sem JavaScript, ficam visíveis.
