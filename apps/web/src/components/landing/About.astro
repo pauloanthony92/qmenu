@@ -1,62 +1,22 @@
 ---
-// "A QMenu": fotografia e texto, com o que muda para o cliente e para a equipa, e uma barra de ação.
+// O que muda para o cliente e para a equipa, ao lado de uma fotografia da sala.
 import sala from '../../assets/landing/sala-900.webp';
-import polvo from '../../assets/landing/polvo-640.webp';
 ---
 
 <section class="mx-auto grid max-w-[1240px] items-center gap-12 px-4 py-24 sm:px-6 lg:grid-cols-2 lg:gap-16">
-  <div data-reveal class="relative">
-    <img src={sala.src} width={sala.width} height={sala.height} alt="Sala de restaurante com mesas postas" class="block aspect-[4/3] w-full rounded-[20px] object-cover" loading="lazy" decoding="async" />
-    <img src={polvo.src} width="220" height="165" alt="Polvo à lagareiro" class="absolute -right-3 -bottom-8 hidden w-[42%] rounded-[16px] object-cover ring-[6px] ring-white sm:block" loading="lazy" decoding="async" />
-  </div>
+  <img data-reveal src={sala.src} width={sala.width} height={sala.height} alt="Sala de restaurante com mesas postas" class="block aspect-[4/3] w-full rounded-[20px] object-cover" loading="lazy" decoding="async" />
 
-  <div data-reveal style="--i:1" class="grid gap-6">
-    <span class="justify-self-start rounded-full bg-[#EEF6D3] px-4 py-1.5 text-sm font-medium text-[#3F5A10]">A QMenu</span>
+  <div data-reveal style="--i:1" class="grid gap-8">
     <h2 class="landing-display m-0 text-[clamp(30px,3.6vw,44px)] leading-[1.1] font-bold text-[#0F3340]">Feito para o dia a dia de um restaurante.</h2>
-    <div class="grid gap-6 sm:grid-cols-2">
-      <div class="grid content-start gap-2">
-        <span class="grid size-11 place-items-center rounded-full bg-[#CFEA6E] text-[#24231F]">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5" /><path d="M11 18h2" /></svg>
-        </span>
-        <h3 class="m-0 text-lg font-semibold">Para o cliente</h3>
-        <p class="m-0 text-[15px] leading-relaxed text-[#5B6B70]">Pede quando quer, sem esperar pelo empregado, e paga no telemóvel sem pedir a conta.</p>
+    <dl class="m-0 grid gap-6">
+      <div class="grid gap-1.5 border-l-2 border-[#CFEA6E] pl-5">
+        <dt class="text-lg font-semibold text-[#0F3340]">Para o cliente</dt>
+        <dd class="m-0 text-[16px] leading-relaxed text-[#5B6B70]">Pede quando quer, sem esperar pelo empregado, e paga no telemóvel sem pedir a conta.</dd>
       </div>
-      <div class="grid content-start gap-2">
-        <span class="grid size-11 place-items-center rounded-full bg-[#CFEA6E] text-[#24231F]">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h18M5 11a7 7 0 0 1 14 0M4 15h16l-1 4H5z" /></svg>
-        </span>
-        <h3 class="m-0 text-lg font-semibold">Para a equipa</h3>
-        <p class="m-0 text-[15px] leading-relaxed text-[#5B6B70]">Os pedidos chegam certos à cozinha, as mesas rodam mais depressa e as faturas saem sozinhas.</p>
+      <div class="grid gap-1.5 border-l-2 border-[#CFEA6E] pl-5">
+        <dt class="text-lg font-semibold text-[#0F3340]">Para a equipa</dt>
+        <dd class="m-0 text-[16px] leading-relaxed text-[#5B6B70]">Os pedidos chegam certos à cozinha, as mesas rodam mais depressa e as faturas saem sozinhas.</dd>
       </div>
-    </div>
-    <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#0F3340] p-3 pl-5 text-white sm:rounded-full sm:py-2 sm:pr-2">
-      <span class="flex items-center gap-2 text-sm">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D9F08B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
-        Comece com 14 dias grátis, sem cartão.
-      </span>
-      <a href="#pedir" data-press class="inline-flex min-h-10 items-center rounded-full bg-[#CFEA6E] px-5 text-sm font-semibold text-[#24231F] no-underline hover:bg-[#DBF28A]">Pedir apresentação</a>
-    </div>
+    </dl>
   </div>
-</section>
-
-<!-- Números (todos verdadeiros) -->
-<section class="mx-auto max-w-[1240px] px-4 pb-24 sm:px-6" aria-label="A QMenu em números">
-  <dl class="m-0 grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
-    {
-      [
-        ['19 €', 'por restaurante por mês, mais IVA'],
-        ['14', 'dias grátis depois de ativarmos a conta'],
-        ['0', 'apps para o cliente instalar'],
-        ['2', 'idiomas no menu: português e inglês'],
-      ].map(([n, t], i) => (
-        <div data-reveal style={`--i:${i}`} class="grid gap-2 border-t-2 border-[#E4EAEB] pt-5">
-          <span class="-mt-[22px] mb-3 block h-[2px] w-16 bg-[#CFEA6E]" />
-          <dt class="landing-display flex items-start gap-1 text-[44px] leading-none font-bold text-[#0F3340]">
-            {n}
-          </dt>
-          <dd class="m-0 max-w-[16em] text-sm text-[#5B6B70]">{t}</dd>
-        </div>
-      ))
-    }
-  </dl>
 </section>
