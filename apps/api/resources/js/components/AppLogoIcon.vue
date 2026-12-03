@@ -24,6 +24,6 @@ const maskId = `qm-cut-${Math.random().toString(36).slice(2, 8)}`;
         </defs>
         <rect x="6" y="6" width="46" height="46" rx="15" fill="none" stroke="currentColor" stroke-width="8" :mask="`url(#${maskId})`" />
         <rect x="21" y="21" width="16" height="16" rx="5" fill="currentColor" stroke="none" />
-        <line x1="44" y1="44" x2="56" y2="56" stroke="#D97736" stroke-width="8" stroke-linecap="round" />
+        <line x1="44" y1="44" x2="56" y2="56" stroke="#CFEA6E" stroke-width="8" stroke-linecap="round" />
     </svg>
 </template>
