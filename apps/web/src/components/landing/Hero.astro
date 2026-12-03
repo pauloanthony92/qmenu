@@ -2,6 +2,7 @@
 // Topo: menu em barra de pílula ao centro, etiqueta de boas-vindas, título, ação principal com seta,
 // botão redondo para o menu de exemplo, factos reais e os aparelhos com um cartão flutuante.
 import devices from '../../assets/landing/aparelhos.webp';
+import heroBg from '../../assets/landing/hero-bg.webp';
 
 const nav = [
   ['#inicio', 'Início'],
@@ -13,6 +14,9 @@ const arrow = '<path d="M5 12h14M13 6l6 6-6 6"/>';
 ---
 
 <div id="inicio" class="relative overflow-hidden bg-black text-white">
+  <!-- Fotografia de um restaurante ao fundo, coberta a 80% de preto -->
+  <img src={heroBg.src} width={heroBg.width} height={heroBg.height} alt="" aria-hidden="true" class="pointer-events-none absolute inset-0 size-full object-cover" fetchpriority="high" decoding="async" />
+  <div class="pointer-events-none absolute inset-0 bg-black/80" aria-hidden="true"></div>
 
   <header class="relative z-30">
     <div class="mx-auto flex h-20 max-w-[1240px] items-center justify-between gap-4 px-4 sm:px-6">
