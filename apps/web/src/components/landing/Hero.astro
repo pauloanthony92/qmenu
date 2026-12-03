@@ -1,8 +1,7 @@
 ---
 // Topo em estilo de página de app: fundo verde a toda a largura, título em branco, duas ações
-// (pedir apresentação e ver o menu de exemplo) e os aparelhos com capturas reais da QMenu.
-import PhoneMockup from './PhoneMockup.astro';
-import TabletMockup from './TabletMockup.astro';
+// (pedir apresentação e ver o menu de exemplo) e um tablet e um telemóvel reais com capturas da QMenu.
+import devices from '../../assets/landing/aparelhos.webp';
 
 const chips = ['Sem instalar nada', 'MB WAY e cartão', 'Faturação certificada'];
 ---
@@ -53,16 +52,17 @@ const chips = ['Sem instalar nada', 'MB WAY e cartão', 'Faturação certificada
       <p data-hero style="--d:260ms" class="m-0 text-sm text-white/60">Acesso só depois de uma apresentação curta, para ver se faz sentido para o seu negócio.</p>
     </div>
 
-    <!-- Aparelhos: o painel no tablet e o menu no telemóvel -->
-    <div class="relative pb-12 sm:pb-16 lg:pb-14">
-      <div data-hero style="--d:120ms" class="mr-12 sm:mr-28 lg:mr-24">
-        <TabletMockup />
-      </div>
-      <div data-hero-pop style="--d:380ms" class="absolute right-0 bottom-0">
-        <div class="origin-bottom-right scale-[0.58] sm:scale-[0.72] lg:scale-[0.76]">
-          <PhoneMockup />
-        </div>
-      </div>
+    <!-- Tablet e telemóvel reais (mockup fotográfico) com as capturas do painel e do menu em produção -->
+    <div data-hero style="--d:120ms" class="relative">
+      <img
+        src={devices.src}
+        width={devices.width}
+        height={devices.height}
+        alt="O painel da QMenu num tablet e o menu do restaurante num telemóvel"
+        class="block h-auto w-full"
+        fetchpriority="high"
+        decoding="async"
+      />
     </div>
   </div>
 </section>
