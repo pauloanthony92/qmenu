@@ -1,0 +1,94 @@
+---
+// Menu do topo do site: fixo ao fazer scroll (fundo escuro desfocado depois do topo),
+// marca a secção onde se está e, no telemóvel, abre-se com o botão ☰.
+const nav = [
+  ['#inicio', 'Início'],
+  ['#servicos', 'Serviços'],
+  ['#app', 'A app'],
+  ['#como-funciona', 'Como funciona'],
+  ['#preco', 'Preço'],
+];
+const arrow = '<path d="M5 12h14M13 6l6 6-6 6"/>';
+---
+
+<header data-sitenav class="fixed inset-x-0 top-0 z-50 text-white transition-[background-color,box-shadow] duration-300 data-[scrolled]:bg-black/75 data-[scrolled]:shadow-[0_1px_0_rgba(255,255,255,0.08)] data-[scrolled]:backdrop-blur-md">
+  <div class="mx-auto flex h-[72px] max-w-[1240px] items-center justify-between gap-4 px-4 sm:px-6">
+    <a href="/" aria-label="QMenu, início" class="flex items-center">
+      <img src="/landing/qmenu-icone-branco.svg?v=2" alt="QMenu" width="40" height="40" class="block size-10" />
+    </a>
+
+    <nav aria-label="Principal" class="hidden items-center gap-0.5 rounded-full bg-white/[0.07] p-1 text-[15px] font-medium ring-1 ring-white/10 lg:flex">
+      {
+        nav.map(([href, label]) => (
+          <a href={href} data-navlink={href.slice(1)} class="rounded-full px-4 py-2 text-white/75 no-underline transition-colors hover:text-white aria-[current=true]:bg-white aria-[current=true]:text-[#0F3340]">
+            {label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <a href="#pedir" data-press class="hidden min-h-11 items-center gap-2 rounded-full bg-[#CFEA6E] px-5 text-sm font-semibold text-[#0F3340] no-underline hover:bg-[#DBF28A] sm:inline-flex">
+        Pedir apresentação
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={arrow} />
+      </a>
+      <button type="button" data-navtoggle aria-expanded="false" aria-controls="menu-movel" aria-label="Abrir o menu" class="grid size-11 place-items-center rounded-full bg-white/10 ring-1 ring-white/15 lg:hidden">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path data-icon-open d="M4 7h16M4 12h16M4 17h16" /><path data-icon-close d="M6 6l12 12M18 6L6 18" class="hidden" /></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Menu no telemóvel -->
+  <div id="menu-movel" data-navpanel hidden class="border-t border-white/10 bg-black/90 px-4 pb-6 backdrop-blur-md lg:hidden">
+    <nav aria-label="Principal (telemóvel)" class="mx-auto grid max-w-[1240px] py-2">
+      {
+        nav.map(([href, label]) => (
+          <a href={href} data-navlink={href.slice(1)} class="flex min-h-12 items-center justify-between border-b border-white/10 text-lg font-medium text-white/85 no-underline aria-[current=true]:text-[#CFEA6E]">
+            {label}
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={arrow} />
+          </a>
+        ))
+      }
+    </nav>
+    <a href="#pedir" class="mt-5 flex min-h-12 items-center justify-center rounded-full bg-[#CFEA6E] font-semibold text-[#0F3340] no-underline">Pedir apresentação</a>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-sitenav]');
+  if (header) {
+    // Fundo escuro depois de sair do topo.
+    const onScroll = () => header.toggleAttribute('data-scrolled', scrollY > 24);
+    onScroll();
+    addEventListener('scroll', onScroll, { passive: true });
+
+    // Abrir e fechar no telemóvel.
+    const toggle = header.querySelector<HTMLButtonElement>('[data-navtoggle]')!;
+    const panel = header.querySelector<HTMLElement>('[data-navpanel]')!;
+    const setOpen = (open: boolean) => {
+      panel.hidden = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Fechar o menu' : 'Abrir o menu');
+      toggle.querySelector('[data-icon-open]')!.classList.toggle('hidden', open);
+      toggle.querySelector('[data-icon-close]')!.classList.toggle('hidden', !open);
+      header.toggleAttribute('data-scrolled', open || scrollY > 24);
+    };
+    toggle.addEventListener('click', () => setOpen(panel.hidden));
+    panel.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+    addEventListener('keydown', (e) => e.key === 'Escape' && !panel.hidden && (setOpen(false), toggle.focus()));
+
+    // Marca a secção visível.
+    const links = [...header.querySelectorAll<HTMLAnchorElement>('[data-navlink]')];
+    const ids = [...new Set(links.map((l) => l.dataset.navlink!))];
+    const sections = ids.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
+    const io = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+        if (!visible) return;
+        links.forEach((l) => l.setAttribute('aria-current', String(l.dataset.navlink === visible.target.id)));
+      },
+      { rootMargin: '-45% 0px -50% 0px' },
+    );
+    sections.forEach((s) => io.observe(s));
+  }
+</script>

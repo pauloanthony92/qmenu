@@ -1,5 +1,5 @@
 ---
-// Como funciona: três cartões com o ecrã de cada momento, desenhados em HTML (não são capturas).
+// Como funciona: secção escura com três passos numerados, ligados por uma linha, e o ecrã de cada momento.
 import thumb from '../../assets/landing/bacalhau-96.webp';
 import thumb2 from '../../assets/landing/pato-96.webp';
 
@@ -20,14 +20,24 @@ const qr = [
 ];
 ---
 
-<section id="como-funciona" class="mx-auto max-w-[1280px] scroll-mt-24 px-4 pt-20 pb-16 sm:px-6 lg:px-10">
-  <h2 data-reveal class="landing-display m-0 max-w-[22ch] text-[clamp(26px,3vw,34px)] font-semibold leading-[1.15]">Do QR code à cozinha, sem esperar pelo empregado.</h2>
-  <ol class="m-0 mt-8 grid list-none gap-x-4 gap-y-8 p-0 sm:grid-cols-2 lg:grid-cols-3">
+<section id="como-funciona" class="scroll-mt-16 bg-[#0F3340] text-white">
+ <div class="mx-auto max-w-[1240px] px-4 py-24 sm:px-6">
+  <div class="grid items-end gap-6 lg:grid-cols-[1.2fr_1fr]">
+    <h2 data-reveal class="landing-display m-0 max-w-[18ch] text-[clamp(30px,3.6vw,44px)] leading-[1.1] font-bold">Do QR code à cozinha, sem esperar pelo empregado.</h2>
+    <p data-reveal style="--i:1" class="m-0 max-w-[34em] text-[16px] leading-relaxed text-white/70">Três passos, todos no telemóvel do cliente. A equipa só aparece para servir, ou para receber, se o cliente preferir pagar ao empregado.</p>
+  </div>
+  <ol class="relative m-0 mt-14 grid list-none gap-x-6 gap-y-12 p-0 md:grid-cols-3">
+    <!-- Linha que liga os três passos -->
+    <span class="pointer-events-none absolute top-[22px] right-[16%] left-[16%] hidden border-t-2 border-dashed border-[#CFEA6E]/35 md:block" aria-hidden="true"></span>
     {
       steps.map((s, i) => (
-        <li data-reveal style={`--i:${i + 1}`} class="grid gap-3">
-          <div class="relative grid aspect-[4/3] place-items-center overflow-hidden rounded-[14px] bg-[#E3EEF0]" aria-hidden="true">
-            <span class="lp-lift absolute top-3 left-3 rounded-full bg-white px-3 py-1 text-[11px] font-semibold">Passo {i + 1}</span>
+        <li data-reveal style={`--i:${i + 1}`} class="grid content-start gap-5">
+          <span class="relative z-10 grid size-11 place-items-center justify-self-start rounded-full bg-[#CFEA6E] font-mono text-sm font-bold text-[#0F3340] ring-[6px] ring-[#0F3340] md:justify-self-center">0{i + 1}</span>
+          <div class="grid gap-1.5 md:text-center">
+            <h3 class="m-0 text-xl font-semibold">{s.title}</h3>
+            <p class="m-0 text-[15px] leading-relaxed text-white/65">{s.text}</p>
+          </div>
+          <div class="relative grid aspect-[4/3] place-items-center overflow-hidden rounded-[20px] bg-white/[0.06] text-[#222222] ring-1 ring-white/10" aria-hidden="true">
 
             {i === 0 && (
               <div class="lp-lift grid w-[44%] justify-items-center gap-2 rounded-[12px] bg-white p-3.5">
@@ -64,12 +74,9 @@ const qr = [
               </div>
             )}
           </div>
-          <div class="grid gap-1">
-            <h3 class="m-0 text-base font-semibold">{s.title}</h3>
-            <p class="m-0 text-sm leading-[1.43] text-[#6a6a6a]">{s.text}</p>
-          </div>
         </li>
       ))
     }
   </ol>
+ </div>
 </section>

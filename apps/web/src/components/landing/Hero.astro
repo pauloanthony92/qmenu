@@ -1,15 +1,10 @@
 ---
-// Topo: menu em barra de pílula ao centro, etiqueta de boas-vindas, título, ação principal com seta,
-// botão redondo para o menu de exemplo, factos reais e os aparelhos com um cartão flutuante.
+// Topo: menu fixo (SiteNav), título, ação principal com seta, botão redondo para o menu de
+// exemplo e os aparelhos com capturas reais, sobre a fotografia de um restaurante.
 import devices from '../../assets/landing/aparelhos.webp';
 import heroBg from '../../assets/landing/hero-bg.webp';
+import SiteNav from './SiteNav.astro';
 
-const nav = [
-  ['#inicio', 'Início'],
-  ['#servicos', 'Serviços'],
-  ['#app', 'A app'],
-  ['#preco', 'Preço'],
-];
 const arrow = '<path d="M5 12h14M13 6l6 6-6 6"/>';
 ---
 
@@ -18,22 +13,10 @@ const arrow = '<path d="M5 12h14M13 6l6 6-6 6"/>';
   <img src={heroBg.src} width={heroBg.width} height={heroBg.height} alt="" aria-hidden="true" class="pointer-events-none absolute inset-0 size-full object-cover" fetchpriority="high" decoding="async" />
   <div class="pointer-events-none absolute inset-0 bg-black/80" aria-hidden="true"></div>
 
-  <header class="relative z-30">
-    <div class="mx-auto flex h-20 max-w-[1240px] items-center justify-between gap-4 px-4 sm:px-6">
-      <a href="/" aria-label="QMenu, início" class="flex items-center">
-        <img src="/landing/qmenu-icone-branco.svg?v=2" alt="QMenu" width="40" height="40" class="block size-10" />
-      </a>
-      <nav aria-label="Principal" class="hidden items-center gap-1 rounded-full bg-white/[0.06] p-1.5 text-[15px] font-medium ring-1 ring-white/10 md:flex">
-        {nav.map(([href, label]) => <a href={href} class="rounded-full px-4 py-2 text-white/85 no-underline hover:bg-white/10 hover:text-white">{label}</a>)}
-      </nav>
-      <a href="#pedir" data-press class="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-[#0F3340] no-underline hover:bg-[#F5EBDD]">
-        Pedir apresentação
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={arrow} />
-      </a>
-    </div>
-  </header>
+  <SiteNav />
 
-  <section class="relative mx-auto grid max-w-[1240px] items-center gap-12 px-4 pt-8 pb-24 sm:px-6 lg:grid-cols-[1fr_1.05fr] lg:pt-14 lg:pb-32">
+
+  <section class="relative mx-auto grid max-w-[1240px] items-center gap-12 px-4 pt-28 pb-24 sm:px-6 lg:grid-cols-[1fr_1.05fr] lg:pt-36 lg:pb-32">
     <div class="flex flex-col items-start gap-6">
       <h1 data-hero style="--d:50ms" class="landing-display m-0 text-[clamp(40px,5.2vw,64px)] font-bold leading-[1.04]">O menu, o pedido e a conta. Tudo a partir da mesa.</h1>
       <p data-hero style="--d:110ms" class="m-0 max-w-[32em] text-[17px] leading-relaxed text-white/75">
