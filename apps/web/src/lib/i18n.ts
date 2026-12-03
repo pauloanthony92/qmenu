@@ -213,6 +213,7 @@ const UI = {
       closed: 'Este restaurante não está a aceitar encomendas neste momento.',
       callUs: 'Ligar para o restaurante',
       seeMenu: 'Ver o menu',
+      backToMenu: 'Voltar ao menu',
     },
     booking: {
       cta: 'Reservar mesa',
@@ -251,6 +252,9 @@ const UI = {
       keep: 'Manter',
       again: 'Fazer outro pedido',
       live: 'Esta página atualiza sozinha.',
+      mine: 'As suas reservas',
+      newBooking: 'Nova reserva',
+      short: { pending: 'À espera', confirmed: 'Confirmada', declined: 'Recusada', cancelled: 'Cancelada' },
     },
     install: {
       title: (name: string) => `Tenha ${name} no ecrã principal`,
@@ -472,6 +476,7 @@ const UI = {
       closed: 'This restaurant is not taking pickup orders right now.',
       callUs: 'Call the restaurant',
       seeMenu: 'See the menu',
+      backToMenu: 'Back to menu',
     },
     booking: {
       cta: 'Book a table',
@@ -510,6 +515,9 @@ const UI = {
       keep: 'Keep it',
       again: 'Make another request',
       live: 'This page updates by itself.',
+      mine: 'Your bookings',
+      newBooking: 'New booking',
+      short: { pending: 'Waiting', confirmed: 'Confirmed', declined: 'Declined', cancelled: 'Cancelled' },
     },
     install: {
       title: (name: string) => `Keep ${name} on your home screen`,

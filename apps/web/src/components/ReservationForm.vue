@@ -92,14 +92,14 @@ const field = 'min-h-12 w-full rounded-md border-[1.5px] border-border bg-surfac
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
         </button>
       </div>
-      <p class="text-[13px] text-muted">{{ t.biggerGroup(maxParty) }}<template v-if="phone"> <a :href="`tel:${phone}`" class="font-semibold underline underline-offset-4">{{ phone }}</a></template></p>
+      <p class="text-[13px] text-muted">{{ t.biggerGroup(maxParty) }}<template v-if="phone">{{ ' ' }}<a :href="`tel:${phone}`" class="font-semibold underline underline-offset-4">{{ phone }}</a></template></p>
       <p v-if="errors.party_size" class="text-[13px] font-medium text-danger">{{ errors.party_size }}</p>
     </div>
 
     <div class="grid gap-2">
       <label for="dia" class="font-semibold">{{ t.date }}</label>
       <div class="flex flex-wrap gap-2">
-        <button v-for="q in quick" :key="q.value" type="button" class="min-h-11 rounded-full px-4 font-semibold ring-[1.5px] ring-inset" :class="form.date === q.value ? 'bg-primary text-on-primary ring-primary' : 'bg-surface ring-border'" :aria-pressed="form.date === q.value" @click="form.date = q.value">{{ q.label }}</button>
+        <button v-for="q in quick" :key="q.value" type="button" class="min-h-11 rounded-full px-4 font-semibold ring-[1.5px] ring-inset first-letter:uppercase" :class="form.date === q.value ? 'bg-primary text-on-primary ring-primary' : 'bg-surface ring-border'" :aria-pressed="form.date === q.value" @click="form.date = q.value">{{ q.label }}</button>
       </div>
       <input id="dia" v-model="form.date" type="date" :min="minDate" :max="maxDate" :class="field" :aria-invalid="!!errors.date" />
       <p v-if="errors.date" class="text-[13px] font-medium text-danger">{{ errors.date }}</p>

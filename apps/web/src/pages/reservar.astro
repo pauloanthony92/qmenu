@@ -5,6 +5,7 @@ import BookingShell from '../components/BookingShell.astro';
 import NotFound from '../components/NotFound.astro';
 import ReservationForm from '../components/ReservationForm.vue';
 import InstallPrompt from '../components/InstallPrompt.vue';
+import MyReservations from '../components/MyReservations.vue';
 import { ui } from '../lib/i18n';
 
 const { site, locale } = Astro.locals;
@@ -19,6 +20,7 @@ const enabled = !!site?.reservations?.enabled;
       <BookingShell site={site} locale={locale} title={t.booking.title}>
         {enabled ? (
           <>
+            <MyReservations client:load locale={locale} />
             <p class="text-muted">{t.booking.intro}</p>
             <ReservationForm
               client:load

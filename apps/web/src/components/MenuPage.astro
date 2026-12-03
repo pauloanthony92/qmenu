@@ -65,6 +65,12 @@ const reverb = reverbKey
   site ? (
     <SiteLayout site={site} locale={locale} title={title} description={description} noindex={!!mesa}>
       {!site.preview && <Splash site={site} locale={locale} />}
+      {encomenda && (
+        <a href={Astro.url.searchParams.get('lang') ? `/?lang=${locale}` : '/'} data-press class="mx-4 mt-3 -mb-1 inline-flex min-h-11 items-center gap-1 rounded-full pr-3 pl-1 font-semibold text-muted">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+          {t.takeaway.backToMenu}
+        </a>
+      )}
       {site.preview && (
         <p role="status" class="sticky top-0 z-50 bg-accent px-4 py-2 text-center text-[13px] font-semibold text-on-accent">
           {t.previewBanner}
