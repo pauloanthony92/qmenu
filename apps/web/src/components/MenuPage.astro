@@ -8,6 +8,7 @@ import NotFound from './NotFound.astro';
 import OrderApp from './order/OrderApp.vue';
 import WhatsappPrompt from './WhatsappPrompt.vue';
 import InstallPrompt from './InstallPrompt.vue';
+import Splash from './Splash.astro';
 import { tr, ui } from '../lib/i18n';
 import { checkTable, requestHost } from '../lib/proxy';
 import { env } from '../lib/site';
@@ -63,6 +64,7 @@ const reverb = reverbKey
 {
   site ? (
     <SiteLayout site={site} locale={locale} title={title} description={description} noindex={!!mesa}>
+      {!site.preview && <Splash site={site} locale={locale} />}
       {site.preview && (
         <p role="status" class="sticky top-0 z-50 bg-accent px-4 py-2 text-center text-[13px] font-semibold text-on-accent">
           {t.previewBanner}

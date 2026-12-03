@@ -1,0 +1,176 @@
+---
+// Abertura do menu: ecrã inteiro com a capa do restaurante e as boas-vindas.
+// Uma vez por sessão (recarregar não a repete); um toque salta-a; com menos movimento, só desvanece.
+// Decide-se antes de pintar (script no <head>), por isso não pisca nem aparece sem JavaScript.
+import type { Site } from '../lib/site';
+import { tr, type Locale } from '../lib/i18n';
+
+interface Props {
+  site: Site;
+  locale: Locale;
+}
+const { site, locale } = Astro.props;
+const r = site.restaurant;
+const welcome = locale === 'pt' ? 'Bem-vindo' : 'Welcome';
+const key = `qmenu:splash:${r.slug}`;
+---
+
+<script is:inline define:vars={{ key }}>
+  try {
+    if (!navigator.webdriver && !sessionStorage.getItem(key)) {
+      sessionStorage.setItem(key, '1');
+      document.documentElement.classList.add('has-splash');
+    }
+  } catch {
+    /* navegação privada sem armazenamento: sem abertura */
+  }
+</script>
+
+<div data-splash class="splash" aria-hidden="true" style={!r.cover ? 'background: var(--qm-primary)' : undefined}>
+  {r.cover && <img src={r.cover.url} alt="" class="splash-img" fetchpriority="high" decoding="async" />}
+  <div class="splash-shade"></div>
+  <div class="splash-text">
+    {r.logo && <img src={r.logo.url} alt="" width="72" height="72" class="splash-logo" />}
+    <span class="splash-welcome">{welcome}</span>
+    <span class="splash-name">{r.name}</span>
+    {tr(r.tagline, locale) && <span class="splash-tagline">{tr(r.tagline, locale)}</span>}
+  </div>
+</div>
+
+<script>
+  const el = document.querySelector<HTMLElement>('[data-splash]');
+  const root = document.documentElement;
+  if (el && root.classList.contains('has-splash')) {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const done = () => {
+      root.classList.remove('has-splash');
+      el.remove();
+    };
+    const leave = () => {
+      if (el.classList.contains('is-leaving')) return;
+      el.classList.add('is-leaving');
+      el.addEventListener('animationend', done, { once: true });
+      setTimeout(done, 1200); // segurança, se a animação não terminar
+    };
+    // Fica no ecrã ~3,2 s (1,6 s com menos movimento); um toque salta.
+    const timer = setTimeout(leave, reduce ? 1600 : 3200);
+    el.addEventListener('click', () => {
+      clearTimeout(timer);
+      leave();
+    });
+  } else {
+    el?.remove();
+  }
+</script>
+
+<style is:global>
+  .splash {
+    display: none;
+  }
+  html.has-splash .splash {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: end start;
+    overflow: hidden;
+    background: #111;
+    color: #fff;
+    cursor: pointer;
+  }
+  html.has-splash body {
+    overflow: hidden;
+  }
+  .splash-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    animation: splash-zoom 4200ms var(--ease-out) both;
+  }
+  .splash-shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(0 0 0 / 0.78) 0%, rgb(0 0 0 / 0.25) 55%, rgb(0 0 0 / 0.1) 100%);
+  }
+  .splash-text {
+    position: relative;
+    display: grid;
+    gap: 6px;
+    padding: 0 24px calc(56px + env(safe-area-inset-bottom));
+    max-width: 560px;
+  }
+  .splash-text > * {
+    animation: splash-rise 900ms var(--ease-out) both;
+  }
+  .splash-logo {
+    width: 72px;
+    height: 72px;
+    margin-bottom: 10px;
+    border-radius: 999px;
+    background: #fff;
+    object-fit: contain;
+    padding: 6px;
+    animation-delay: 250ms;
+  }
+  .splash-welcome {
+    font-size: 15px;
+    font-weight: 500;
+    opacity: 0.85;
+    animation-delay: 400ms;
+  }
+  .splash-name {
+    font-size: clamp(36px, 11vw, 56px);
+    line-height: 1.05;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    animation-delay: 550ms;
+  }
+  .splash-tagline {
+    font-size: 16px;
+    opacity: 0.85;
+    animation-delay: 750ms;
+  }
+  /* Saída: a cortina sobe e revela o menu. */
+  .splash.is-leaving {
+    animation: splash-out 900ms var(--ease-drawer) forwards;
+  }
+  @keyframes splash-zoom {
+    from {
+      transform: scale(1.12);
+    }
+  }
+  @keyframes splash-rise {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+  @keyframes splash-out {
+    to {
+      transform: translateY(-100%);
+    }
+  }
+  @keyframes splash-fade {
+    to {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .splash-img {
+      animation: none;
+    }
+    .splash-text > * {
+      animation-name: splash-in;
+    }
+    .splash.is-leaving {
+      animation: splash-fade 400ms ease forwards;
+    }
+  }
+  @keyframes splash-in {
+    from {
+      opacity: 0;
+    }
+  }
+</style>
