@@ -10,7 +10,7 @@ const chips = ['Sem instalar nada', 'MB WAY e cartão', 'Faturação certificada
 <header class="sticky top-0 z-30 bg-[#173F35] text-white">
   <div class="mx-auto flex h-20 max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
     <a href="/" aria-label="QMenu, início" class="flex items-center">
-      <img src="/landing/qmenu-logo-branco.svg" alt="QMenu" width="122" height="30" class="block h-[30px] w-auto" />
+      <img src="/landing/qmenu-icone-branco.svg" alt="QMenu" width="40" height="40" class="block size-10" />
     </a>
     <nav aria-label="Principal" class="hidden items-center gap-8 text-base font-semibold md:flex">
       <a href="#app" class="py-2 text-white no-underline hover:underline hover:underline-offset-8">A app</a>
@@ -25,8 +25,8 @@ const chips = ['Sem instalar nada', 'MB WAY e cartão', 'Faturação certificada
   <!-- Luz suave atrás dos aparelhos -->
   <div class="pointer-events-none absolute top-1/3 right-[-10%] size-[640px] rounded-full bg-[#2A574A] opacity-60 blur-[120px]" aria-hidden="true"></div>
 
-  <div class="relative mx-auto grid max-w-[1280px] items-center gap-12 px-4 pt-10 pb-0 sm:px-6 lg:grid-cols-[1fr_1.15fr] lg:gap-14 lg:px-10 lg:pt-16">
-    <div class="flex flex-col gap-6 lg:pb-24">
+  <div class="relative mx-auto grid max-w-[1280px] items-center gap-12 px-4 pt-10 pb-14 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:gap-16 lg:px-10 lg:pt-14 lg:pb-20">
+    <div class="flex flex-col gap-6">
       <h1 data-hero style="--d:50ms" class="landing-display m-0 text-[clamp(38px,5vw,60px)] font-semibold leading-[1.05]">O menu, o pedido e a conta. Tudo a partir da mesa.</h1>
       <p data-hero style="--d:110ms" class="m-0 max-w-[32em] text-lg leading-relaxed text-white/80">
         O cliente lê o QR code, escolhe, pede e paga no telemóvel. A cozinha recebe o pedido na hora e a sua equipa fica livre para servir.
@@ -54,12 +54,12 @@ const chips = ['Sem instalar nada', 'MB WAY e cartão', 'Faturação certificada
     </div>
 
     <!-- Aparelhos: o painel no tablet e o menu no telemóvel -->
-    <div class="relative self-end pb-10 lg:pb-16">
-      <div data-hero style="--d:120ms" class="mr-10 sm:mr-24 lg:mr-20">
+    <div class="relative pb-12 sm:pb-16 lg:pb-14">
+      <div data-hero style="--d:120ms" class="mr-12 sm:mr-28 lg:mr-24">
         <TabletMockup />
       </div>
       <div data-hero-pop style="--d:380ms" class="absolute right-0 bottom-0">
-        <div class="origin-bottom-right scale-[0.6] sm:scale-[0.72] lg:scale-[0.78]">
+        <div class="origin-bottom-right scale-[0.58] sm:scale-[0.72] lg:scale-[0.76]">
           <PhoneMockup />
         </div>
       </div>
