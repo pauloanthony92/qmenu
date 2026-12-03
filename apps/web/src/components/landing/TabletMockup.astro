@@ -1,55 +1,12 @@
 ---
-// Tablet com o painel da QMenu (vista Sala), desenhado em HTML: não é uma captura.
-// Poucas mesas e letra grande o suficiente para se ler de relance.
-const tables = [
-  { label: '1', state: 'free' },
-  { label: '2', state: 'busy', total: '38,50 €', info: 'há 12 min' },
-  { label: '3', state: 'ready', total: '24,00 €', info: 'Pronto a servir' },
-  { label: '4', state: 'busy', total: '61,20 €', info: 'há 4 min' },
-  { label: '5', state: 'free' },
-  { label: '7', state: 'new', total: '24,50 €', info: 'Pedido novo' },
-];
-const tone: Record<string, string> = {
-  free: 'border-[#dddddd] text-[#6a6a6a]',
-  busy: 'border-[#173F35] border-2',
-  ready: 'border-[#2F6B48] border-2 bg-[#EEF6F1]',
-  new: 'border-[#D97736] border-2 bg-[#FBF0E6]',
-};
-const nav = ['Sala', 'Cozinha', 'Encomendas', 'Reservas'];
+// Tablet com uma captura real do painel da QMenu (vista Sala, com pedidos da demo).
+// Moldura desenhada em CSS: aro escuro, câmara e reflexo subtil.
+import sala from '../../assets/landing/app-sala.webp';
 ---
 
-<div class="rounded-[26px] bg-[#1c1c1c] p-[10px] shadow-[0_30px_60px_rgba(0,0,0,0.22)]" aria-hidden="true">
-  <div class="grid aspect-[4/3] grid-cols-[24%_1fr] overflow-hidden rounded-[16px] bg-white text-[#222222]">
-    <aside class="flex flex-col gap-1 bg-[#173F35] p-2.5 text-[10px] text-white/80 sm:p-3 sm:text-[12px]">
-      <img src="/landing/qmenu-logo-branco.svg" alt="" width="70" height="17" class="mb-2 h-[13px] w-auto self-start sm:h-[17px]" />
-      {nav.map((n, i) => <span class:list={['truncate rounded-[6px] px-2 py-1.5', i === 0 && 'bg-white/15 font-semibold text-white']}>{n}</span>)}
-    </aside>
-    <div class="flex min-w-0 flex-col gap-2.5 p-3 sm:gap-3 sm:p-4">
-      <div class="flex items-baseline justify-between">
-        <span class="text-[16px] font-semibold sm:text-[20px]">Sala</span>
-        <span class="text-[11px] text-[#6a6a6a] sm:text-[13px]">Hoje · 386,40 €</span>
-      </div>
-      <div class="grid flex-1 grid-cols-3 grid-rows-2 gap-2 sm:gap-2.5">
-        {
-          tables.map((t) => (
-            <div class:list={['flex flex-col justify-between rounded-[10px] border p-2 sm:p-2.5', tone[t.state]]}>
-              <span class="text-[13px] font-semibold sm:text-[15px]">Mesa {t.label}</span>
-              {t.total ? (
-                <span class="grid">
-                  <span class="text-[12px] font-semibold sm:text-[14px]">{t.total}</span>
-                  <span class="truncate text-[10px] text-[#6a6a6a] sm:text-[11px]">{t.info}</span>
-                </span>
-              ) : (
-                <span class="text-[11px] sm:text-[12px]">Livre</span>
-              )}
-            </div>
-          ))
-        }
-      </div>
-      <div data-hero-pop style="--d:900ms" class="mr-[40%] flex items-center gap-2 rounded-[8px] bg-[#FBF0E6] px-2.5 py-2 text-[11px] sm:text-[12px]">
-        <span class="size-2 flex-none rounded-full bg-[#D97736]"></span>
-        <span class="truncate font-semibold">Novo pedido · Mesa 7</span>
-      </div>
-    </div>
+<div class="relative rounded-[28px] bg-[#1b1b1d] p-[12px] shadow-[0_30px_60px_rgba(0,0,0,0.25),inset_0_0_0_1.5px_#3a3a3d]" aria-hidden="true">
+  <span class="absolute top-1/2 left-[5px] size-[5px] -translate-y-1/2 rounded-full bg-[#2e2e31] ring-1 ring-[#444]"></span>
+  <div class="overflow-hidden rounded-[16px] bg-white">
+    <img src={sala.src} alt="" width="1180" height="820" class="block aspect-[1180/820] w-full object-cover object-top" fetchpriority="high" decoding="async" />
   </div>
 </div>
