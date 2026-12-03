@@ -5,9 +5,9 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
         <title inertia>{{ config('app.name', 'QMenu') }}</title>
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+        <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
         <link rel="icon" href="/images/qmenu-icone-192.png" type="image/png" sizes="192x192">
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
         <meta name="theme-color" content="#0F3340">
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
