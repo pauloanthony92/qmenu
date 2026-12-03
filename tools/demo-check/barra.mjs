@@ -81,6 +81,7 @@ await step('Pedido mostra o número de itens e abre o carrinho', async () => {
   await until(() => p.$eval('[data-nav="pedido"] [data-count]', (e) => e.textContent.trim() === '1').catch(() => false), 'o contador do Pedido não mostra 1');
   await (await navItem(p, 'pedido')).click();
   await until(() => p.$('#carrinho-titulo'), 'não abriu o carrinho');
+  await p.waitForFunction(() => !document.getAnimations().some((a) => a.playState === 'running'), { timeout: 5000 }); // o ecrã acabou de entrar
   // O botão de enviar o pedido não pode ficar por baixo do menu inferior.
   const overlap = await p.evaluate(() => {
     const send = [...document.querySelectorAll('button')].find((b) => /Enviar/.test(b.textContent));

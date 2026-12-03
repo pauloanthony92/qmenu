@@ -350,24 +350,24 @@ watch(view, (v) => {
     v-if="enabled"
     data-bottom-nav
     :aria-label="t.nav.label"
-    class="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
+    class="fixed inset-x-3 bottom-[max(10px,env(safe-area-inset-bottom))] z-40 mx-auto max-w-[536px] rounded-full bg-black/85 text-white shadow-[0_10px_30px_rgba(0,0,0,0.25)] ring-1 ring-white/10 backdrop-blur-md"
   >
     <div class="mx-auto grid max-w-[560px]" :class="mode === 'mesa' ? 'grid-cols-4' : 'grid-cols-2'">
-      <button type="button" data-nav="menu" class="flex min-h-14 flex-col items-center justify-center gap-0.5 text-[12px] font-semibold" :class="view === 'menu' ? 'text-text' : 'text-muted'" :aria-current="view === 'menu' ? 'page' : undefined" @click="goMenu">
+      <button type="button" data-nav="menu" class="flex min-h-[56px] flex-col items-center justify-center gap-0.5 text-[12px] font-semibold" :class="view === 'menu' ? 'text-white' : 'text-white/55'" :aria-current="view === 'menu' ? 'page' : undefined" @click="goMenu">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
         {{ t.nav.menu }}
       </button>
-      <button type="button" data-nav="pedido" class="relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-[12px] font-semibold" :class="view === 'cart' || view === 'status' ? 'text-text' : 'text-muted'" :aria-current="view === 'cart' || view === 'status' ? 'page' : undefined" @click="goOrder">
+      <button type="button" data-nav="pedido" class="relative flex min-h-[56px] flex-col items-center justify-center gap-0.5 text-[12px] font-semibold" :class="view === 'cart' || view === 'status' ? 'text-white' : 'text-white/55'" :aria-current="view === 'cart' || view === 'status' ? 'page' : undefined" @click="goOrder">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1 13H7z" /><path d="M9 7a3 3 0 0 1 6 0" /></svg>
         {{ t.nav.order }}
         <span v-if="cartCount" data-count class="tnum absolute top-1.5 left-1/2 ml-2 grid min-w-5 place-items-center rounded-full bg-accent px-1 text-[11px] leading-5 text-on-accent">{{ cartCount }}</span>
       </button>
       <template v-if="mode === 'mesa'">
-        <button type="button" data-nav="conta" class="flex min-h-14 flex-col items-center justify-center gap-0.5 text-[12px] font-semibold disabled:opacity-40" :class="view === 'bill' ? 'text-text' : 'text-muted'" :disabled="!sessionId" :aria-current="view === 'bill' ? 'page' : undefined" @click="view = 'bill'">
+        <button type="button" data-nav="conta" class="flex min-h-[56px] flex-col items-center justify-center gap-0.5 text-[12px] font-semibold disabled:opacity-40" :class="view === 'bill' ? 'text-white' : 'text-white/55'" :disabled="!sessionId" :aria-current="view === 'bill' ? 'page' : undefined" @click="view = 'bill'">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" /><path d="M9 8h6M9 12h6" /></svg>
           {{ t.nav.bill }}
         </button>
-        <button type="button" data-nav="empregado" class="flex min-h-14 flex-col items-center justify-center gap-0.5 text-[12px] font-semibold text-muted disabled:opacity-40" :disabled="waiterWaiting || waiterSending" @click="waiterConfirm = true">
+        <button type="button" data-nav="empregado" class="flex min-h-[56px] flex-col items-center justify-center gap-0.5 text-[12px] font-semibold text-white/55 disabled:opacity-40" :disabled="waiterWaiting || waiterSending" @click="waiterConfirm = true">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
           {{ t.nav.waiter }}
         </button>
@@ -584,5 +584,5 @@ watch(view, (v) => {
     </form>
   </dialog>
 
-  <div v-if="toast" class="toast-in fixed inset-x-4 bottom-[calc(140px+env(safe-area-inset-bottom))] z-50 mx-auto max-w-[528px] rounded-md bg-text px-4 py-3.5 font-medium text-bg shadow-lg" role="status">{{ toast }}</div>
+  <div v-if="toast" class="toast-in fixed inset-x-4 bottom-[calc(150px+env(safe-area-inset-bottom))] z-50 mx-auto max-w-[528px] rounded-md bg-text px-4 py-3.5 font-medium text-bg shadow-lg" role="status">{{ toast }}</div>
 </template>

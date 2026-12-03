@@ -21,7 +21,7 @@ const links = [
   links.length > 0 && (
     <nav class:list={['mx-4 mt-3 grid gap-2', links.length > 1 && 'grid-cols-2']} aria-label={`${t.takeaway.cta} · ${t.booking.cta}`}>
       {links.map((l) => (
-        <a href={l.href} title={l.text} class="flex min-h-12 items-center justify-center gap-2 rounded-md bg-surface px-3 text-[14px] font-semibold ring-1 ring-border ring-inset">
+        <a href={l.href} title={l.text} class="flex min-h-12 items-center justify-center gap-2 rounded-full bg-surface px-4 text-[14px] font-semibold ring-1 ring-border ring-inset">
           <span class="text-accent-text">
             <Icon name={l.icon} size={18} />
           </span>

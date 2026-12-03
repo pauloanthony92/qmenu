@@ -29,13 +29,14 @@ const notice = (ignoreClosed ? null : closedNotice(site, locale)) ?? Astro.props
 ---
 
 <header>
-  <div class="relative mx-4 mt-4 h-52 overflow-hidden rounded-lg bg-border bg-cover bg-center" style={r.cover ? `background-image:url(${r.cover.url})` : undefined}>
-    {badge && <span class="label lift absolute top-3 left-3 rounded-full bg-surface px-3 py-1.5 text-text">{badge}</span>}
-  </div>
-  <div class:list={['grid items-center gap-x-3 gap-y-1 px-4 pt-4 pb-1', r.logo && 'grid-cols-[56px_1fr]']}>
-    {r.logo && <img src={r.logo.url} alt="" width="56" height="56" class="row-span-2 size-14 rounded-full bg-surface object-contain p-1 ring-1 ring-border" />}
-    <h1 class="display text-[28px] leading-[1.15] font-semibold">{r.name}</h1>
-    <p class="flex flex-wrap items-center gap-x-1.5 text-[13px] text-muted">
+  <!-- Capa a toda a largura, escurecida em baixo, com o nome por cima (como o topo do site) -->
+  <div class="relative flex min-h-[300px] items-end overflow-hidden bg-black bg-cover bg-center text-white" style={r.cover ? `background-image:url(${r.cover.url})` : undefined}>
+    <div class="absolute inset-0 bg-[linear-gradient(to_top,rgba(0,0,0,0.88)_0%,rgba(0,0,0,0.55)_45%,rgba(0,0,0,0.15)_100%)]" aria-hidden="true"></div>
+    {badge && <span class="label absolute top-4 left-4 rounded-full bg-white/15 px-3 py-1.5 text-white ring-1 ring-white/25 backdrop-blur-sm">{badge}</span>}
+  <div class:list={['relative grid w-full items-center gap-x-3 gap-y-1 px-4 pt-16 pb-5', r.logo && 'grid-cols-[56px_1fr]']}>
+    {r.logo && <img src={r.logo.url} alt="" width="56" height="56" class="row-span-2 size-14 rounded-full bg-white object-contain p-1" />}
+    <h1 class="display text-[30px] leading-[1.1] font-bold">{r.name}</h1>
+    <p class="flex flex-wrap items-center gap-x-1.5 text-[13px] text-white/80">
       {tr(r.tagline, locale) && <span>{tr(r.tagline, locale)} ·</span>}
       <span class="inline-flex items-center gap-1.5">
         <span class:list={['size-2 rounded-full', site.hours.is_open ? 'bg-success' : 'bg-danger']} aria-hidden="true"></span>
@@ -43,9 +44,10 @@ const notice = (ignoreClosed ? null : closedNotice(site, locale)) ?? Astro.props
       </span>
     </p>
   </div>
+  </div>
   {
     notice && (
-      <p class="mx-4 mt-3 grid grid-cols-[18px_1fr] items-start gap-2 rounded-md bg-accent-soft px-3 py-2 text-[13px]" role="status">
+      <p class="mx-4 mt-4 grid grid-cols-[18px_1fr] items-start gap-2 rounded-2xl bg-accent-soft px-4 py-3 text-[13px]" role="status">
         <span class="text-accent-text"><Icon name="info" /></span>
         {notice}
       </p>
@@ -61,12 +63,12 @@ const notice = (ignoreClosed ? null : closedNotice(site, locale)) ?? Astro.props
   {
     site.menu.categories.map((c) => (
       <section id={c.slug} class="grid scroll-mt-[72px] gap-3 pt-5" aria-labelledby={`h-${c.slug}`}>
-        <h2 id={`h-${c.slug}`} class="display text-2xl font-semibold">{tr(c.name, locale)}</h2>
+        <h2 id={`h-${c.slug}`} class="display text-[26px] font-bold">{tr(c.name, locale)}</h2>
         {c.dishes.map((d) => (
           <button
             type="button"
             data-open={`prato-${d.id}`}
-            class:list={['grid w-full gap-3 rounded-lg bg-surface p-3.5 text-left ring-1 ring-border ring-inset', d.photo ? 'grid-cols-[1fr_auto]' : 'grid-cols-1', d.sold_out && 'opacity-60']}
+            class:list={['grid w-full gap-3 rounded-[20px] bg-surface p-4 text-left ring-1 ring-border ring-inset', d.photo ? 'grid-cols-[1fr_auto]' : 'grid-cols-1', d.sold_out && 'opacity-60']}
             aria-label={`${tr(d.name, locale)}, ${money(d.price_cents, locale)}${d.sold_out ? `, ${t.soldOut}` : ''}`}
           >
             <span class="grid min-w-0 content-start gap-1">
@@ -85,7 +87,7 @@ const notice = (ignoreClosed ? null : closedNotice(site, locale)) ?? Astro.props
                 )}
               </span>
             </span>
-            {d.photo && <img src={d.photo.url} alt="" width="96" height="96" loading="lazy" decoding="async" class="size-[88px] rounded-md object-cover" />}
+            {d.photo && <img src={d.photo.url} alt="" width="96" height="96" loading="lazy" decoding="async" class="size-[92px] rounded-[14px] object-cover" />}
           </button>
         ))}
       </section>
