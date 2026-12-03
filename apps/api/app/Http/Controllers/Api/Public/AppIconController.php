@@ -35,7 +35,7 @@ class AppIconController extends Controller
     private function render(Restaurant $r, int $size): string
     {
         $img = imagecreatetruecolor($size, $size);
-        [$red, $green, $blue] = sscanf($r->brand_primary ?: '#173F35', '#%02x%02x%02x');
+        [$red, $green, $blue] = sscanf($r->brand_primary ?: '#0F3340', '#%02x%02x%02x');
         imagefill($img, 0, 0, imagecolorallocate($img, $red, $green, $blue));
 
         $logo = $r->logo_path && Storage::disk('public')->exists($r->logo_path)

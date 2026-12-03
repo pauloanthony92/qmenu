@@ -27,7 +27,7 @@ const form = useForm({
     tagline: { pt: props.appearance.tagline.pt ?? '', en: props.appearance.tagline.en ?? '' },
 });
 
-const BACKGROUND = '#F5EBDD';
+const BACKGROUND = '#FFFFFF'; // fundo claro do menu dos clientes
 const lowContrast = (c: string) => /^#[0-9a-f]{6}$/i.test(c) && contrastRatio(c, BACKGROUND) < 4.5;
 
 // Recarrega a pré-visualização depois de cada gravação.
