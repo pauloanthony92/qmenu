@@ -38,7 +38,7 @@
     min-height: 100dvh;
   }
   :focus-visible {
-    outline: 2px solid var(--qm-primary);
+    outline: 2px solid var(--qm-primary-ink, var(--qm-primary));
     outline-offset: 2px;
   }
   button {
@@ -51,11 +51,11 @@
   }
   input,
   textarea {
-    caret-color: var(--qm-primary);
+    caret-color: var(--qm-primary-ink, var(--qm-primary));
   }
   input[type='checkbox'],
   input[type='radio'] {
-    accent-color: var(--qm-primary);
+    accent-color: var(--qm-primary-ink, var(--qm-primary));
   }
 }
 

@@ -75,7 +75,7 @@ const notice = (ignoreClosed ? null : closedNotice(site, locale)) ?? Astro.props
             </span>
             <span class:list={['tnum font-semibold', d.sold_out && 'text-muted']}>{money(d.price_cents, locale)}</span>
             {canOrder && (d.sold_out ? <span /> : (
-              <span class="grid size-8 place-items-center rounded-full text-primary ring-[1.5px] ring-primary ring-inset" aria-hidden="true">
+              <span class="grid size-8 place-items-center rounded-full text-primary-ink ring-[1.5px] ring-primary-ink ring-inset" aria-hidden="true">
                 <Icon name="plus" size={18} />
               </span>
             ))}

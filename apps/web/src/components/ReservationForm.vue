@@ -99,7 +99,7 @@ const field = 'min-h-12 w-full rounded-md border-[1.5px] border-border bg-surfac
     <div class="grid gap-2">
       <label for="dia" class="font-semibold">{{ t.date }}</label>
       <div class="flex flex-wrap gap-2">
-        <button v-for="q in quick" :key="q.value" type="button" class="min-h-11 rounded-full px-4 font-semibold ring-[1.5px] ring-inset first-letter:uppercase" :class="form.date === q.value ? 'bg-primary text-on-primary ring-primary' : 'bg-surface ring-border'" :aria-pressed="form.date === q.value" @click="form.date = q.value">{{ q.label }}</button>
+        <button v-for="q in quick" :key="q.value" type="button" class="min-h-11 rounded-full px-4 font-semibold ring-[1.5px] ring-inset first-letter:uppercase" :class="form.date === q.value ? 'bg-primary text-on-primary ring-primary-ink' : 'bg-surface ring-border'" :aria-pressed="form.date === q.value" @click="form.date = q.value">{{ q.label }}</button>
       </div>
       <input id="dia" v-model="form.date" type="date" :min="minDate" :max="maxDate" :class="field" :aria-invalid="!!errors.date" />
       <p v-if="errors.date" class="text-[13px] font-medium text-danger">{{ errors.date }}</p>
@@ -110,7 +110,7 @@ const field = 'min-h-12 w-full rounded-md border-[1.5px] border-border bg-surfac
       <p v-if="loadingSlots" class="text-[13px] text-muted" role="status">{{ t.loadingSlots }}</p>
       <p v-else-if="slots && !slots.length" class="rounded-md bg-accent-soft px-4 py-3 text-accent-text" role="status">{{ t.noSlots }}</p>
       <div v-else class="grid grid-cols-4 gap-2 sm:grid-cols-6">
-        <label v-for="h in times" :key="h" class="grid min-h-11 cursor-pointer place-items-center rounded-md bg-surface font-semibold tnum ring-[1.5px] ring-border ring-inset has-[:checked]:bg-primary has-[:checked]:text-on-primary has-[:checked]:ring-primary">
+        <label v-for="h in times" :key="h" class="grid min-h-11 cursor-pointer place-items-center rounded-md bg-surface font-semibold tnum ring-[1.5px] ring-border ring-inset has-[:checked]:bg-primary has-[:checked]:text-on-primary has-[:checked]:ring-primary-ink">
           <input v-model="form.time" type="radio" name="hora" :value="h" class="sr-only" />
           {{ h }}
         </label>

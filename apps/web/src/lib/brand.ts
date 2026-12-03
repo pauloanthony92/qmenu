@@ -15,6 +15,16 @@ export function brandCss(brand: BrandColors): string {
   // A cor de destaque só aparece como FUNDO (etiquetas, contadores), sempre com texto on-accent por cima:
   // usa-se a cor verdadeira da marca, desde que o texto por cima se leia (4,5:1). O texto e os ícones
   // na cor de destaque usam --qm-accent-text, que continua escurecido para se ler sobre o fundo.
+  // O mesmo para a cor principal: fundos (botões, categoria ativa, "+") com a cor verdadeira; contornos
+  // de seleção e ícones sobre o fundo usam --qm-primary-ink, ajustada para se ver (como antes).
+  for (const vars of [light, dark]) {
+    vars['--qm-primary-ink'] = vars['--qm-primary'];
+    const onP = onColor(brand.primary);
+    if (contrastRatio(brand.primary, onP) >= 4.5) {
+      vars['--qm-primary'] = brand.primary;
+      vars['--qm-on-primary'] = onP;
+    }
+  }
   for (const vars of [light, dark]) {
     const on = onColor(brand.accent);
     if (contrastRatio(brand.accent, on) >= 4.5) {

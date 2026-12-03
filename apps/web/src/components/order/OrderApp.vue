@@ -555,7 +555,7 @@ watch(view, (v) => {
         </div>
         <fieldset v-for="g in current.option_groups" v-show="!current.sold_out" :key="g.id" class="grid gap-2.5 px-4">
           <legend class="mb-2.5 flex w-full justify-between font-semibold">{{ tr(g.name, locale) }} <span class="label text-muted">{{ g.required ? t.required : t.optional }}</span></legend>
-          <label v-for="o in g.options" :key="o.id" class="grid cursor-pointer grid-cols-[22px_1fr_auto] items-center gap-3 rounded-md bg-surface px-4 py-3 ring-1 ring-border ring-inset has-[:checked]:ring-2 has-[:checked]:ring-primary">
+          <label v-for="o in g.options" :key="o.id" class="grid cursor-pointer grid-cols-[22px_1fr_auto] items-center gap-3 rounded-md bg-surface px-4 py-3 ring-1 ring-border ring-inset has-[:checked]:ring-2 has-[:checked]:ring-primary-ink">
             <input v-model="draft.choice[g.id]" type="radio" :name="`g${g.id}`" :value="o.id" :required="g.required" class="size-5 accent-[var(--qm-primary)]" />
             <span>{{ tr(o.name, locale) }}</span>
             <small class="tnum text-[13px] text-muted">{{ o.extra_cents ? `+${fmt(o.extra_cents)}` : t.included }}</small>

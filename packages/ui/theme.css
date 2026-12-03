@@ -9,6 +9,7 @@
   --color-text: var(--qm-text);
   --color-muted: var(--qm-text-muted);
   --color-primary: var(--qm-primary);
+  --color-primary-ink: var(--qm-primary-ink, var(--qm-primary));
   --color-on-primary: var(--qm-on-primary);
   --color-primary-hover: var(--qm-primary-hover);
   --color-accent: var(--qm-accent);

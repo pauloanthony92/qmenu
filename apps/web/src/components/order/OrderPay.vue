@@ -133,7 +133,7 @@ onBeforeUnmount(() => clearInterval(poll));
         <p class="pt-5 text-muted">{{ t.takeaway.payText }}</p>
         <fieldset class="grid gap-2 py-5">
           <legend class="mb-3 font-semibold">{{ b.method }}</legend>
-          <label v-for="m in methods" :key="m" class="grid cursor-pointer grid-cols-[22px_1fr] items-center gap-3 rounded-md bg-surface px-4 py-3.5 ring-1 ring-border ring-inset has-[:checked]:ring-2 has-[:checked]:ring-primary">
+          <label v-for="m in methods" :key="m" class="grid cursor-pointer grid-cols-[22px_1fr] items-center gap-3 rounded-md bg-surface px-4 py-3.5 ring-1 ring-border ring-inset has-[:checked]:ring-2 has-[:checked]:ring-primary-ink">
             <input v-model="form.method" type="radio" name="metodo-encomenda" :value="m" class="size-5 accent-[var(--qm-primary)]" />
             <span class="grid"><b>{{ (b.methods as Record<string, readonly string[]>)[m][0] }}</b><small class="text-[13px] text-muted">{{ (b.methods as Record<string, readonly string[]>)[m][1] }}</small></span>
           </label>

@@ -297,7 +297,7 @@ onBeforeUnmount(() => {
               <p class="text-[13px] text-muted">{{ b.eachPart(fmt(Math.ceil(bill.total_cents / form.parts))) }}</p>
             </template>
             <div v-if="form.mode === 'items'" class="grid gap-2">
-              <label v-for="u in bill.units" :key="u.key" class="grid cursor-pointer grid-cols-[22px_1fr_auto] items-center gap-3 rounded-md bg-surface px-4 py-3 ring-1 ring-border ring-inset has-[:checked]:ring-2 has-[:checked]:ring-primary" :class="(u.paid || u.reserved) && 'cursor-default opacity-50'">
+              <label v-for="u in bill.units" :key="u.key" class="grid cursor-pointer grid-cols-[22px_1fr_auto] items-center gap-3 rounded-md bg-surface px-4 py-3 ring-1 ring-border ring-inset has-[:checked]:ring-2 has-[:checked]:ring-primary-ink" :class="(u.paid || u.reserved) && 'cursor-default opacity-50'">
                 <input v-model="form.units" type="checkbox" :value="u.key" :disabled="u.paid || u.reserved" class="size-5 accent-[var(--qm-primary)]" />
                 <span>{{ tr(u.name as never, locale) }}<template v-if="u.paid"> · {{ b.itemPaid }}</template><template v-else-if="u.reserved"> · {{ b.itemReserved }}</template></span>
                 <span class="tnum">{{ fmt(u.price_cents) }}</span>
@@ -310,9 +310,9 @@ onBeforeUnmount(() => {
           <div v-if="bill.tip_percentages.length && form.method !== 'waiter'" class="grid gap-3 border-b border-border py-5">
             <h3 class="flex justify-between font-semibold">{{ b.tip }} <span class="label text-muted">{{ t.optional }}</span></h3>
             <div class="grid grid-cols-4 gap-2" role="group" :aria-label="b.tip">
-              <button type="button" class="rounded-md bg-surface px-1 py-3 font-semibold ring-1 ring-border ring-inset aria-pressed:ring-2 aria-pressed:ring-primary" :aria-pressed="form.tip === 0" @click="form.tip = 0">{{ b.tipNone }}</button>
-              <button v-for="p in bill.tip_percentages" :key="p" type="button" class="rounded-md bg-surface px-1 py-3 font-semibold ring-1 ring-border ring-inset aria-pressed:ring-2 aria-pressed:ring-primary" :aria-pressed="form.tip === p" @click="form.tip = p">{{ p }}%</button>
-              <button type="button" class="rounded-md bg-surface px-1 py-3 font-semibold ring-1 ring-border ring-inset aria-pressed:ring-2 aria-pressed:ring-primary" :aria-pressed="form.tip === 'other'" @click="form.tip = 'other'">{{ b.tipOther }}</button>
+              <button type="button" class="rounded-md bg-surface px-1 py-3 font-semibold ring-1 ring-border ring-inset aria-pressed:ring-2 aria-pressed:ring-primary-ink" :aria-pressed="form.tip === 0" @click="form.tip = 0">{{ b.tipNone }}</button>
+              <button v-for="p in bill.tip_percentages" :key="p" type="button" class="rounded-md bg-surface px-1 py-3 font-semibold ring-1 ring-border ring-inset aria-pressed:ring-2 aria-pressed:ring-primary-ink" :aria-pressed="form.tip === p" @click="form.tip = p">{{ p }}%</button>
+              <button type="button" class="rounded-md bg-surface px-1 py-3 font-semibold ring-1 ring-border ring-inset aria-pressed:ring-2 aria-pressed:ring-primary-ink" :aria-pressed="form.tip === 'other'" @click="form.tip = 'other'">{{ b.tipOther }}</button>
             </div>
             <div v-if="form.tip === 'other'" class="grid gap-1.5">
               <label for="gorjeta" class="font-semibold">{{ b.tipValue }}</label>
@@ -337,7 +337,7 @@ onBeforeUnmount(() => {
 
           <fieldset class="grid gap-2 py-5">
             <legend class="mb-3 font-semibold">{{ b.method }}</legend>
-            <label v-for="m in [...bill.methods, ...(bill.waiter ? ['waiter'] : [])]" :key="m" class="grid cursor-pointer grid-cols-[22px_1fr] items-center gap-3 rounded-md bg-surface px-4 py-3.5 ring-1 ring-border ring-inset has-[:checked]:ring-2 has-[:checked]:ring-primary">
+            <label v-for="m in [...bill.methods, ...(bill.waiter ? ['waiter'] : [])]" :key="m" class="grid cursor-pointer grid-cols-[22px_1fr] items-center gap-3 rounded-md bg-surface px-4 py-3.5 ring-1 ring-border ring-inset has-[:checked]:ring-2 has-[:checked]:ring-primary-ink">
               <input v-model="form.method" type="radio" name="metodo" :value="m" class="size-5 accent-[var(--qm-primary)]" />
               <span class="grid"><b>{{ (b.methods as Record<string, readonly string[]>)[m][0] }}</b><small class="text-[13px] text-muted">{{ (b.methods as Record<string, readonly string[]>)[m][1] }}</small></span>
             </label>
@@ -347,7 +347,7 @@ onBeforeUnmount(() => {
           <fieldset v-if="form.method === 'waiter'" class="grid gap-2 pb-5" data-outside>
             <legend class="mb-3 font-semibold">{{ b.outsideHow }}</legend>
             <div class="grid grid-cols-2 gap-2">
-              <label v-for="m in ['cash', 'terminal'] as const" :key="m" class="grid cursor-pointer grid-cols-[22px_1fr] items-center gap-3 rounded-md bg-surface px-4 py-3.5 ring-1 ring-border ring-inset has-[:checked]:ring-2 has-[:checked]:ring-primary">
+              <label v-for="m in ['cash', 'terminal'] as const" :key="m" class="grid cursor-pointer grid-cols-[22px_1fr] items-center gap-3 rounded-md bg-surface px-4 py-3.5 ring-1 ring-border ring-inset has-[:checked]:ring-2 has-[:checked]:ring-primary-ink">
                 <input v-model="outside" type="radio" name="fora" :value="m" class="size-5 accent-[var(--qm-primary)]" />
                 <b>{{ methodName(m) }}</b>
               </label>
