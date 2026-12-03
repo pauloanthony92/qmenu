@@ -541,7 +541,7 @@ watch(view, (v) => {
         </button>
         <div class="grid gap-2 px-4">
           <span v-if="current.sold_out" class="label justify-self-start rounded-full bg-danger-soft px-2 py-1 text-danger">{{ t.soldOut }}</span>
-          <span v-else-if="current.tag" class="label justify-self-start rounded-full bg-accent-soft px-2 py-1 text-accent-text">{{ TAGS[current.tag][locale] }}</span>
+          <span v-else-if="current.tag" class="label justify-self-start rounded-full bg-accent px-2 py-1 text-on-accent">{{ TAGS[current.tag][locale] }}</span>
           <h2 id="folha-titulo" class="display pr-12 text-[28px] leading-tight font-semibold">{{ tr(current.name, locale) }}</h2>
           <p v-if="current.description" class="text-muted">{{ tr(current.description, locale) }}</p>
           <p class="tnum text-[17px] font-semibold">{{ fmt(current.price_cents) }}</p>

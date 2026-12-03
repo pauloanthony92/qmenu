@@ -70,7 +70,7 @@ const notice = (ignoreClosed ? null : closedNotice(site, locale)) ?? Astro.props
               {d.sold_out ? (
                 <span class="label mt-1 justify-self-start rounded-full bg-danger-soft px-2 py-1 text-danger">{t.soldOut}</span>
               ) : (
-                d.tag && <span class="label mt-1 justify-self-start rounded-full bg-accent-soft px-2 py-1 text-accent-text">{TAGS[d.tag][locale]}</span>
+                d.tag && <span class="label mt-1 justify-self-start rounded-full bg-accent px-2 py-1 text-on-accent">{TAGS[d.tag][locale]}</span>
               )}
             </span>
             <span class:list={['tnum font-semibold', d.sold_out && 'text-muted']}>{money(d.price_cents, locale)}</span>

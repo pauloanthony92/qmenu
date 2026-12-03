@@ -28,7 +28,7 @@ const t = ui(locale);
     </form>
 
     <div class="grid gap-2 px-4">
-      {dish.sold_out ? <span class="label justify-self-start rounded-full bg-danger-soft px-2 py-1 text-danger">{t.soldOut}</span> : dish.tag && <span class="label justify-self-start rounded-full bg-accent-soft px-2 py-1 text-accent-text">{TAGS[dish.tag][locale]}</span>}
+      {dish.sold_out ? <span class="label justify-self-start rounded-full bg-danger-soft px-2 py-1 text-danger">{t.soldOut}</span> : dish.tag && <span class="label justify-self-start rounded-full bg-accent px-2 py-1 text-on-accent">{TAGS[dish.tag][locale]}</span>}
       <h2 id={`prato-${dish.id}-titulo`} class="display pr-12 text-[28px] leading-tight font-semibold">{tr(dish.name, locale)}</h2>
       {dish.description && <p class="text-muted">{tr(dish.description, locale)}</p>}
       <p class="tnum text-[17px] font-semibold">{money(dish.price_cents, locale)}</p>
