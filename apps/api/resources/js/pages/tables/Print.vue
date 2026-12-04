@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Cartões de mesa para imprimir: A4, 6 por folha (2 × 3), para cortar e pôr num suporte.
-import { ensureContrast } from '@qmenu/ui/contrast';
+import { ensureContrast } from '@/lib/contrast';
 import { Head } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
