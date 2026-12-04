@@ -7,17 +7,20 @@ import type { ImageMetadata } from 'astro';
 interface Props {
   /** Captura a mostrar no ecrã (por defeito, o menu). */
   screen?: ImageMetadata;
+  /** Ecrã com topo branco: deixa uma barra de estado por cima, para a ilha da câmara não tapar o título.
+      Sem isto, a captura ocupa o ecrã todo (fotos e fundos passam por trás da ilha, como num telemóvel). */
+  statusBar?: boolean;
 }
-const { screen = menu } = Astro.props;
+const { screen = menu, statusBar = false } = Astro.props;
 ---
 
 <div class="relative w-[250px] sm:w-[270px]" aria-hidden="true">
   <span class="absolute top-[110px] -left-[3px] h-[46px] w-[3px] rounded-l bg-[#2a2a2c]"></span>
   <span class="absolute top-[118px] -right-[3px] h-[70px] w-[3px] rounded-r bg-[#2a2a2c]"></span>
   <div class="rounded-[42px] bg-[#1b1b1d] p-[9px] shadow-[0_30px_60px_rgba(0,0,0,0.28),inset_0_0_0_1.5px_#3a3a3d]">
-    <div class="relative overflow-hidden rounded-[34px] bg-white pt-[30px]">
+    <div class="relative aspect-[390/844] overflow-hidden rounded-[34px] bg-white">
       <span class="absolute top-[9px] left-1/2 z-10 h-[22px] w-[78px] -translate-x-1/2 rounded-full bg-[#1b1b1d]"></span>
-      <img src={screen.src} alt="" width="560" height="1212" class="block aspect-[390/844] w-full object-cover object-top" decoding="async" />
+      <img src={screen.src} alt="" width={screen.width} height={screen.height} class:list={['absolute inset-x-0 bottom-0 w-full object-cover object-top', statusBar ? 'top-[36px] h-[calc(100%-36px)]' : 'top-0 h-full']} decoding="async" />
     </div>
   </div>
 </div>

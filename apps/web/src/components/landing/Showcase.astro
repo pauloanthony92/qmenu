@@ -22,6 +22,7 @@ const blocks = [
   },
   {
     screen: reserva,
+    statusBar: true,
     kicker: 'Além da mesa',
     title: 'Encomendas e reservas, sem telefonemas.',
     text: 'Os clientes encomendam para levantar à hora que escolhem e pedem mesa para o dia que querem. A equipa aceita no painel, com um toque.',
@@ -38,7 +39,7 @@ const blocks = [
           <div data-reveal class="relative grid place-items-center">
             <div class="absolute size-[300px] rounded-full bg-[#E3EEF0] sm:size-[360px]" aria-hidden="true" />
             <div class="relative">
-              <PhoneMockup screen={b.screen} />
+              <PhoneMockup screen={b.screen} statusBar={b.statusBar} />
             </div>
           </div>
           <div data-reveal style="--i:1" class="grid gap-4">
