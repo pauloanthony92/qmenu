@@ -1,6 +1,5 @@
 <script setup lang="ts">
 // Registo, passos 2 e 3: o restaurante e o horário. Envia tudo no fim.
-import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import HoursEditor, { type Period } from '@/components/HoursEditor.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
@@ -68,7 +67,7 @@ const toggleLocale = (l: string) => (form.locales = form.locales.includes(l) ? f
     <div class="min-h-dvh bg-background px-4 py-8 text-foreground">
         <div class="mx-auto grid max-w-xl gap-6">
             <header class="flex items-center justify-between">
-                <span class="flex items-center gap-2 font-display text-xl font-bold"><AppLogoIcon class="size-7" />QMenu</span>
+                <img src="/images/qmenu-logo.svg?v=3" alt="QMenu" width="95" height="28" class="h-7 w-auto" />
                 <span class="font-mono text-xs uppercase tracking-wider text-muted-foreground">Passo {{ step }} de 3</span>
             </header>
             <div class="h-1.5 overflow-hidden rounded-full bg-secondary" aria-hidden="true">

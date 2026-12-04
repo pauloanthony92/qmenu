@@ -20,7 +20,7 @@ const restaurant = computed(() => page.props.restaurant);
         <AppLogoIcon class="size-7 text-sidebar-foreground" />
     </div>
     <div class="grid min-w-0 flex-1 gap-0.5 text-left group-data-[collapsible=icon]:hidden">
-        <img src="/images/qmenu-logo-branco.svg?v=2" alt="QMenu" width="98" height="24" class="h-6 w-auto justify-self-start" />
+        <img src="/images/qmenu-logo-branco.svg?v=3" alt="QMenu" width="82" height="24" class="h-6 w-auto justify-self-start" />
         <span v-if="restaurant" class="truncate text-xs text-sidebar-foreground/70">{{ restaurant.name }}</span>
     </div>
 </template>

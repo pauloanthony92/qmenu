@@ -27,7 +27,7 @@ const STEPS = ['Conta', 'Restaurante', 'Horário'];
         >
             <div class="grid gap-7" :class="wide && 'md:content-center md:border-r md:border-white/10 md:pr-12'">
                 <Link :href="route('home')" class="justify-self-center" :class="wide && 'md:justify-self-start'" aria-label="QMenu">
-                    <img src="/images/qmenu-logo-branco.svg?v=2" alt="QMenu" width="196" height="48" class="h-12 w-auto" />
+                    <img src="/images/qmenu-logo-branco.svg?v=3" alt="QMenu" width="163" height="48" class="h-12 w-auto" />
                 </Link>
 
                 <ol v-if="step" class="grid grid-cols-3 gap-2" aria-label="Passos do registo">

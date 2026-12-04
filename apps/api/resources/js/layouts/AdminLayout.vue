@@ -35,7 +35,7 @@ watch(
     <div class="min-h-dvh bg-background text-foreground">
         <header class="sticky top-0 z-40 bg-primary text-primary-foreground">
             <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 md:px-6">
-                <span class="flex items-center gap-3"><img src="/images/qmenu-logo-branco.svg?v=2" alt="QMenu" width="98" height="24" class="h-6 w-auto" /><span class="rounded-full bg-white/15 px-2 py-0.5 font-mono text-[11px] uppercase tracking-wider">Admin</span></span>
+                <span class="flex items-center gap-3"><img src="/images/qmenu-logo-branco.svg?v=3" alt="QMenu" width="82" height="24" class="h-6 w-auto" /><span class="rounded-full bg-white/15 px-2 py-0.5 font-mono text-[11px] uppercase tracking-wider">Admin</span></span>
                 <nav class="flex flex-1 flex-wrap gap-1" aria-label="Admin">
                     <Link
                         v-for="[label, href] in links"
