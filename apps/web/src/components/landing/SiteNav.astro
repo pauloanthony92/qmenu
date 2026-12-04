@@ -2,13 +2,22 @@
 import Wordmark from './Wordmark.astro';
 // Menu do topo do site: fixo ao fazer scroll (fundo escuro desfocado depois do topo),
 // marca a secção onde se está e, no telemóvel, abre-se com o botão ☰.
-const nav = [
-  ['#inicio', 'Início'],
-  ['#servicos', 'Serviços'],
-  ['#app', 'A app'],
-  ['#como-funciona', 'Como funciona'],
-  ['#preco', 'Preço'],
+interface Props {
+  /** Página onde está: na inicial os links saltam para as secções; nas outras voltam à inicial. */
+  current?: 'inicio' | 'como-funciona';
+}
+const { current = 'inicio' } = Astro.props;
+const home = current === 'inicio';
+// [destino, texto, é uma página à parte]
+const nav: [string, string, boolean][] = [
+  ['#inicio', 'Início', false],
+  ['#servicos', 'Serviços', false],
+  ['#app', 'A app', false],
+  ['/como-funciona', 'Como funciona', true],
+  ['#preco', 'Preço', false],
 ];
+const hrefOf = (href: string, page: boolean) => (page || home ? href : `/${href}`);
+const isCurrent = (href: string) => (href === '/como-funciona' && current === 'como-funciona' ? 'true' : undefined);
 const arrow = '<path d="M5 12h14M13 6l6 6-6 6"/>';
 ---
 
@@ -22,8 +31,8 @@ const arrow = '<path d="M5 12h14M13 6l6 6-6 6"/>';
       <!-- Pílula branca da secção ativa: uma só camada, recortada e deslizada até ao link ativo -->
       <span data-navpill aria-hidden="true" class="pointer-events-none absolute inset-0 rounded-full bg-white opacity-0" style="clip-path: inset(4px 100% 4px 0 round 999px)"></span>
       {
-        nav.map(([href, label]) => (
-          <a href={href} data-navlink={href.slice(1)} class="relative rounded-full px-4 py-2 text-white/75 no-underline transition-colors duration-200 hover:text-white aria-[current=true]:text-[#0F3340]">
+        nav.map(([href, label, page]) => (
+          <a href={hrefOf(href, page)} data-navlink={page ? undefined : href.slice(1)} aria-current={isCurrent(href)} class="relative rounded-full px-4 py-2 text-white/75 no-underline transition-colors duration-200 hover:text-white aria-[current=true]:text-[#0F3340]">
             {label}
           </a>
         ))
@@ -31,7 +40,7 @@ const arrow = '<path d="M5 12h14M13 6l6 6-6 6"/>';
     </nav>
 
     <div class="flex items-center gap-2">
-      <a href="#pedir" data-press class="hidden min-h-11 items-center gap-2 rounded-full bg-[#CFEA6E] px-5 text-sm font-semibold text-[#0F3340] no-underline hover:bg-[#DBF28A] sm:inline-flex">
+      <a href={home ? '#pedir' : '/#pedir'} data-press class="hidden min-h-11 items-center gap-2 rounded-full bg-[#CFEA6E] px-5 text-sm font-semibold text-[#0F3340] no-underline hover:bg-[#DBF28A] sm:inline-flex">
         Pedir apresentação
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={arrow} />
       </a>
@@ -58,15 +67,15 @@ const arrow = '<path d="M5 12h14M13 6l6 6-6 6"/>';
   </div>
   <nav aria-label="Principal (telemóvel)" class="grid py-2">
     {
-      nav.map(([href, label], i) => (
-        <a href={href} data-navlink={href.slice(1)} style={`--i:${i}`} class="nav-item flex min-h-14 items-center justify-between border-b border-white/10 text-xl font-medium text-white/85 no-underline aria-[current=true]:text-[#CFEA6E]">
+      nav.map(([href, label, page], i) => (
+        <a href={hrefOf(href, page)} data-navlink={page ? undefined : href.slice(1)} aria-current={isCurrent(href)} style={`--i:${i}`} class="nav-item flex min-h-14 items-center justify-between border-b border-white/10 text-xl font-medium text-white/85 no-underline aria-[current=true]:text-[#CFEA6E]">
           {label}
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={arrow} />
         </a>
       ))
     }
   </nav>
-  <a href="#pedir" class="mt-auto flex min-h-12 items-center justify-center rounded-full bg-[#CFEA6E] font-semibold text-[#0F3340] no-underline">Pedir apresentação</a>
+  <a href={home ? '#pedir' : '/#pedir'} class="mt-auto flex min-h-12 items-center justify-center rounded-full bg-[#CFEA6E] font-semibold text-[#0F3340] no-underline">Pedir apresentação</a>
 </aside>
 
 <script>
@@ -107,6 +116,8 @@ const arrow = '<path d="M5 12h14M13 6l6 6-6 6"/>';
       pill.style.clipPath = `inset(4px ${right}px 4px ${a.offsetLeft}px round 999px)`;
       pill.style.opacity = '1';
     };
+    // Numa página à parte (ex.: Como funciona), a pílula começa no link dessa página.
+    place(track.querySelector<HTMLElement>('a[aria-current="true"]') ?? undefined);
     requestAnimationFrame(() => requestAnimationFrame(() => pill.classList.add('is-ready')));
 
     // Marca a secção visível.
@@ -125,7 +136,7 @@ const arrow = '<path d="M5 12h14M13 6l6 6-6 6"/>';
     sections.forEach((s) => io.observe(s));
     // Ao clicar, a pílula vai logo para o link escolhido.
     links.filter((l) => track.contains(l)).forEach((l) => l.addEventListener('click', () => place(l)));
-    addEventListener('resize', () => place(links.find((l) => track.contains(l) && l.getAttribute('aria-current') === 'true')));
+    addEventListener('resize', () => place(track.querySelector<HTMLElement>('a[aria-current="true"]') ?? undefined));
   }
 </script>
 

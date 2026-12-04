@@ -1,0 +1,183 @@
+---
+// Como funciona: o percurso de um pedido e todas as funcionalidades da QMenu, por grupos.
+// Só no domínio principal (qmenu.pt); nos restaurantes não existe.
+// Tudo o que está aqui existe na app: não acrescentar funcionalidades que ainda não estão feitas.
+import NotFound from '../components/NotFound.astro';
+import LandingFooter from '../components/landing/LandingFooter.astro';
+import SiteNav from '../components/landing/SiteNav.astro';
+import LandingLayout from '../layouts/LandingLayout.astro';
+
+const landing = Astro.locals.landing === true;
+if (!landing) Astro.response.status = 404;
+else Astro.response.headers.set('Cache-Control', 'public, max-age=0, s-maxage=600');
+
+const steps = [
+  ['Lê o QR code', 'Cada mesa tem o seu código. O menu abre no browser do telemóvel, sem instalar nada.'],
+  ['Escolhe e pede', 'Fotos, preços, alergénios e opções. O pedido segue com as notas para a cozinha.'],
+  ['A cozinha recebe', 'O pedido aparece na Sala e na Cozinha no momento. Se quiser, o balcão confirma antes.'],
+  ['Pronto a servir', 'A cozinha marca o pedido como pronto e a sala é avisada, com som ou voz.'],
+  ['Paga e recebe a fatura', 'MB WAY, cartão ou ao empregado. A fatura certificada sai com o NIF do cliente.'],
+];
+
+type Group = { id: string; eyebrow: string; title: string; intro: string; dark?: boolean; items: { title: string; points: string[] }[] };
+
+const groups: Group[] = [
+  {
+    id: 'cliente',
+    eyebrow: 'No telemóvel do cliente',
+    title: 'O menu do restaurante, à mesa',
+    intro: 'Abre com o QR code da mesa, no browser. Não é preciso descarregar nenhuma app nem criar conta.',
+    items: [
+      { title: 'Menu digital', points: ['Fotos, descrições e preços de cada prato', 'Etiquetas: Sugestão do chef, Da casa, Vegetariano, Picante e Novo', 'Pratos esgotados assinalados na hora', 'Em português e em inglês, à escolha do cliente'] },
+      { title: 'Alergénios', points: ['Os 14 alergénios de declaração obrigatória (Reg. UE 1169/2011)', 'Indicados em cada prato, antes de pedir'] },
+      { title: 'Pedir à mesa', points: ['Opções e acompanhamentos, com ou sem preço extra', 'Notas para a cozinha em cada prato', 'Carrinho com total e IVA incluído', 'Acompanha o estado: recebido, em preparação, pronto'] },
+      { title: 'Chamar o empregado', points: ['Um botão no menu chama a equipa à mesa', 'A sala vê a chamada no painel e ouve o aviso'] },
+      { title: 'Pagar no telemóvel', points: ['MB WAY, cartão (Visa, Mastercard) e Apple Pay / Google Pay', 'Dividir a conta em partes iguais ou por pratos', 'Gorjeta opcional (por defeito, sem gorjeta)', 'Ou pagar ao empregado: no terminal ou em dinheiro'] },
+      { title: 'Fatura e avaliação', points: ['Fatura-recibo com o NIF do cliente, se o indicar', 'Depois de pagar, convite para avaliar o restaurante no Google'] },
+      { title: 'Encomendas para levantar', points: ['O cliente escolhe os pratos e a hora de levantar', 'Paga online ou ao levantar, como o restaurante preferir', 'Recebe o número do pedido e vê quando está pronto'] },
+      { title: 'Reservas', points: ['Escolhe o dia, a hora e o número de pessoas', 'O restaurante aceita ou recusa, com motivo', 'O cliente vê as suas reservas no telemóvel'] },
+      { title: 'Como uma app', points: ['Pode ficar no ecrã principal do telemóvel', 'Horário, morada, telefone, direções e redes sociais do restaurante', 'Modo claro e escuro, conforme o telemóvel'] },
+    ],
+  },
+  {
+    id: 'equipa',
+    eyebrow: 'No painel da equipa',
+    title: 'Pedidos ao vivo, da sala à cozinha',
+    intro: 'O painel funciona no tablet, no computador ou no telemóvel e atualiza sozinho, sem recarregar a página.',
+    dark: true,
+    items: [
+      { title: 'Sala', points: ['Todas as mesas e o que cada uma pediu', 'Contas abertas, totais e o que falta pagar', 'Chamadas do empregado e pedidos de pagamento ao empregado'] },
+      { title: 'Balcão', points: ['Opcional: o balcão confirma cada pedido antes de chegar à cozinha', 'Recusar um pedido com um motivo que o cliente vê'] },
+      { title: 'Cozinha', points: ['Ecrã só com os pratos por preparar, por ordem de chegada', 'Marcar em preparação e pronto, com um toque', 'Tempo de espera de cada pedido'] },
+      { title: 'Avisos com som e voz', points: ['Um sino diferente para cada aviso: pedido, chamada, pronto, pago', 'Avisos falados: "Mesa sete. Está a chamar."', 'Lembrete se uma chamada fica 2 minutos sem resposta', 'Cada ecrã escolhe se tem som e voz'] },
+      { title: 'Encomendas e reservas', points: ['Lista das encomendas com a hora de levantar', 'Reservas para aceitar ou recusar, com aviso de novas', 'Contador no menu lateral do que está por responder'] },
+      { title: 'Pagamentos ao empregado', points: ['O cliente avisa que vai pagar no terminal ou em dinheiro', 'A equipa confirma no painel e a conta fecha'] },
+    ],
+  },
+  {
+    id: 'gestao',
+    eyebrow: 'Gestão do restaurante',
+    title: 'Tudo o que muda, muda na hora',
+    intro: 'O restaurante gere o menu, a imagem e o horário no painel. As alterações aparecem logo no menu dos clientes.',
+    items: [
+      { title: 'Menu', points: ['Categorias e pratos, com fotos, descrição e preço', 'Opções e acompanhamentos com preço extra', 'Alergénios e etiquetas por prato', 'Esgotado e disponível num toque'] },
+      { title: 'Aparência', points: ['Dois modelos: Moderno (fotos grandes) e Minimal (lista simples)', 'Cor da marca, logótipo e foto de capa', 'Aviso quando uma cor tem pouco contraste e fica difícil de ler'] },
+      { title: 'Mesas e QR', points: ['Criar e organizar as mesas', 'Cartões com QR code prontos a imprimir em A4, 6 por folha', 'Cada QR só abre a sua mesa'] },
+      { title: 'Horário', points: ['Horário da semana, com vários períodos por dia', 'Fora de horas, o menu continua visível e os pedidos voltam quando abrir', 'O cliente vê se está aberto e quando abre'] },
+      { title: 'Redes e avaliações', points: ['Instagram, Facebook e outras redes no topo do menu', 'Ligação para as avaliações do restaurante no Google'] },
+      { title: 'Clientes WhatsApp', points: ['Pedir o WhatsApp aos clientes, só com a autorização deles', 'Lista de contactos para falar com quem já visitou'] },
+      { title: 'Endereço próprio', points: ['Cada restaurante tem o seu endereço: nome.qmenu.pt', 'Menu de exemplo: taberna.qmenu.pt'] },
+    ],
+  },
+  {
+    id: 'pagamentos',
+    eyebrow: 'Pagamentos e faturação',
+    title: 'O dinheiro vai direto para o restaurante',
+    intro: 'Os pagamentos passam pelo Stripe e as faturas saem pelo programa de faturação certificado do restaurante.',
+    items: [
+      { title: 'Stripe', points: ['O dinheiro vai direto para a conta Stripe do restaurante', 'A QMenu nunca guarda o dinheiro dos pagamentos', 'Cartões com 3-D Secure'] },
+      { title: 'Faturas certificadas', points: ['Ligação ao InvoiceXpress, com a chave do restaurante guardada cifrada', 'Fatura-recibo emitida automaticamente a cada pagamento', 'Aviso no painel se alguma fatura ficar por emitir'] },
+    ],
+  },
+  {
+    id: 'conta',
+    eyebrow: 'A conta QMenu',
+    title: 'Simples de começar',
+    intro: 'Mostramos a QMenu numa apresentação e enviamos o convite para criar a conta.',
+    items: [
+      { title: 'Período grátis', points: ['14 dias grátis depois de ativarmos a conta', 'Sem cartão para começar'] },
+      { title: 'Mensalidade', points: ['29,99 € + IVA por mês (preço de lançamento; normal 39,99 €)', 'IVA conforme a região: continente, Madeira ou Açores', 'Sem fidelização', 'Fatura da mensalidade enviada por email'] },
+    ],
+  },
+];
+
+const check = '<path d="M20 6 9 17l-5-5"/>';
+const arrow = '<path d="M5 12h14M13 6l6 6-6 6"/>';
+---
+
+{
+  landing ? (
+    <LandingLayout title="Como funciona · QMenu" description="O percurso de um pedido e todas as funcionalidades da QMenu: menu digital, pedidos à mesa, pagamento no telemóvel, cozinha, encomendas, reservas e faturação.">
+      <header class="relative overflow-hidden bg-[#0F3340] text-white">
+        <SiteNav current="como-funciona" />
+        <div class="mx-auto grid max-w-[1240px] gap-6 px-4 pt-32 pb-16 sm:px-6 lg:pt-40 lg:pb-20">
+          <p data-hero style="--d:0ms" class="m-0 text-sm font-semibold tracking-[0.12em] text-[#CFEA6E] uppercase">Como funciona</p>
+          <h1 data-hero style="--d:60ms" class="landing-display m-0 max-w-[18ch] text-[clamp(36px,5vw,60px)] leading-[1.05] font-bold">Tudo o que a QMenu faz, da mesa à fatura.</h1>
+          <p data-hero style="--d:120ms" class="m-0 max-w-[40em] text-[17px] leading-relaxed text-white/75">O cliente pede e paga no telemóvel. A equipa recebe tudo no painel. O restaurante gere o menu, as mesas e a faturação no mesmo sítio.</p>
+          <nav data-hero style="--d:180ms" aria-label="Nesta página" class="flex flex-wrap gap-2 pt-2">
+            {groups.map((g) => (
+              <a href={`#${g.id}`} class="inline-flex min-h-11 items-center rounded-full bg-white/10 px-4 text-sm font-semibold text-white no-underline ring-1 ring-white/15 hover:bg-white/15">
+                {g.eyebrow}
+              </a>
+            ))}
+          </nav>
+        </div>
+      </header>
+
+      <main>
+        {/* Percurso de um pedido */}
+        <section aria-labelledby="percurso" class="mx-auto max-w-[1240px] px-4 py-20 sm:px-6">
+          <h2 id="percurso" data-reveal class="landing-display m-0 text-[clamp(26px,3vw,36px)] leading-tight font-bold text-[#0F3340]">Um pedido, do início ao fim</h2>
+          <ol class="m-0 mt-10 grid list-none gap-4 p-0 md:grid-cols-5">
+            {steps.map(([title, text], i) => (
+              <li data-reveal style={`--i:${i}`} class="grid content-start gap-3 rounded-[20px] bg-[#F3F6F6] p-6">
+                <span class="grid size-10 place-items-center rounded-full bg-[#CFEA6E] font-mono text-sm font-bold text-[#0F3340]">{String(i + 1).padStart(2, '0')}</span>
+                <h3 class="m-0 text-lg font-semibold text-[#0F3340]">{title}</h3>
+                <p class="m-0 text-[15px] leading-relaxed text-[#5B6B70]">{text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        {/* Funcionalidades por grupo */}
+        {groups.map((g) => (
+          <section id={g.id} aria-labelledby={`t-${g.id}`} class:list={['scroll-mt-20', g.dark ? 'bg-[#0F3340] text-white' : 'bg-white']}>
+            <div class="mx-auto grid max-w-[1240px] gap-10 px-4 py-20 sm:px-6 lg:grid-cols-[0.8fr_2fr] lg:gap-16">
+              <div data-reveal class="grid content-start gap-3 lg:sticky lg:top-28">
+                <p class:list={['m-0 text-sm font-semibold tracking-[0.12em] uppercase', g.dark ? 'text-[#CFEA6E]' : 'text-[#3F5A10]']}>{g.eyebrow}</p>
+                <h2 id={`t-${g.id}`} class:list={['landing-display m-0 text-[clamp(26px,3vw,36px)] leading-tight font-bold', !g.dark && 'text-[#0F3340]']}>{g.title}</h2>
+                <p class:list={['m-0 text-base leading-relaxed', g.dark ? 'text-white/70' : 'text-[#5B6B70]']}>{g.intro}</p>
+              </div>
+              <div class="grid gap-4 sm:grid-cols-2">
+                {g.items.map((item, i) => (
+                  <article data-reveal style={`--i:${i % 4}`} class:list={['grid content-start gap-4 rounded-[20px] p-6', g.dark ? 'bg-white/[0.06] ring-1 ring-white/10' : 'bg-[#F3F6F6]']}>
+                    <h3 class:list={['m-0 text-lg font-semibold', !g.dark && 'text-[#0F3340]']}>{item.title}</h3>
+                    <ul class="m-0 grid list-none gap-2.5 p-0">
+                      {item.points.map((pt) => (
+                        <li class:list={['flex items-start gap-2.5 text-[15px] leading-relaxed', g.dark ? 'text-white/80' : 'text-[#24231F]']}>
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={g.dark ? '#CFEA6E' : '#3F5A10'} stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="mt-[3px] flex-none" set:html={check} />
+                          {pt}
+                        </li>
+                      ))}
+                    </ul>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+        ))}
+
+        {/* Fecho */}
+        <section aria-labelledby="fecho" class="bg-[#F3F6F6]">
+          <div data-reveal class="mx-auto grid max-w-[880px] justify-items-center gap-5 px-4 py-20 text-center sm:px-6">
+            <h2 id="fecho" class="landing-display m-0 text-[clamp(26px,3vw,36px)] leading-tight font-bold text-[#0F3340]">Quer ver a QMenu no seu restaurante?</h2>
+            <p class="m-0 max-w-[36em] text-base leading-relaxed text-[#5B6B70]">Mostramos tudo numa apresentação curta, com o menu de exemplo e o painel da equipa.</p>
+            <div class="flex flex-wrap justify-center gap-3 pt-2">
+              <a href="/#pedir" data-press class="inline-flex min-h-[52px] items-center gap-3 rounded-full bg-[#CFEA6E] pr-2 pl-6 text-base font-semibold text-[#0F3340] no-underline hover:bg-[#DBF28A]">
+                Pedir apresentação
+                <span class="grid size-9 place-items-center rounded-full bg-[#0F3340] text-white">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={arrow} />
+                </span>
+              </a>
+              <a href="https://taberna.qmenu.pt" target="_blank" rel="noopener" class="inline-flex min-h-[52px] items-center rounded-full px-6 text-base font-semibold text-[#0F3340] no-underline ring-[1.5px] ring-[#0F3340]/20 ring-inset hover:ring-[#0F3340]/40">Ver menu de exemplo</a>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <LandingFooter />
+    </LandingLayout>
+  ) : (
+    <NotFound locale={Astro.locals.locale} />
+  )
+}

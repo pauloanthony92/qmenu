@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 
 /**
- * Mapa do site para os motores de busca. No domínio principal: a página pública e a privacidade.
+ * Mapa do site para os motores de busca. No domínio principal: a página pública, como funciona e a privacidade.
  * No domínio de um restaurante: o menu e, se estiverem ligadas, as páginas de encomenda e de reserva.
  */
 export const GET: APIRoute = ({ locals, request, url }) => {
@@ -10,7 +10,7 @@ export const GET: APIRoute = ({ locals, request, url }) => {
   const paths = locals.site
     ? ['/', ...(locals.site.takeaway?.enabled ? ['/encomendar'] : []), ...(locals.site.reservations?.enabled ? ['/reservar'] : [])]
     : locals.landing
-      ? ['/', '/privacidade']
+      ? ['/', '/como-funciona', '/privacidade']
       : [];
   if (!paths.length) return new Response('Not found', { status: 404 });
   const body =
