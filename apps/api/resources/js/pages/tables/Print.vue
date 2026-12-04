@@ -1,8 +1,12 @@
 <script setup lang="ts">
 // Cartões de mesa para imprimir: A4, 6 por folha (2 × 3), para cortar e pôr num suporte.
+import { ensureContrast } from '@qmenu/ui/contrast';
 import { Head } from '@inertiajs/vue3';
+import { computed } from 'vue';
 
-defineProps<{ venue: { name: string; primary: string; accent: string }; cards: { id: number; label: string; qr: string }[] }>();
+const props = defineProps<{ venue: { name: string; primary: string; accent: string }; cards: { id: number; label: string; qr: string }[] }>();
+// Cores da marca ajustadas para se lerem impressas em papel branco (ex.: lima fica num verde legível).
+const ink = computed(() => ({ primary: ensureContrast(props.venue.primary, '#FFFFFF', 4.5), accent: ensureContrast(props.venue.accent, '#FFFFFF', 4.5) }));
 const print = () => window.print();
 </script>
 
@@ -20,8 +24,8 @@ const print = () => window.print();
 
         <div class="sheet mx-auto grid max-w-[210mm] grid-cols-2 bg-white">
             <article v-for="c in cards" :key="c.id" class="card grid content-between justify-items-center gap-3 border border-dashed border-[#C9D6D9] bg-white p-[8mm] text-center">
-                <span class="font-mono text-xs font-medium uppercase tracking-[0.12em]" :style="{ color: venue.accent }">Mesa {{ c.label }}</span>
-                <h2 class="font-display text-[22px] font-bold leading-tight" :style="{ color: venue.primary }">Aponte a câmara.<br />O menu abre aqui.</h2>
+                <span class="font-mono text-xs font-medium uppercase tracking-[0.12em]" :style="{ color: ink.accent }">Mesa {{ c.label }}</span>
+                <h2 class="font-display text-[22px] font-bold leading-tight" :style="{ color: ink.primary }">Aponte a câmara.<br />O menu abre aqui.</h2>
                 <img :src="c.qr" :alt="`QR da mesa ${c.label}`" class="size-[46mm]" />
                 <p class="text-xs leading-snug">Sem app para instalar. Peça e pague pelo telemóvel.<br /><span lang="en">Scan to see the menu, order and pay.</span></p>
                 <p class="font-display text-sm font-bold">{{ venue.name }}</p>

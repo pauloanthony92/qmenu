@@ -1,22 +1,15 @@
 ---
-// Como funciona: secção escura com três passos numerados, ligados por uma linha, e o ecrã de cada momento.
-import thumb from '../../assets/landing/bacalhau-96.webp';
-import thumb2 from '../../assets/landing/pato-96.webp';
+// Como funciona: secção escura com três passos numerados, ligados por uma linha, e a captura real
+// de cada momento (cartão impresso da mesa, pedido no telemóvel, pagamento feito).
+import PhoneMockup from './PhoneMockup.astro';
+import qrCard from '../../assets/landing/passo-qr.webp';
+import pedido from '../../assets/landing/passo-pedido.webp';
+import pago from '../../assets/landing/passo-pago.webp';
 
 const steps = [
   { title: 'O cliente lê o QR code', text: 'Cada mesa tem o seu código. Abre o menu no telemóvel, sem instalar nada.' },
   { title: 'Pede à mesa', text: 'Escolhe os pratos com fotos e preços. O pedido chega à sala e à cozinha no momento.' },
   { title: 'Paga sem pedir a conta', text: 'MB WAY ou cartão, direto no telemóvel. A fatura sai pelo seu programa certificado.' },
-];
-const items = [
-  [thumb.src, 'Bacalhau à Brás', '11,00 €'],
-  [thumb2.src, 'Arroz de pato', '13,50 €'],
-];
-// Um padrão de QR desenhado (só decorativo).
-const qr = [
-  '1111111010111111', '1000001001100001', '1011101011101101', '1011101000101101', '1011101011001101', '1000001010100001',
-  '1111111010111111', '0000000011000000', '1101011100110110', '0110100101011010', '1011011010110101', '0000000010010110',
-  '1111111001101011', '1000001011010100', '1011101010101101', '1111111001011011',
 ];
 ---
 
@@ -37,40 +30,14 @@ const qr = [
             <h3 class="m-0 text-xl font-semibold">{s.title}</h3>
             <p class="m-0 text-[15px] leading-relaxed text-white/65">{s.text}</p>
           </div>
-          <div class="relative grid aspect-[4/3] place-items-center overflow-hidden rounded-[20px] bg-white/[0.06] text-[#222222] ring-1 ring-white/10" aria-hidden="true">
+          <div class="relative grid aspect-[4/3.6] place-items-center overflow-hidden rounded-[20px] bg-white/[0.06] text-[#222222] ring-1 ring-white/10" aria-hidden="true">
 
             {i === 0 && (
-              <div class="lp-lift grid w-[44%] justify-items-center gap-2 rounded-[12px] bg-white p-3.5">
-                <span class="text-[12px] font-semibold">Mesa 7</span>
-                <div class="grid aspect-square w-full grid-cols-[repeat(16,1fr)]">
-                  {qr.flatMap((row) => [...row].map((c) => <span class={c === '1' ? 'bg-[#222222]' : ''} />))}
-                </div>
-                <span class="text-center text-[10px] leading-tight text-[#6a6a6a]">Leia para ver o menu e pedir</span>
-              </div>
+              <img src={qrCard.src} width={qrCard.width} height={qrCard.height} alt="" loading="lazy" decoding="async" class="w-[58%] -rotate-3 rounded-[6px] shadow-[0_18px_40px_rgba(0,0,0,0.35)]" />
             )}
-
-            {i === 1 && (
-              <div class="lp-lift grid w-[66%] gap-2 rounded-[14px] bg-white p-3 text-[11px]">
-                <span class="text-[13px] font-semibold">O seu pedido</span>
-                {items.map(([src, n, p]) => (
-                  <div class="flex items-center gap-2 border-b border-[#E4EAEB] pb-2">
-                    <img src={src} alt="" width="28" height="28" class="size-7 rounded-[6px] object-cover" loading="lazy" />
-                    <span class="flex-1 truncate">{n}</span>
-                    <span class="font-semibold">{p}</span>
-                  </div>
-                ))}
-                <span class="rounded-[8px] bg-[#0F3340] py-2 text-center text-[11px] font-semibold text-white">Enviar para a cozinha · 24,50 €</span>
-              </div>
-            )}
-
-            {i === 2 && (
-              <div class="lp-lift grid w-[60%] justify-items-center gap-1.5 rounded-[14px] bg-white p-4 text-center">
-                <span class="grid size-11 place-items-center rounded-full bg-[#DCE9E2] text-[#2F6B48]">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l5 5L19 7"></path></svg>
-                </span>
-                <span class="text-[14px] font-semibold">Pagamento feito</span>
-                <span class="text-[11px] text-[#6a6a6a]">Pagou 24,50 € com MB WAY</span>
-                <span class="mt-1 w-full rounded-[8px] border border-[#dddddd] py-1.5 text-[10px]">Fatura-recibo enviada</span>
+            {i > 0 && (
+              <div class="absolute top-8 left-1/2 w-[62%] -translate-x-1/2 [&>div]:!w-full">
+                <PhoneMockup screen={i === 1 ? pedido : pago} />
               </div>
             )}
           </div>
