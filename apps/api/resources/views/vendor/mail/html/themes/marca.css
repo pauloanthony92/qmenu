@@ -1,0 +1,329 @@
+/* Tema dos emails da QMenu (é passado para estilos em linha ao enviar).
+   Petróleo #0F3340 · lima #CFEA6E · cinza-claro #F3F6F6 · texto #24231F / #5B6B70 */
+
+body,
+body *:not(html):not(style):not(br):not(tr):not(code) {
+    box-sizing: border-box;
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    position: relative;
+}
+
+body {
+    -webkit-text-size-adjust: none;
+    background-color: #F3F6F6;
+    color: #24231F;
+    height: 100%;
+    line-height: 1.5;
+    margin: 0;
+    padding: 0;
+    width: 100% !important;
+}
+
+p,
+ul,
+ol,
+blockquote {
+    line-height: 1.6;
+    text-align: left;
+}
+
+a {
+    color: #0F3340;
+    font-weight: 600;
+}
+
+a img {
+    border: none;
+}
+
+/* Tipografia */
+
+h1 {
+    color: #0F3340;
+    font-size: 24px;
+    font-weight: bold;
+    letter-spacing: -0.3px;
+    line-height: 1.25;
+    margin-top: 0;
+    margin-bottom: 16px;
+    text-align: left;
+}
+
+h2 {
+    color: #0F3340;
+    font-size: 18px;
+    font-weight: bold;
+    margin-top: 0;
+    text-align: left;
+}
+
+h3 {
+    color: #0F3340;
+    font-size: 15px;
+    font-weight: bold;
+    margin-top: 0;
+    text-align: left;
+}
+
+p {
+    color: #24231F;
+    font-size: 16px;
+    line-height: 1.6;
+    margin-top: 0;
+    margin-bottom: 16px;
+    text-align: left;
+}
+
+p.sub {
+    font-size: 12px;
+}
+
+img {
+    max-width: 100%;
+}
+
+/* Estrutura */
+
+.wrapper {
+    -premailer-cellpadding: 0;
+    -premailer-cellspacing: 0;
+    -premailer-width: 100%;
+    background-color: #F3F6F6;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+}
+
+.content {
+    -premailer-cellpadding: 0;
+    -premailer-cellspacing: 0;
+    -premailer-width: 100%;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+}
+
+.body {
+    -premailer-cellpadding: 0;
+    -premailer-cellspacing: 0;
+    -premailer-width: 100%;
+    background-color: #F3F6F6;
+    margin: 0;
+    padding: 32px 12px 0;
+    width: 100%;
+}
+
+.inner-body {
+    -premailer-cellpadding: 0;
+    -premailer-cellspacing: 0;
+    -premailer-width: 560px;
+    background-color: #FFFFFF;
+    border: 1px solid #E4EAEB;
+    border-radius: 16px;
+    margin: 0 auto;
+    overflow: hidden;
+    padding: 0;
+    width: 560px;
+}
+
+/* Faixa do logótipo */
+
+.header-cell {
+    background-color: #0F3340;
+    border-radius: 16px 16px 0 0;
+    padding: 26px 40px;
+    text-align: left;
+}
+
+.header-cell a {
+    display: inline-block;
+    text-decoration: none;
+}
+
+.logo {
+    border: 0;
+    display: block;
+    height: 34px;
+    width: 116px;
+}
+
+.content-cell {
+    max-width: 100vw;
+    padding: 40px;
+}
+
+/* Rodapé */
+
+.footer {
+    -premailer-cellpadding: 0;
+    -premailer-cellspacing: 0;
+    -premailer-width: 560px;
+    margin: 0 auto;
+    padding: 0;
+    text-align: center;
+    width: 560px;
+}
+
+.footer-cell {
+    padding: 24px 32px 40px;
+}
+
+.footer p {
+    color: #5B6B70;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 6px;
+    text-align: center;
+}
+
+.footer a {
+    color: #5B6B70;
+    font-weight: 500;
+    text-decoration: underline;
+}
+
+.footer strong {
+    color: #0F3340;
+}
+
+/* Nota por baixo do botão */
+
+.subcopy {
+    border-top: 1px solid #E4EAEB;
+    margin-top: 28px;
+    padding-top: 20px;
+}
+
+.subcopy p {
+    color: #5B6B70;
+    font-size: 13px;
+}
+
+.subcopy a {
+    color: #0F3340;
+    font-weight: 500;
+}
+
+/* Tabelas */
+
+.table table {
+    -premailer-cellpadding: 0;
+    -premailer-cellspacing: 0;
+    -premailer-width: 100%;
+    margin: 24px 0;
+    width: 100%;
+}
+
+.table th {
+    border-bottom: 1px solid #E4EAEB;
+    color: #5B6B70;
+    font-size: 13px;
+    margin: 0;
+    padding-bottom: 8px;
+    text-align: left;
+}
+
+.table td {
+    border-bottom: 1px solid #F3F6F6;
+    color: #24231F;
+    font-size: 15px;
+    line-height: 20px;
+    margin: 0;
+    padding: 10px 0;
+}
+
+/* Rótulo por cima do título */
+
+p.eyebrow {
+    color: #3F5A10;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1.2px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+}
+
+/* Botões */
+
+.action {
+    -premailer-cellpadding: 0;
+    -premailer-cellspacing: 0;
+    -premailer-width: 100%;
+    margin: 28px 0 28px;
+    padding: 0;
+    text-align: left;
+    width: 100%;
+}
+
+.button-cell {
+    border-radius: 999px;
+}
+
+.button-cell-primary,
+.button-cell-success {
+    background-color: #CFEA6E;
+}
+
+.button-cell-error {
+    background-color: #0F3340;
+}
+
+.button {
+    -webkit-text-size-adjust: none;
+    border-radius: 999px;
+    display: inline-block;
+    font-size: 16px;
+    font-weight: bold;
+    overflow: hidden;
+    padding: 14px 28px;
+    text-decoration: none;
+}
+
+.button-blue,
+.button-primary,
+.button-green,
+.button-success {
+    background-color: #CFEA6E;
+    border: 1px solid #CFEA6E;
+    color: #0F3340;
+}
+
+.button-red,
+.button-error {
+    background-color: #0F3340;
+    border: 1px solid #0F3340;
+    color: #FFFFFF;
+}
+
+/* Destaque (x-mail::panel) */
+
+.panel {
+    border-left: 4px solid #CFEA6E;
+    margin: 24px 0;
+}
+
+.panel-content {
+    background-color: #EEF6D3;
+    border-radius: 0 10px 10px 0;
+    color: #24231F;
+    padding: 16px 18px;
+}
+
+.panel-content p {
+    color: #24231F;
+}
+
+.panel-item {
+    padding: 0;
+}
+
+.panel-item p:last-of-type {
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+/* Utilitários */
+
+.break-all {
+    word-break: break-all;
+}

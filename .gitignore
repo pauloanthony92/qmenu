@@ -1,6 +1,8 @@
 # Dependências e builds
 node_modules/
 vendor/
+# Moldes de email e notificações publicados do Laravel: são nossos, não bibliotecas.
+!apps/api/resources/views/vendor/
 dist/
 .astro/
 apps/api/public/build/
