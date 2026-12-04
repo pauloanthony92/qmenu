@@ -1,5 +1,8 @@
 **/node_modules
 **/vendor
+# Moldes de email publicados do Laravel: são nossos, têm de ir para a imagem.
+!apps/api/resources/views/vendor
+!apps/api/resources/views/vendor/**
 **/.env
 **/.env.*
 !**/.env.example
