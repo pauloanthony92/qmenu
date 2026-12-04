@@ -30,6 +30,6 @@ class ReservationChanged implements ShouldBroadcast
 
     public function broadcastWith(): array
     {
-        return ['type' => 'reservation', 'id' => $this->reservation->public_id, 'status' => $this->reservation->status];
+        return ['type' => 'reservation', 'id' => $this->reservation->public_id, 'status' => $this->reservation->status, 'party_size' => $this->reservation->party_size];
     }
 }

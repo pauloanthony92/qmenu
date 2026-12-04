@@ -44,6 +44,7 @@ class PaymentUpdated implements ShouldBroadcast
             'id' => $this->payment->public_id,
             'status' => $this->payment->status,
             'invoice_status' => $this->payment->invoice_status,
+            'table' => $this->payment->session?->table?->label, // para o aviso por voz
         ];
     }
 }

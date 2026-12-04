@@ -2,7 +2,8 @@
 import type { SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
 import { bellOn, setBell } from '@/composables/useBell';
-import { Bell, BellOff } from 'lucide-vue-next';
+import { setVoice, voiceOn, voiceSupported } from '@/composables/useVoice';
+import { Bell, BellOff, Megaphone, MegaphoneOff } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 
 defineProps<{ current: 'sala' | 'balcao' | 'cozinha' }>();
@@ -66,6 +67,17 @@ const pending = computed(() => Number(page.props.pending_orders ?? 0));
             >
                 <component :is="bellOn ? Bell : BellOff" class="size-4" aria-hidden="true" />
                 {{ bellOn ? 'Som ligado' : 'Som desligado' }}
+            </button>
+            <button
+                v-if="voiceSupported"
+                type="button"
+                class="inline-flex min-h-11 items-center gap-2 rounded-full px-4 font-semibold ring-[1.5px] ring-inset ring-border aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:ring-primary"
+                :aria-pressed="voiceOn"
+                :title="voiceOn ? 'Desligar os avisos por voz neste ecrã' : 'Ligar os avisos por voz neste ecrã (ex.: «Mesa 7 está a chamar»)'"
+                @click="setVoice(!voiceOn)"
+            >
+                <component :is="voiceOn ? Megaphone : MegaphoneOff" class="size-4" aria-hidden="true" />
+                {{ voiceOn ? 'Voz ligada' : 'Voz desligada' }}
             </button>
             <span class="inline-flex items-center gap-1.5 text-sm font-medium text-qm-success"><span class="size-2 rounded-full bg-current"></span>Ao vivo</span>
         </div>

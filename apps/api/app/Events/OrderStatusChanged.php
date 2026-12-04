@@ -41,6 +41,11 @@ class OrderStatusChanged implements ShouldBroadcast
             'id' => $this->order->public_id,
             'status' => $this->order->status->value,
             'status_changed_at' => $this->order->status_changed_at?->toIso8601String(),
+            // Para os avisos por voz do painel ("Mesa 7: 2 Bacalhau à Brás").
+            'table' => $this->order->table?->label,
+            'kind' => $this->order->kind,
+            'pickup_name' => $this->order->isTakeaway() ? $this->order->customer_name : null,
+            'items' => $this->order->items->map(fn ($i) => ['name' => is_array($i->name) ? ($i->name['pt'] ?? reset($i->name)) : $i->name, 'quantity' => $i->quantity])->values()->all(),
         ];
     }
 }
