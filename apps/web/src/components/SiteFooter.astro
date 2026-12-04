@@ -3,6 +3,7 @@ import SocialRow from './SocialRow.astro';
 // Fundo do menu: onde fica e como contactar, horário da semana, idioma e avisos legais.
 import type { Site } from '../lib/site';
 import { ui, WEEKDAYS, type Locale } from '../lib/i18n';
+import { statusLine } from '../lib/hours';
 
 interface Props {
   site: Site;
@@ -27,14 +28,17 @@ const today = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(todayNam
 const days = [1, 2, 3, 4, 5, 6, 0].map((wd) => {
   const periods = site.hours.weekly.filter((p) => p.weekday === wd);
   const label = WEEKDAYS[locale][wd];
-  const text =
+  // Cada período numa linha ("12:00–15:00", "19:00–23:00"); fechado ou 24 horas numa só.
+  const lines =
     periods.length === 0
-      ? t.closedDay
+      ? [t.closedDay]
       : periods.some((p) => p.opens === '00:00' && p.closes === '00:00')
-        ? t.allDay
-        : periods.map((p) => `${p.opens}–${p.closes}`).join(' · ');
-  return { wd, label: label.charAt(0).toUpperCase() + label.slice(1), text, closed: periods.length === 0, isToday: wd === today };
+        ? [t.allDay]
+        : periods.map((p) => `${p.opens}–${p.closes}`);
+  return { wd, label: label.charAt(0).toUpperCase() + label.slice(1), lines, closed: periods.length === 0, isToday: wd === today };
 });
+const openNow = site.hours.is_open;
+const status = statusLine(site, locale);
 const mapsUrl = r.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${r.name}, ${r.address}`)}` : null;
 const tel = r.phone ? r.phone.replace(/[^\d+]/g, '') : null;
 const sectionTitle = 'display text-[20px] font-semibold';
@@ -72,17 +76,34 @@ const sectionTitle = 'display text-[20px] font-semibold';
     site.hours.weekly.length > 0 && (
       <section class="grid gap-3" aria-labelledby="rodape-horario">
         <h2 id="rodape-horario" class={sectionTitle}>{t.hoursTitle}</h2>
-        <dl class="grid">
-          {days.map((d) => (
-            <div class:list={['flex justify-between gap-4 border-b border-border py-2 last:border-b-0', d.isToday && 'font-semibold text-text', !d.isToday && 'text-muted']}>
-              <dt>
-                {d.label}
-                {d.isToday && <span class="text-muted font-normal"> · {t.today}</span>}
-              </dt>
-              <dd class:list={['tnum text-right', d.closed && !d.isToday && 'opacity-70']}>{d.text}</dd>
-            </div>
-          ))}
-        </dl>
+        <div class="overflow-hidden rounded-2xl bg-surface ring-1 ring-border">
+          {/* Estado agora: ponto verde se está aberto */}
+          <p class:list={['flex items-center gap-2.5 px-4 py-3 font-semibold', openNow ? 'bg-success-soft text-success' : 'bg-bg text-muted']}>
+            <span class:list={['relative flex size-2.5 flex-none', openNow && 'hours-live']} aria-hidden="true">
+              <span class:list={['size-2.5 rounded-full', openNow ? 'bg-success' : 'bg-muted/60']}></span>
+            </span>
+            {status}
+          </p>
+          <dl class="grid px-2 py-2">
+            {days.map((d) => (
+              <div
+                class:list={[
+                  'flex items-start justify-between gap-4 rounded-xl px-3 py-2.5',
+                  d.isToday ? 'bg-accent-soft font-semibold text-text' : 'text-muted',
+                ]}
+                aria-current={d.isToday ? 'date' : undefined}
+              >
+                <dt class="flex items-center gap-2">
+                  {d.label}
+                  {d.isToday && <span class="rounded-full bg-primary px-2 py-0.5 text-[11px] leading-none font-semibold text-on-primary">{t.today}</span>}
+                </dt>
+                <dd class:list={['tnum grid text-right', d.closed && 'italic opacity-70', d.isToday && 'text-text']}>
+                  {d.lines.map((l) => <span>{l}</span>)}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </section>
     )
   }
@@ -114,3 +135,22 @@ const sectionTitle = 'display text-[20px] font-semibold';
     <a class="justify-self-start no-underline hover:underline" href="https://qmenu.pt" rel="noopener" target="_blank">{t.poweredBy}</a>
   </div>
 </footer>
+
+<style>
+  /* Ponto "aberto agora": um pulso suave à volta. */
+  .hours-live::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background: currentColor;
+    animation: hours-pulse 2s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+  }
+  @keyframes hours-pulse {
+    from { opacity: 0.5; transform: scale(1); }
+    to { opacity: 0; transform: scale(2.6); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hours-live::before { animation: none; }
+  }
+</style>
