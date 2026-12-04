@@ -52,7 +52,7 @@ class SubscriptionTest extends TestCase
             ->component('restaurant/Subscription')
             ->where('subscription.state', 'trial')
             ->where('subscription.trial_days_left', 14)
-            ->where('subscription.price', ['net' => 1900, 'vat' => 437, 'total' => 2337])
+            ->where('subscription.price', ['net' => 2999, 'vat' => 690, 'total' => 3689])
             ->where('subscription.simulated', true));
     }
 

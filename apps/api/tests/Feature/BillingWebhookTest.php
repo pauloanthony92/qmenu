@@ -72,7 +72,7 @@ class BillingWebhookTest extends TestCase
     {
         $start = CarbonImmutable::parse('2026-12-15 10:00', 'Europe/Lisbon');
 
-        return ['id' => $id, 'object' => 'invoice', 'customer' => 'cus_123', 'subscription' => 'sub_1', 'amount_paid' => 2337,
+        return ['id' => $id, 'object' => 'invoice', 'customer' => 'cus_123', 'subscription' => 'sub_1', 'amount_paid' => 3689,
             'lines' => ['data' => [['period' => ['start' => $start->getTimestamp(), 'end' => $start->addMonth()->getTimestamp()]]]]];
     }
 
@@ -105,11 +105,11 @@ class BillingWebhookTest extends TestCase
         $doc = FakeInvoicingProvider::$issued[0];
         $this->assertSame('503504564', $doc['nif']);
         $this->assertSame('Zé & Filhos, Lda', $doc['client']['name']);
-        $this->assertSame([['name' => 'QMenu — mensalidade de dezembro 2026', 'quantity' => 1, 'gross_cents' => 2337, 'vat_rate' => 23]], $doc['lines']);
+        $this->assertSame([['name' => 'QMenu — mensalidade de dezembro 2026', 'quantity' => 1, 'gross_cents' => 3689, 'vat_rate' => 23]], $doc['lines']);
 
         $invoice = SubscriptionInvoice::first();
         $this->assertSame('issued', $invoice->status);
-        $this->assertSame([1900, 23, 437], [$invoice->net_cents, $invoice->vat_rate, $invoice->vat_cents]);
+        $this->assertSame([2999, 23, 690], [$invoice->net_cents, $invoice->vat_rate, $invoice->vat_cents]);
         Mail::assertSent(SubscriptionInvoiceIssued::class, fn ($m) => $m->hasTo('ze@tasca.pt'));
     }
 

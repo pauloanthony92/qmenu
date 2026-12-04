@@ -69,7 +69,7 @@ class AdminRestaurantsTest extends TestCase
             ->where('dashboard.new_this_week', 1)
             ->where('dashboard.published', 1)
             ->where('dashboard.unpublished', 6)
-            ->where('dashboard.mrr_cents', 3 * 1900));
+            ->where('dashboard.mrr_cents', 3 * config('qmenu.billing.price_cents')));
     }
 
     public function test_list_searches_by_name_slug_and_nif_and_filters_by_state(): void

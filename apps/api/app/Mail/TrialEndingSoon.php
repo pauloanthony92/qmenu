@@ -15,7 +15,7 @@ class TrialEndingSoon extends QMenuMail
     protected function paragraphs(): array
     {
         return [
-            'Para '.$this->restaurant->name.' continuar a receber pedidos e pagamentos pela QMenu, adicione um cartão. A mensalidade é de 19 € + IVA e só é cobrada quando o período grátis acabar.',
+            'Para '.$this->restaurant->name.' continuar a receber pedidos e pagamentos pela QMenu, adicione um cartão. A mensalidade é de 29,99 € + IVA e só é cobrada quando o período grátis acabar.',
         ];
     }
 }

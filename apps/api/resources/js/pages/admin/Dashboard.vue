@@ -65,7 +65,7 @@ const states = computed(() => ORDER.map((s) => ({ key: s, label: props.dashboard
                 <span :class="ALERT.includes(s.key) && s.n ? 'font-semibold text-qm-danger' : ''">{{ s.label }}</span>
                 <b class="tabular-nums">{{ s.n }}</b>
             </Link>
-            <p class="text-xs text-muted-foreground">Receita = restaurantes ativos e com pagamento em falta × 19 €. Indicativa: o valor exato está no Stripe.</p>
+            <p class="text-xs text-muted-foreground">Receita = restaurantes ativos e com pagamento em falta × 29,99 €. Indicativa: o valor exato está no Stripe.</p>
         </section>
     </AdminLayout>
 </template>

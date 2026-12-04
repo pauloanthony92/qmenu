@@ -28,7 +28,7 @@ const submit = () => {
 </script>
 
 <template>
-    <AuthBase :step="1" wide title="Crie a sua conta" description="14 dias grátis, sem cartão. Depois, 19 € + IVA por mês, sem fidelização.">
+    <AuthBase :step="1" wide title="Crie a sua conta" description="14 dias grátis, sem cartão. Depois, 29,99 € + IVA por mês (preço de lançamento), sem fidelização.">
         <Head title="Criar conta" />
 
         <template #aside>

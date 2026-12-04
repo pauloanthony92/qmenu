@@ -54,7 +54,7 @@ class BillingStatusTest extends TestCase
         $this->assertSame(22, BillingStatus::vatRate($this->restaurant(['billing_region' => 'madeira'])));
         $this->assertSame(16, BillingStatus::vatRate($this->restaurant(['billing_region' => 'acores'])));
         $this->assertSame(23, BillingStatus::vatRate($this->restaurant()));
-        $this->assertSame(['net' => 1900, 'vat' => 437, 'total' => 2337], BillingStatus::price($this->restaurant(['billing_region' => 'continente'])));
-        $this->assertSame(['net' => 1900, 'vat' => 304, 'total' => 2204], BillingStatus::price($this->restaurant(['billing_region' => 'acores'])));
+        $this->assertSame(['net' => 2999, 'vat' => 690, 'total' => 3689], BillingStatus::price($this->restaurant(['billing_region' => 'continente'])));
+        $this->assertSame(['net' => 2999, 'vat' => 480, 'total' => 3479], BillingStatus::price($this->restaurant(['billing_region' => 'acores'])));
     }
 }

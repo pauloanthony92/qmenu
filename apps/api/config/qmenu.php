@@ -17,9 +17,9 @@ return [
     // Mensalidade da QMenu: 'fake' (simulada, desenvolvimento e demo) ou 'stripe' (Stripe Billing da QMenu).
     'billing' => [
         'driver' => env('QMENU_BILLING', 'stripe'),
-        'price_cents' => 1900, // por mês, sem IVA
+        'price_cents' => 2999, // por mês, sem IVA (preço de lançamento; normal 39,99 €)
         'vat' => ['continente' => 23, 'madeira' => 22, 'acores' => 16],
-        'stripe_price_id' => env('QMENU_BILLING_STRIPE_PRICE'), // preço mensal de 19 € (sem IVA)
+        'stripe_price_id' => env('QMENU_BILLING_STRIPE_PRICE'), // preço mensal de 29,99 € (sem IVA)
         'stripe_tax_rates' => [ // taxas de IVA criadas no Stripe, por região
             'continente' => env('QMENU_BILLING_TAX_CONTINENTE'),
             'madeira' => env('QMENU_BILLING_TAX_MADEIRA'),
