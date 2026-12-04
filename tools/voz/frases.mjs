@@ -27,5 +27,13 @@ export const FRASES = {
   'reserva': 'Novo pedido de reserva.',
   'balcao': 'Balcão.',
   'voz-ligada': 'Avisos por voz ligados.',
+  'bom-servico': 'Bom serviço!',
+  'continua-a-espera': 'Continua à espera.',
+  'ja-paga': 'Já está paga.',
+  'ligacao-perdida': 'Ligação perdida. Os avisos podem atrasar.',
+  'ligacao-restabelecida': 'Ligação restabelecida.',
 };
 for (let n = 1; n <= 99; n++) FRASES[`mesa-${n}`] = `Mesa ${extenso(n)}.`;
+// "Para uma pessoa", "Para duas pessoas" (feminino), até 20.
+const pessoas = (n) => (n === 1 ? 'uma' : n === 2 ? 'duas' : extenso(n));
+for (let n = 1; n <= 20; n++) FRASES[`pessoas-${n}`] = `Para ${pessoas(n)} ${n === 1 ? 'pessoa' : 'pessoas'}.`;

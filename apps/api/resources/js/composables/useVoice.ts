@@ -115,7 +115,7 @@ export function setVoice(on: boolean) {
     try {
         localStorage.setItem(KEY, on ? 'on' : 'off');
     } catch {}
-    if (on) announce([{ clip: 'voz-ligada', text: 'Avisos por voz ligados.' }], 0);
+    if (on) announce([{ clip: 'voz-ligada', text: 'Avisos por voz ligados.' }, { clip: 'bom-servico', text: 'Bom serviço!' }], 0);
     else {
         player?.pause();
         if (ttsSupported) speechSynthesis.cancel();
@@ -141,6 +141,30 @@ export function tablePart(table: string | null | undefined): Part {
     if (!table) return { clip: 'balcao', text: 'Balcão.' };
     const n = /^\d{1,2}$/.test(table.trim()) ? Number(table) : 0;
     return n >= 1 && n <= 99 ? { clip: `mesa-${n}`, text: `Mesa ${n}.` } : { text: `Mesa ${table}.` };
+}
+
+/** "Para quatro pessoas." gravada até 20; acima disso, pela voz do aparelho. */
+export function peoplePart(n: number): Part {
+    return { clip: n >= 1 && n <= 20 ? `pessoas-${n}` : undefined, text: `Para ${n} ${n === 1 ? 'pessoa' : 'pessoas'}.` };
+}
+
+// ---- Chamadas sem resposta: lembra uma vez, 2 minutos depois ---------------------------------
+
+const calls = new Map<string, ReturnType<typeof setTimeout>>();
+export function remindCall(id: string | number, table: string) {
+    const key = String(id);
+    clearTimeout(calls.get(key));
+    calls.set(
+        key,
+        setTimeout(() => {
+            calls.delete(key);
+            announce([tablePart(table), { clip: 'continua-a-espera', text: 'Continua à espera.' }], 0);
+        }, 120_000),
+    );
+}
+export function callAnswered(id: string | number) {
+    clearTimeout(calls.get(String(id)));
+    calls.delete(String(id));
 }
 
 type Who = { table?: string | null; kind?: string; pickup_name?: string | null; pickup?: { name?: string | null } | null };

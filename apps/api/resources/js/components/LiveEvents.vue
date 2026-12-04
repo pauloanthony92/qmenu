@@ -3,18 +3,18 @@
 // e atualiza a página dos pedidos ao vivo.
 // Uma só subscrição do canal do restaurante (Reverb) para todas as páginas.
 import { playBell, unlockBellOnFirstGesture } from '@/composables/useBell';
-import { announce, itemsPhrase, tablePart, unlockVoiceOnFirstGesture, whoPart, type Part } from '@/composables/useVoice';
+import { announce, callAnswered, itemsPhrase, peoplePart, remindCall, tablePart, unlockVoiceOnFirstGesture, whoPart, type Part } from '@/composables/useVoice';
 import type { SharedData } from '@/types';
-import { useEcho } from '@laravel/echo-vue';
+import { useConnectionStatus, useEcho } from '@laravel/echo-vue';
 import { router, usePage } from '@inertiajs/vue3';
-import { onMounted } from 'vue';
+import { onMounted, watch } from 'vue';
 
 type Item = { name: string | Record<string, string>; quantity: number };
 type Who = { table?: string | null; kind?: string; pickup_name?: string | null; pickup?: { name?: string | null } | null };
 type Payload = Who & {
     type?: string;
-    order?: Who & { status?: string; items?: Item[] };
-    call?: { table?: string | null };
+    order?: Who & { status?: string; items?: Item[]; pickup?: { name?: string | null; paid?: boolean } | null };
+    call?: { id?: string | number; table?: string | null };
     status?: string;
     invoice_status?: string;
     id?: string;
@@ -46,6 +46,7 @@ if (restaurantId) {
                     else {
                         const takeaway = p.order.kind === 'takeaway';
                         const parts: Part[] = takeaway ? [{ clip: 'nova-encomenda', text: 'Nova encomenda para levantar.' }] : [{ clip: 'novo-pedido', text: 'Novo pedido.' }, whoPart(p.order)];
+                        if (takeaway && p.order.pickup?.paid) parts.push({ clip: 'ja-paga', text: 'Já está paga.' });
                         if (pending) parts.push({ clip: 'falta-aceitar', text: 'Falta aceitar.' });
                         announce(parts);
                     }
@@ -60,13 +61,17 @@ if (restaurantId) {
                 // Pedido de reserva novo (as respostas da equipa não tocam).
                 if (p.status === 'pending' && !inKitchen()) {
                     playBell('waiter');
-                    announce([{ clip: 'reserva', text: 'Novo pedido de reserva.' }]);
+                    announce([{ clip: 'reserva', text: 'Novo pedido de reserva.' }, ...(p.party_size ? [peoplePart(p.party_size)] : [])]);
                 }
             } else if (p?.call?.table) {
                 if (!inKitchen()) {
                     playBell('waiter');
                     announce([tablePart(p.call.table), { clip: 'a-chamar', text: 'Está a chamar.' }]);
+                    if (p.call.id !== undefined) remindCall(p.call.id, p.call.table);
                 }
+            } else if (p?.call?.id !== undefined) {
+                // Alguém respondeu à chamada: cancela o lembrete.
+                callAnswered(p.call.id);
             } else if (p?.status === 'ready') {
                 if (!inKitchen()) {
                     playBell('ready');
@@ -92,6 +97,28 @@ if (restaurantId) {
         },
     );
 }
+
+// Ligação ao servidor dos avisos: avisa se cair mais de 20 segundos, e quando volta.
+const status = useConnectionStatus();
+let lostTimer: ReturnType<typeof setTimeout> | undefined;
+let lostSaid = false;
+let wasConnected = false;
+watch(status, (s) => {
+    if (s === 'connected') {
+        clearTimeout(lostTimer);
+        if (lostSaid) announce([{ clip: 'ligacao-restabelecida', text: 'Ligação restabelecida.' }], 0);
+        lostSaid = false;
+        wasConnected = true;
+    } else if (wasConnected && !lostTimer) {
+        lostTimer = setTimeout(() => {
+            lostTimer = undefined;
+            if (status.value !== 'connected') {
+                lostSaid = true;
+                announce([{ clip: 'ligacao-perdida', text: 'Ligação perdida. Os avisos podem atrasar.' }], 0);
+            }
+        }, 20_000);
+    }
+});
 </script>
 
 <template>
