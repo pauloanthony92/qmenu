@@ -16,6 +16,11 @@ class DemoRequestReceived extends QMenuMail
         return new Envelope(subject: $this->title(), replyTo: [new Address($this->demo->email, $this->demo->name)]);
     }
 
+    protected function eyebrow(): ?string
+    {
+        return 'Pedido de apresentação';
+    }
+
     protected function title(): string
     {
         return "Novo pedido de apresentação: {$this->demo->restaurant}";

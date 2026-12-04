@@ -18,6 +18,12 @@ abstract class QMenuMail extends Mailable
     /** @return list<string> */
     abstract protected function paragraphs(): array;
 
+    /** Rótulo pequeno por cima do título ("Mensalidade", "Convite"). */
+    protected function eyebrow(): ?string
+    {
+        return null;
+    }
+
     /** @return array{0: string, 1: string}|null [texto, endereço] */
     protected function button(): ?array
     {
@@ -32,6 +38,7 @@ abstract class QMenuMail extends Mailable
     public function content(): Content
     {
         return new Content(markdown: 'mail.qmenu', with: [
+            'eyebrow' => $this->eyebrow(),
             'title' => $this->title(),
             'paragraphs' => $this->paragraphs(),
             'button' => $this->button(),

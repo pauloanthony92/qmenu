@@ -7,6 +7,11 @@ class RestaurantSuspended extends QMenuMail
 {
     public function __construct(public \App\Models\Restaurant $restaurant) {}
 
+    protected function eyebrow(): ?string
+    {
+        return 'Mensalidade';
+    }
+
     protected function title(): string
     {
         return 'Pedidos desligados por falta de pagamento';

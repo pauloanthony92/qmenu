@@ -24,7 +24,7 @@ class VerifyEmailPt extends VerifyEmail implements ShouldQueue
     {
         return (new MailMessage)
             ->subject('Confirme o seu email na QMenu')
-            ->greeting('Olá!')
+            ->greeting('Confirme o seu email')
             ->line('Confirme o seu email para poder publicar o menu do seu restaurante.')
             ->action('Confirmar email', $url)
             ->line('Se não criou uma conta na QMenu, ignore este email.')

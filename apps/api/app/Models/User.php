@@ -69,6 +69,12 @@ class User extends Authenticatable implements MustVerifyEmail
         $this->notify(new \App\Notifications\VerifyEmailPt);
     }
 
+    /** Email para definir uma nova palavra-passe, em português, pela fila. */
+    public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
+    {
+        $this->notify(new \App\Notifications\ResetPasswordPt($token));
+    }
+
     public function isBlocked(): bool
     {
         return $this->blocked_at !== null;

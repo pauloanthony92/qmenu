@@ -108,6 +108,12 @@ return [
     |
     */
 
+    // Molde e tema dos emails (resources/views/vendor/mail, tema marca.css).
+    'markdown' => [
+        'theme' => 'marca', // não pode chamar-se "qmenu": o Laravel usaria a vista mail.qmenu como tema
+        'paths' => [resource_path('views/vendor/mail')],
+    ],
+
     'from' => [
         'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
         'name' => env('MAIL_FROM_NAME', 'Example'),

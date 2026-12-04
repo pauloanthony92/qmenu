@@ -7,6 +7,11 @@ class BillingAlert extends QMenuMail
 {
     public function __construct(public \App\Models\SubscriptionInvoice $invoice, public string $error) {}
 
+    protected function eyebrow(): ?string
+    {
+        return 'Faturação';
+    }
+
     protected function title(): string
     {
         return '[QMenu] Fatura da mensalidade por emitir · '.$this->invoice->restaurant->name;

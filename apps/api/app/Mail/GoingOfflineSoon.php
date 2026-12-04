@@ -7,6 +7,11 @@ class GoingOfflineSoon extends QMenuMail
 {
     public function __construct(public \App\Models\Restaurant $restaurant) {}
 
+    protected function eyebrow(): ?string
+    {
+        return 'Mensalidade';
+    }
+
     protected function title(): string
     {
         return 'O seu menu sai do ar dentro de 7 dias';

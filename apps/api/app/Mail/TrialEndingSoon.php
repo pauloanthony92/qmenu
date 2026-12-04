@@ -7,6 +7,11 @@ class TrialEndingSoon extends QMenuMail
 {
     public function __construct(public \App\Models\Restaurant $restaurant, public int $daysLeft) {}
 
+    protected function eyebrow(): ?string
+    {
+        return 'Período grátis';
+    }
+
     protected function title(): string
     {
         return $this->daysLeft <= 1 ? 'O período grátis da QMenu acaba nas próximas 24 horas' : 'Faltam '.$this->daysLeft.' dias do período grátis da QMenu';

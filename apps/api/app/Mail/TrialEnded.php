@@ -7,6 +7,11 @@ class TrialEnded extends QMenuMail
 {
     public function __construct(public \App\Models\Restaurant $restaurant) {}
 
+    protected function eyebrow(): ?string
+    {
+        return 'Período grátis';
+    }
+
     protected function title(): string
     {
         return 'O período grátis acabou';

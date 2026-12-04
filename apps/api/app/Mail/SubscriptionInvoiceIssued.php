@@ -7,6 +7,11 @@ class SubscriptionInvoiceIssued extends QMenuMail
 {
     public function __construct(public \App\Models\SubscriptionInvoice $invoice) {}
 
+    protected function eyebrow(): ?string
+    {
+        return 'Fatura';
+    }
+
     protected function title(): string
     {
         return 'Fatura da mensalidade QMenu · '.$this->invoice->period_start->locale('pt_PT')->translatedFormat('F Y');

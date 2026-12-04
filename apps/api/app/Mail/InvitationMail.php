@@ -9,6 +9,11 @@ class InvitationMail extends QMenuMail
 {
     public function __construct(public string $link) {}
 
+    protected function eyebrow(): ?string
+    {
+        return 'Convite';
+    }
+
     protected function title(): string
     {
         return 'O seu convite para a QMenu';

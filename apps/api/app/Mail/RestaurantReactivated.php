@@ -7,6 +7,11 @@ class RestaurantReactivated extends QMenuMail
 {
     public function __construct(public \App\Models\Restaurant $restaurant) {}
 
+    protected function eyebrow(): ?string
+    {
+        return 'Mensalidade';
+    }
+
     protected function title(): string
     {
         return 'O seu restaurante está de novo ativo na QMenu';

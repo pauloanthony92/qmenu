@@ -1,4 +1,8 @@
 <x-mail::message>
+@if ($eyebrow)
+<p class="eyebrow">{{ $eyebrow }}</p>
+
+@endif
 # {{ $title }}
 
 @foreach ($paragraphs as $p)

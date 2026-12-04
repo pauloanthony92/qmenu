@@ -11,6 +11,11 @@ abstract class AdminNotice extends QMenuMail
 
     abstract protected function lines(): array;
 
+    protected function eyebrow(): ?string
+    {
+        return 'A sua conta';
+    }
+
     protected function paragraphs(): array
     {
         return array_values(array_filter([
