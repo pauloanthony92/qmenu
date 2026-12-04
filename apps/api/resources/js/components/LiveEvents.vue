@@ -3,7 +3,7 @@
 // e atualiza a página dos pedidos ao vivo.
 // Uma só subscrição do canal do restaurante (Reverb) para todas as páginas.
 import { playBell, unlockBellOnFirstGesture } from '@/composables/useBell';
-import { itemsPhrase, say, unlockVoiceOnFirstGesture, whoPhrase } from '@/composables/useVoice';
+import { announce, itemsPhrase, tablePart, unlockVoiceOnFirstGesture, whoPart, type Part } from '@/composables/useVoice';
 import type { SharedData } from '@/types';
 import { useEcho } from '@laravel/echo-vue';
 import { router, usePage } from '@inertiajs/vue3';
@@ -42,41 +42,46 @@ if (restaurantId) {
                 const pending = p.order.status === 'pending';
                 if (!(pending && inKitchen())) {
                     playBell('order');
-                    const line = `${whoPhrase(p.order)}: ${itemsPhrase(p.order.items)}.`;
-                    say(inKitchen() ? line : `Novo pedido. ${line}${pending ? ' Falta aceitar.' : ''}`);
+                    if (inKitchen()) announce([whoPart(p.order), { text: `${itemsPhrase(p.order.items)}.` }]);
+                    else {
+                        const takeaway = p.order.kind === 'takeaway';
+                        const parts: Part[] = takeaway ? [{ clip: 'nova-encomenda', text: 'Nova encomenda para levantar.' }] : [{ clip: 'novo-pedido', text: 'Novo pedido.' }, whoPart(p.order)];
+                        if (pending) parts.push({ clip: 'falta-aceitar', text: 'Falta aceitar.' });
+                        announce(parts);
+                    }
                 }
                 if (!pending) window.dispatchEvent(new CustomEvent('qmenu:order-placed'));
             } else if (p?.status === 'received' && inKitchen()) {
                 // O balcão aceitou: chegou à cozinha.
                 playBell('order');
-                say(`${whoPhrase(p)}: ${itemsPhrase(p.items)}.`);
+                announce([whoPart(p), { text: `${itemsPhrase(p.items)}.` }]);
                 window.dispatchEvent(new CustomEvent('qmenu:order-placed'));
             } else if (p?.type === 'reservation') {
                 // Pedido de reserva novo (as respostas da equipa não tocam).
                 if (p.status === 'pending' && !inKitchen()) {
                     playBell('waiter');
-                    say(p.party_size ? `Novo pedido de reserva para ${p.party_size} ${p.party_size === 1 ? 'pessoa' : 'pessoas'}.` : 'Novo pedido de reserva.');
+                    announce([{ clip: 'reserva', text: 'Novo pedido de reserva.' }]);
                 }
             } else if (p?.call?.table) {
                 if (!inKitchen()) {
                     playBell('waiter');
-                    say(`Mesa ${p.call.table} está a chamar.`);
+                    announce([tablePart(p.call.table), { clip: 'a-chamar', text: 'Está a chamar.' }]);
                 }
             } else if (p?.status === 'ready') {
                 if (!inKitchen()) {
                     playBell('ready');
-                    say(p.kind === 'takeaway' ? `${whoPhrase(p)}: pronta para levantar.` : `${whoPhrase(p)}: pedido pronto para servir.`);
+                    announce(p.kind === 'takeaway' ? [{ clip: 'pronta-levantar', text: 'Encomenda pronta para levantar.' }, whoPart(p)] : [whoPart(p), { clip: 'pronto', text: 'Pedido pronto para servir.' }]);
                 }
             } else if (p?.status === 'awaiting_staff') {
                 // O cliente vai pagar ao empregado: a sala tem de ir à mesa.
                 if (!inKitchen()) {
                     playBell('waiter');
-                    say(p.table ? `Mesa ${p.table} quer pagar ao empregado.` : 'Um cliente quer pagar ao empregado.');
+                    announce(p.table ? [tablePart(p.table), { clip: 'pagar-empregado', text: 'Quer pagar ao empregado.' }] : [{ clip: 'cliente-pagar-empregado', text: 'Um cliente quer pagar ao empregado.' }]);
                 }
             } else if (p?.status === 'succeeded' && p?.invoice_status === 'pending') {
                 if (!inKitchen()) {
                     playBell('paid');
-                    say(p.table ? `Mesa ${p.table} pagou.` : 'Pagamento recebido.');
+                    announce(p.table ? [tablePart(p.table), { clip: 'pagou', text: 'Pagou a conta.' }] : [{ clip: 'pagamento', text: 'Pagamento recebido.' }]);
                 }
             }
 
