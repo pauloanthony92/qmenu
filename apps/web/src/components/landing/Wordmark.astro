@@ -1,0 +1,23 @@
+---
+// Logótipo do site: o símbolo Q seguido de "Menu", para se ler "QMenu".
+// A palavra usa a Sora (geométrica, combina com as curvas do Q), carregada só com estas 4 letras.
+interface Props {
+  size?: 'md' | 'sm';
+}
+const { size = 'md' } = Astro.props;
+---
+
+<span class:list={['inline-flex items-center', 'gap-0']}>
+  <img src="/landing/qmenu-icone-branco.svg?v=2" alt="" width="40" height="40" class:list={['block', size === 'md' ? 'size-[34px]' : 'size-[30px]']} />
+  <span class:list={['wordmark -ml-[3px] leading-none text-white', size === 'md' ? 'text-[30px]' : 'text-[26px]']}>Menu</span>
+</span>
+
+<style>
+  .wordmark {
+    font-family: 'Sora', 'DM Sans', system-ui, sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    /* Alinha a base das letras com a base do Q. */
+    transform: translateY(-1px);
+  }
+</style>
